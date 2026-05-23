@@ -1,7 +1,7 @@
 (function () {
   'use strict';
 
-  const API = '/todos';
+  const API = '/api/v1/todos';
   const WEEK_DAYS = ['', '周一', '周二', '周三', '周四', '周五', '周六', '周日'];
   const PAGE_SIZE = 6;
 
@@ -570,7 +570,7 @@
     summaryArea.style.display = 'none';
     summaryText.textContent = '';
     try {
-      const res = await fetch('/weekly-report');
+      const res = await fetch('/api/v1/weekly-report');
       weeklyData = await res.json();
       renderWeeklyReport();
     } catch (_e) {
@@ -694,7 +694,7 @@
     summaryBtn.textContent = '生成中...';
     summaryArea.style.display = 'none';
     try {
-      const res = await fetch('/weekly-summary', {
+      const res = await fetch('/api/v1/weekly-summary', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ report_text: reportText })

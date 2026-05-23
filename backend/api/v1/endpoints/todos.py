@@ -1,0 +1,190 @@
+"""Todos API 路由，遵循 RESTful 规范，使用 async/await + 依赖注入。"""
+
+import json
+import urllib.request
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from backend.core.config import settings
+from backend.core.database import get_db
+from backend.crud import todo as crud
+from backend.schemas.todo import (
+    APIResponse,
+    ProgressLogCreate,
+    ProgressLogResponse,
+    ReorderItem,
+    TodoCreate,
+    TodoResponse,
+    TodoUpdate,
+    WeeklyReportResponse,
+    WeeklySummaryRequest,
+    WeeklySummaryResponse,
+)
+
+router = APIRouter(prefix="/api/v1/todos", tags=["待办事项"])
+
+DbDep = Annotated[AsyncSession, Depends(get_db)]
+
+
+@router.get(
+    "",
+    response_model=list[TodoResponse],
+    summary="获取所有待办事项",
+    description="返回所有待办事项列表，含进度日志，按优先级和创建时间排序。",
+)
+async def get_todos(db: DbDep) -> list[TodoResponse]:
+    """查询所有待办事项。"""
+    todos = await crud.get_all_todos(db)
+    return todos
+
+
+@router.post(
+    "",
+    response_model=TodoResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="创建待办事项",
+    description="创建新的待办事项，初始状态为 pending。",
+)
+async def create_todo(data: TodoCreate, db: DbDep) -> TodoResponse:
+    """创建新待办事项。"""
+    return await crud.create_todo(db, data)
+
+
+@router.put(
+    "/{todo_id}",
+    response_model=APIResponse,
+    summary="更新待办事项",
+    description="按字段部分更新待办事项，未传字段保持不变。",
+    responses={404: {"model": APIResponse}},
+)
+async def update_todo(todo_id: int, data: TodoUpdate, db: DbDep) -> APIResponse:
+    """更新指定待办事项。"""
+    todo = await crud.update_todo(db, todo_id, data)
+    if todo is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"待办事项 {todo_id} 不存在",
+        )
+    return APIResponse(success=True, message="更新成功")
+
+
+@router.delete(
+    "/{todo_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="删除待办事项",
+    description="删除指定待办事项及其所有进度日志。",
+    responses={404: {"model": APIResponse}},
+)
+async def delete_todo(todo_id: int, db: DbDep) -> None:
+    """删除指定待办事项。"""
+    deleted = await crud.delete_todo(db, todo_id)
+    if not deleted:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"待办事项 {todo_id} 不存在",
+        )
+
+
+@router.post(
+    "/reorder",
+    response_model=APIResponse,
+    summary="批量更新排序优先级",
+    description="根据拖拽结果批量更新待办事项的 priority 字段。",
+)
+async def reorder_todos(items: list[ReorderItem], db: DbDep) -> APIResponse:
+    """批量更新任务优先级。"""
+    await crud.reorder_todos(db, items)
+    return APIResponse(success=True, message="排序已保存")
+
+
+@router.post(
+    "/{todo_id}/progress",
+    response_model=ProgressLogResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="添加任务进度日志",
+    description="为指定待办事项新增一条进度日志记录。",
+    responses={404: {"model": APIResponse}},
+)
+async def add_progress(
+    todo_id: int, data: ProgressLogCreate, db: DbDep
+) -> ProgressLogResponse:
+    """为指定 Todo 添加进度日志。"""
+    log = await crud.add_progress_log(db, todo_id, data)
+    if log is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"待办事项 {todo_id} 不存在",
+        )
+    return log
+
+
+# ===== 周报路由（独立前缀）=====
+
+weekly_router = APIRouter(prefix="/api/v1", tags=["周报"])
+
+
+@weekly_router.get(
+    "/weekly-report",
+    response_model=WeeklyReportResponse,
+    summary="获取本周工作报告",
+    description="返回本周进行中和已完成的任务数据，用于展示和生成周报。",
+)
+async def get_weekly_report(db: DbDep) -> WeeklyReportResponse:
+    """获取本周报告数据。"""
+    data = await crud.get_weekly_report_data(db)
+    return WeeklyReportResponse(**data)
+
+
+@weekly_router.post(
+    "/weekly-summary",
+    response_model=WeeklySummaryResponse,
+    summary="AI 生成周工作总结",
+    description="调用 DeepSeek API，基于周报数据生成专业的工作总结。",
+)
+async def generate_weekly_summary(body: WeeklySummaryRequest) -> WeeklySummaryResponse:
+    """调用 DeepSeek API 生成周报总结。"""
+    if not settings.deepseek_api_key:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="DeepSeek API Key 未配置",
+        )
+
+    prompt = f"""以下是本周的工作任务情况，请帮我生成一份专业的周工作总结报告。
+
+要求：
+1. 语言简洁专业，使用中文
+2. 分"已完成工作"和"进行中工作"两个部分
+3. 对每项工作的完成情况做简要概括
+4. 最后给出本周工作总体评价和下周建议
+
+工作数据如下：
+{body.report_text}"""
+
+    payload = json.dumps({
+        "model": "deepseek-chat",
+        "messages": [{"role": "user", "content": prompt}],
+        "temperature": 0.7,
+        "max_tokens": 2000,
+    }).encode("utf-8")
+
+    req = urllib.request.Request(
+        settings.deepseek_api_url,
+        data=payload,
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {settings.deepseek_api_key}",
+        },
+    )
+
+    try:
+        with urllib.request.urlopen(req, timeout=60) as resp:
+            result = json.loads(resp.read().decode("utf-8"))
+            summary = result["choices"][0]["message"]["content"]
+            return WeeklySummaryResponse(summary=summary)
+    except Exception as e:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail=f"AI 服务调用失败：{e}",
+        ) from e

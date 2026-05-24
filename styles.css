@@ -1086,3 +1086,92 @@ body {
 .copy-btn:hover {
   background: var(--primary-50);
 }
+
+/* ===== Weekly Sub Tabs ===== */
+.weekly-sub-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 16px;
+  border-bottom: 2px solid var(--gray-100);
+}
+
+.weekly-sub-tab {
+  position: relative;
+  padding: 8px 18px;
+  font-size: 13px;
+  font-weight: 500;
+  font-family: inherit;
+  color: var(--gray-500);
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -2px;
+  cursor: pointer;
+  transition: var(--transition-fast);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.weekly-sub-tab:hover {
+  color: var(--primary-600);
+}
+
+.weekly-sub-tab.active {
+  color: var(--primary-600);
+  border-bottom-color: var(--primary-500);
+  font-weight: 600;
+}
+
+.weekly-sub-tab-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--primary-500);
+  flex-shrink: 0;
+}
+
+/* ===== Summary Generating ===== */
+.summary-generating {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 48px 20px;
+  color: var(--gray-500);
+  font-size: 14px;
+}
+
+.summary-spinner {
+  color: var(--primary-500);
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* ===== Summary Empty ===== */
+.summary-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 48px 20px;
+  color: var(--gray-400);
+  text-align: center;
+}
+
+.summary-empty svg {
+  stroke: var(--primary-300);
+}
+
+.summary-empty p {
+  font-size: 13px;
+  line-height: 1.6;
+  max-width: 240px;
+}

@@ -1,3 +1,6 @@
+---
+trigger: always_on
+---
 # FastAPI + Python 后端开发规则
 
 ## 适用文件
@@ -10,9 +13,10 @@
 - **数据验证**: Pydantic v2
 - **依赖注入**: FastAPI Depends
 - **异步**: 优先使用 async/await
-- **数据库迁移**: Alembic
+- **数据库迁移**: Alembic（可选，小型项目可使用手动 SQL 建表）
 - **任务队列**: Celery + Redis/RabbitMQ
 - **缓存**: Redis
+- **外部 HTTP 调用**: `httpx.AsyncClient`（**禁止**使用同步的 `urllib.request` 或 `requests`）
 - **测试**: pytest + httpx (异步测试)
 
 ## 代码格式化与静态检查规范
@@ -45,23 +49,30 @@ plugins = ["pydantic.mypy"]
 ## 依赖管理规范
 
 ### 工具选择
-- 使用 `uv` 或 `poetry` 进行依赖管理（推荐 `uv`，安装和解析速度更快）
-- 使用 `pyproject.toml` 声明项目元数据和所有依赖
+- 当前项目使用 `pip` + `requirements.txt` 管理依赖
+- 应将所有直接依赖写入 `requirements.txt`，开发依赖写入 `requirements-dev.txt`
+- 推荐使用精确版本号：`fastapi==0.115.0`
 
 ### 依赖分组
-```toml
-[project]
-dependencies = ["fastapi>=0.110.0"]
+```
+# requirements.txt - 运行时依赖
+fastapi
+uvicorn[standard]
+sqlalchemy[asyncio]
+aiomysql
+pydantic-settings
+httpx
 
-[project.optional-dependencies]
-dev = ["pytest", "ruff", "mypy"]
-test = ["httpx", "pytest-asyncio"]
+# requirements-dev.txt - 开发依赖
+pytest
+pytest-asyncio
+ruff
+mypy
 ```
 
 ### 版本锁定
-- `uv.lock` 或 `poetry.lock` 必须提交到版本库，确保环境可复现
+- `requirements.txt` 必须提交到版本库，确保环境可复现
 - 定期更新依赖并运行完整测试（建议每月一次）
-- 使用 Dependabot 或 Renovate 自动检测安全更新
 
 ## 项目结构规范
 
@@ -82,17 +93,19 @@ backend/
 │   └── cache.py             # Redis 缓存客户端
 ├── models/                  # SQLAlchemy ORM 模型
 ├── schemas/                 # Pydantic 请求/响应模型
-├── services/                # 业务逻辑层（可复用、无 HTTP 耦合）
+├── services/                # 业务逻辑层（可选，小型项目可直接放 CRUD 层）
 ├── crud/                    # 数据库 CRUD 操作层
 ├── tasks/                   # Celery 异步任务
 ├── utils/                   # 工具函数
-├── migrations/              # Alembic 迁移脚本
+├── migrations/              # Alembic 迁移脚本（可选，小型项目可手动 SQL）
 └── tests/                   # 测试目录
     ├── conftest.py          # 公共 Fixture
     ├── test_api/            # API 集成测试
     ├── test_services/       # 业务逻辑单元测试
     └── test_crud/           # CRUD 单元测试
 ```
+
+> **当前项目说明**：项目规模较小，现阶段 `services/` 层可省略，业务逻辑直接放在 `crud/` 层中；`migrations/` 目录按需引入 Alembic 后再创建。
 
 ### 模块初始化
 - 每个 Python 包目录必须包含 `__init__.py`
@@ -175,9 +188,11 @@ def create_user(user: UserCreate) -> UserResponse:
 |-------|-----------|--------|
 | GET   | 查询资源   | 200    |
 | POST  | 创建资源   | 201    |
-| PUT   | 全量替换   | 200    |
+| PUT   | 更新资源（全量替换或部分更新）   | 200    |
 | PATCH | 部分更新   | 200    |
 | DELETE| 删除资源   | 204    |
+
+> **项目约定**：当前项目使用 `PUT` + `model_dump(exclude_none=True)` 实现部分更新，而非必须使用 `PATCH`。小型单资源项目中这是可接受的贸差。
 
 ### 统一响应格式
 ```python
@@ -234,6 +249,8 @@ class AuthenticationError(AppError): ...     # 401
 class PermissionDeniedError(AppError): ...   # 403
 class DuplicateError(AppError): ...          # 409
 ```
+
+> **当前项目简化说明**：项目规模较小，现阶段允许直接使用 FastAPI 的 `HTTPException`。随着项目增长，建议逐步引入 `core/exceptions.py` 统一异常层次。
 
 ### 全局异常处理器
 - 在 `core/exceptions.py` 中统一注册 `@app.exception_handler`
@@ -333,11 +350,33 @@ async def get_db() -> AsyncGenerator[AsyncSession]:
 - 迁移文件命名清晰: `xxxx_add_user_email_unique_constraint.py`
 - 禁止手动修改数据库结构
 
+> **当前项目说明**：项目当前使用 `todo-app-db-backup.sql` 手动建表。当项目需要多人协作或频繁变更时，强烈建议引入 Alembic。
+
 ### 查询优化
 - 高频查询使用 Redis 缓存，设置合理 TTL
 - 为常用查询条件、外键列、排序列建立索引
 - **严禁**在循环内执行数据库查询 — 批量查询后内存组装
-- 批量操作使用 `bulk_insert` / `bulk_update`
+- 批量插入使用 `bulk_insert`
+- **批量更新**必须使用单条 SQL（`CASE WHEN`）或 `bulk_update`，禁止循环内多次执行独立 `UPDATE`：
+
+```python
+# 正确：单条批量 UPDATE
+from sqlalchemy import case, update
+
+await db.execute(
+    update(Todo)
+    .where(Todo.id.in_([i.id for i in items]))
+    .values(priority=case(
+        {i.id: i.priority for i in items},
+        value=Todo.id,
+    ))
+)
+
+# 错误：循环内多次 UPDATE
+for item in items:
+    await db.execute(update(Todo).where(Todo.id == item.id).values(priority=item.priority))
+```
+
 - 使用 `explain` 分析慢查询
 
 ### 事务管理
@@ -346,7 +385,27 @@ async def get_db() -> AsyncGenerator[AsyncSession]:
 
 ## 异步编程规范
 - 路由处理函数统一使用 `async def`
-- 所有 I/O 操作（数据库、缓存、外部 API）必须异步
+- 所有 I/O 操作（数据库、缓存、**外部 API 调用**）必须异步
+- 外部 HTTP 调用使用 `httpx.AsyncClient`：
+
+```python
+# 正确：异步 HTTP 调用
+import httpx
+
+async with httpx.AsyncClient(timeout=60) as client:
+    resp = await client.post(
+        url,
+        json=payload,
+        headers={"Authorization": f"Bearer {api_key}"},
+    )
+    result = resp.json()
+
+# 错误：同步阻塞调用
+import urllib.request  # 禁止
+with urllib.request.urlopen(req) as resp:  # 禁止
+    ...
+```
+
 - 并行 I/O 使用 `asyncio.gather()`，注意异常处理
 - CPU 密集型任务使用 `asyncio.to_thread()` 或 Celery 异步处理
 - **禁止**在异步函数中直接调用同步阻塞库（如需使用，放到线程池）

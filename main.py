@@ -15,3 +15,8 @@ if __name__ == "__main__":
         reload=settings.debug,
         log_level="debug" if settings.debug else "info",
     )
+
+
+# 启动后端 cd d:\todo-app ; python main.py
+# 启动前端 cd d:\todo-app\frontend ; npm run dev
+# 预览网页 http://localhost:5173

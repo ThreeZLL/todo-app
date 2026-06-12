@@ -17,11 +17,17 @@ class ProgressLogCreate(ProgressLogBase):
     pass
 
 
+class ProgressLogUpdate(BaseModel):
+    """更新进度日志的请求体。"""
+    content: str = Field(..., min_length=1, max_length=2000, description="进度内容")
+
+
 class ProgressLogResponse(ProgressLogBase):
     """进度日志响应体。"""
     id: int
     todo_id: int
     created_at: datetime
+    updated_at: datetime | None = None
 
     model_config = {"from_attributes": True}
 
@@ -37,7 +43,7 @@ class TodoUpdate(BaseModel):
     """更新待办事项的请求体（所有字段均可选）。"""
     text: str | None = Field(None, min_length=1, max_length=500, description="任务内容")
     completed: bool | None = Field(None, description="是否完成")
-    week_day: int | None = Field(None, ge=1, le=7, description="分配星期（1=周一，7=周日）")
+    week_day: int | None = Field(None, ge=1, le=8, description="分配星期（1=周一，7=周日，8=持续跟进）")
     hidden: bool | None = Field(None, description="是否隐藏")
     status: str | None = Field(None, pattern="^(pending|active)$", description="任务状态")
     priority: int | None = Field(None, ge=1, description="优先级")
@@ -93,6 +99,7 @@ class WeeklyReportResponse(BaseModel):
 class WeeklySummaryRequest(BaseModel):
     """AI 生成周报总结的请求体。"""
     report_text: str = Field(..., min_length=1, description="周报文本内容")
+    custom_prompt: str | None = Field(None, max_length=2000, description="自定义 AI 提示词，为空则使用默认提示词")
 
 
 class WeeklySummaryResponse(BaseModel):

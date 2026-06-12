@@ -22,9 +22,10 @@ export async function createTodo(payload: TodoCreate): Promise<Todo> {
   return data
 }
 
-/** 更新待办事项 */
-export async function updateTodo(id: number, payload: TodoUpdate): Promise<void> {
-  await http.put(`/todos/${id}`, payload)
+/** 更新待办事项，返回更新后的完整对象 */
+export async function updateTodo(id: number, payload: TodoUpdate): Promise<Todo> {
+  const { data } = await http.put<Todo>(`/todos/${id}`, payload)
+  return data
 }
 
 /** 删除待办事项 */
@@ -43,6 +44,12 @@ export async function addProgressLog(todoId: number, content: string): Promise<P
   return data
 }
 
+/** 编辑进度日志 */
+export async function updateProgressLog(todoId: number, logId: number, content: string): Promise<ProgressLog> {
+  const { data } = await http.put<ProgressLog>(`/todos/${todoId}/progress/${logId}`, { content })
+  return data
+}
+
 /** 获取周报数据 */
 export async function fetchWeeklyReport(): Promise<WeeklyReport> {
   const { data } = await http.get<WeeklyReport>('/weekly-report')
@@ -50,9 +57,9 @@ export async function fetchWeeklyReport(): Promise<WeeklyReport> {
 }
 
 /** AI 生成周报总结 */
-export async function generateWeeklySummary(reportText: string): Promise<string> {
-  const { data } = await http.post<{ summary: string }>('/weekly-summary', {
-    report_text: reportText,
-  })
+export async function generateWeeklySummary(reportText: string, customPrompt?: string): Promise<string> {
+  const payload: { report_text: string; custom_prompt?: string } = { report_text: reportText }
+  if (customPrompt) payload.custom_prompt = customPrompt
+  const { data } = await http.post<{ summary: string }>('/weekly-summary', payload)
   return data.summary
 }

@@ -1,80 +1,180 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import { useTodoStore } from '@/stores/todo'
 import type { Todo } from '@/types/todo'
 
 const store = useTodoStore()
 
-// 拖拽
-const dragSrc = ref<HTMLElement | null>(null)
+// ===== 拖拽（事件委托到 <ul>，用 closest 找目标 <li>，避免子元素干扰）=====
+// 仅通过拖拽手柄触发拖拽，避免在卡片文字区域选择文字时误触发移动
+const dragSrcId = ref<number | null>(null)
+const dragSnapshot = ref<number[]>([])
 
-function onDragStart(e: DragEvent, el: HTMLElement) {
-  dragSrc.value = el
-  el.classList.add('dragging')
+/** 鼠标按下拖拽手柄时，临时给父 <li> 设置 draggable，使拖拽只能从手柄发起 */
+function onHandleMouseDown(e: MouseEvent) {
+  const li = (e.currentTarget as HTMLElement).closest('li.task-item') as HTMLElement | null
+  if (!li) return
+  li.setAttribute('draggable', 'true')
+}
+
+/** 鼠标在手柄上释放（未发生拖拽）后，移除 draggable 属性 */
+function onHandleMouseUp(e: MouseEvent) {
+  const li = (e.currentTarget as HTMLElement).closest('li.task-item') as HTMLElement | null
+  li?.removeAttribute('draggable')
+}
+
+function getLi(e: DragEvent): HTMLElement | null {
+  return (e.target as HTMLElement).closest('li.task-item') as HTMLElement | null
+}
+
+function onDragStart(e: DragEvent, taskId: number) {
+  dragSrcId.value = taskId
+  dragSnapshot.value = store.filteredTasks.map((t) => t.id)
   e.dataTransfer!.effectAllowed = 'move'
+  // 延一帧加样式，避免影响拖拽截图
+  requestAnimationFrame(() => {
+    const li = getLi(e)
+    li?.classList.add('dragging')
+  })
 }
 
-function onDragOver(e: DragEvent, el: HTMLElement) {
+function onUlDragOver(e: DragEvent) {
   e.preventDefault()
-  if (el !== dragSrc.value) el.classList.add('drag-over')
+  e.dataTransfer!.dropEffect = 'move'
+  const li = getLi(e)
+  if (!li || !li.dataset.id) return
+  const overId = parseInt(li.dataset.id)
+  // 清除其他项的 drag-over，只保留当前
+  document.querySelectorAll('li.task-item.drag-over').forEach((el) => {
+    if (el !== li) el.classList.remove('drag-over')
+  })
+  if (overId !== dragSrcId.value) {
+    li.classList.add('drag-over')
+  }
 }
 
-function onDragLeave(el: HTMLElement) {
-  el.classList.remove('drag-over')
+function onUlDragLeave(e: DragEvent) {
+  // 只在真正离开 ul 时清除（relatedTarget 不在 ul 内部）
+  const ul = e.currentTarget as HTMLElement
+  if (!ul.contains(e.relatedTarget as Node)) {
+    ul.querySelectorAll('li.task-item.drag-over').forEach((el) => el.classList.remove('drag-over'))
+  }
 }
 
-function onDrop(e: DragEvent, targetEl: HTMLElement, listEl: HTMLElement) {
-  e.stopPropagation()
-  if (targetEl === dragSrc.value) return
-  targetEl.classList.remove('drag-over')
-  const allItems = Array.from(listEl.querySelectorAll<HTMLElement>('li.task-item[draggable="true"]'))
-  const srcIdx = allItems.indexOf(dragSrc.value!)
-  const dstIdx = allItems.indexOf(targetEl)
-  if (srcIdx < dstIdx) listEl.insertBefore(dragSrc.value!, targetEl.nextSibling)
-  else listEl.insertBefore(dragSrc.value!, targetEl)
-  savePriority(listEl)
+function onUlDrop(e: DragEvent) {
+  e.preventDefault()
+  const ul = e.currentTarget as HTMLElement
+  ul.querySelectorAll('li.task-item').forEach((el) => el.classList.remove('drag-over', 'dragging'))
+
+  if (dragSrcId.value === null) return
+  const li = getLi(e)
+  if (!li || !li.dataset.id) return
+  const targetId = parseInt(li.dataset.id)
+  if (targetId === dragSrcId.value) return
+
+  const srcIdx = dragSnapshot.value.indexOf(dragSrcId.value)
+  const dstIdx = dragSnapshot.value.indexOf(targetId)
+  if (srcIdx === -1 || dstIdx === -1) return
+
+  const newOrder = [...dragSnapshot.value]
+  newOrder.splice(srcIdx, 1)
+  newOrder.splice(dstIdx, 0, dragSrcId.value)
+
+  store.reorderTasksLocally(newOrder, store.currentWeek * 1000)
+  dragSrcId.value = null
+  dragSnapshot.value = []
 }
 
-function onDragEnd(listEl: HTMLElement) {
-  listEl.querySelectorAll('li.task-item').forEach((el) => el.classList.remove('dragging', 'drag-over'))
-  dragSrc.value = null
+function onUlDragEnd(e: DragEvent) {
+  const ul = e.currentTarget as HTMLElement
+  ul.querySelectorAll('li.task-item').forEach((el) => {
+    el.classList.remove('dragging', 'drag-over')
+    // 拖拽结束后移除 draggable，恢复文字可选中状态
+    el.removeAttribute('draggable')
+  })
+  dragSrcId.value = null
+  dragSnapshot.value = []
 }
 
-function savePriority(listEl: HTMLElement) {
-  const items = Array.from(listEl.querySelectorAll<HTMLElement>('li.task-item[draggable="true"]'))
-  const offset = store.currentWeek * 1000
-  const reorder = items.map((el, idx) => ({
-    id: parseInt(el.dataset.id!),
-    priority: offset + idx + 1,
-  }))
-  store.savePriorityOrder(reorder)
-}
-
-// 编辑任务文本
+// ===== 编辑任务文本 =====
 const editingId = ref<number | null>(null)
 const editingText = ref('')
+const savingEdit = ref(false)
 
 function startEdit(task: Todo) {
   editingId.value = task.id
   editingText.value = task.text
+  savingEdit.value = false
 }
 
 async function confirmEdit(task: Todo) {
+  if (savingEdit.value) return
   if (editingId.value !== task.id) return
   const text = editingText.value.trim()
   if (text && text !== task.text) {
+    savingEdit.value = true
     await store.editTaskText(task.id, text)
   }
   editingId.value = null
+  savingEdit.value = false
 }
 
 function cancelEdit() {
   editingId.value = null
 }
 
-// 进度日志
+// ===== textarea 自动撑高 =====
+function resizeTextarea(el: HTMLTextAreaElement) {
+  // 保存页面滚动位置，防止 height:1px 短暂塌缩导致页面跳动
+  const scrollY = window.scrollY
+  el.style.height = '1px'
+  el.style.height = el.scrollHeight + 'px'
+  window.scrollTo(0, scrollY)
+}
+
+function onTextareaInput(e: Event) {
+  resizeTextarea(e.target as HTMLTextAreaElement)
+}
+
+// ===== 进度日志 =====
 const addingProgressId = ref<number | null>(null)
 const progressInput = ref('')
+
+// 编辑进度日志
+const editingLogId = ref<number | null>(null)
+const editingLogText = ref('')
+
+/** 编辑日志弹框出现时，等 Vue 渲染后自动撑高 */
+watch(editingLogId, (newId) => {
+  if (newId !== null) {
+    // setTimeout(0) 确保浏览器完成布局计算后，scrollHeight 才准确
+    setTimeout(() => {
+      const el = document.querySelector<HTMLTextAreaElement>('.progress-log-item .progress-textarea')
+      if (el) resizeTextarea(el)
+    }, 0)
+  }
+})
+
+function startEditLog(logId: number, content: string) {
+  editingLogId.value = logId
+  editingLogText.value = content
+}
+
+async function saveEditLog(todoId: number, logId: number) {
+  const content = editingLogText.value.trim()
+  if (!content) { editingLogId.value = null; return }
+  editingLogId.value = null
+  try {
+    await store.updateProgressLog(todoId, logId, content)
+  } catch (e) {
+    alert('保存失败：' + (e as Error).message)
+  }
+}
+
+function cancelEditLog() {
+  editingLogId.value = null
+  editingLogText.value = ''
+}
 
 function startAddProgress(id: number) {
   addingProgressId.value = id
@@ -84,15 +184,21 @@ function startAddProgress(id: number) {
 async function saveProgress(id: number) {
   const content = progressInput.value.trim()
   if (!content) { addingProgressId.value = null; return }
+  addingProgressId.value = null
+  progressInput.value = ''
   try {
     await store.addProgressLog(id, content)
   } catch (e) {
     alert('保存失败：' + (e as Error).message)
   }
-  addingProgressId.value = null
 }
 
-// 执行时长
+function cancelProgress() {
+  addingProgressId.value = null
+  progressInput.value = ''
+}
+
+// ===== 执行时长 =====
 function calcDuration(startStr: string | null, endStr: string | null): string | null {
   if (!startStr || !endStr) return null
   const diffMs = new Date(endStr).getTime() - new Date(startStr).getTime()
@@ -109,12 +215,15 @@ function calcDuration(startStr: string | null, endStr: string | null): string | 
 
 <template>
   <div>
-    <!-- 任务列表 -->
+    <!-- 任务列表：拖拽事件委托到 ul，避免子元素干扰 -->
     <ul
       v-if="store.paginatedTasks.length > 0"
       id="taskList"
       class="task-list"
-      ref="listRef"
+      @dragover="store.currentFilter === 'active' && store.currentWeek !== 0 ? onUlDragOver($event) : undefined"
+      @dragleave="store.currentFilter === 'active' && store.currentWeek !== 0 ? onUlDragLeave($event) : undefined"
+      @drop="store.currentFilter === 'active' && store.currentWeek !== 0 ? onUlDrop($event) : undefined"
+      @dragend="store.currentFilter === 'active' && store.currentWeek !== 0 ? onUlDragEnd($event) : undefined"
     >
       <li
         v-for="(task, index) in store.paginatedTasks"
@@ -122,17 +231,8 @@ function calcDuration(startStr: string | null, endStr: string | null): string | 
         class="task-item"
         :class="{ completed: task.completed }"
         :data-id="task.id"
-        :draggable="store.currentFilter === 'active'"
-        @dragstart="(e) => onDragStart(e, $event.currentTarget as HTMLElement)"
-        @dragover="(e) => onDragOver(e, $event.currentTarget as HTMLElement)"
-        @dragleave="onDragLeave($event.currentTarget as HTMLElement)"
-        @drop="(e) => onDrop(e, $event.currentTarget as HTMLElement, ($event.currentTarget as HTMLElement).parentElement as HTMLElement)"
-        @dragend="onDragEnd(($event.currentTarget as HTMLElement).parentElement as HTMLElement)"
+        @dragstart="store.currentFilter === 'active' && store.currentWeek !== 0 ? onDragStart($event, task.id) : $event.preventDefault()"
       >
-        <!-- 拖拽手柄 -->
-        <span v-if="store.currentFilter === 'active'" class="drag-handle">
-          <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><circle cx="9" cy="5" r="1.5"/><circle cx="15" cy="5" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="19" r="1.5"/><circle cx="15" cy="19" r="1.5"/></svg>
-        </span>
 
         <!-- 复选框 -->
         <input
@@ -176,10 +276,10 @@ function calcDuration(startStr: string | null, endStr: string | null): string | 
             <select
               v-if="store.currentFilter === 'active'"
               class="week-select"
-              :value="task.week_day ?? ''"
-              @change="store.assignWeekDay(task.id, ($event.target as HTMLSelectElement).value === '' ? null : parseInt(($event.target as HTMLSelectElement).value))"
+              :value="(!task.week_day || task.week_day === 8) ? '' : task.week_day"
+              @change="store.assignWeekDay(task.id, ($event.target as HTMLSelectElement).value === '' ? 8 : parseInt(($event.target as HTMLSelectElement).value))"
             >
-              <option value="">分配到...</option>
+              <option value="">持续跟进</option>
               <option v-for="d in 7" :key="d" :value="d">{{ store.WEEK_DAYS[d] }}</option>
             </select>
           </div>
@@ -198,22 +298,50 @@ function calcDuration(startStr: string | null, endStr: string | null): string | 
                 class="progress-log-item"
               >
                 <span class="progress-log-num">{{ task.progress_logs.length - li }}.</span>
-                <span class="progress-log-content">{{ log.content }}</span>
-                <span class="progress-log-time">{{ log.created_at }}</span>
+                <template v-if="editingLogId === log.id">
+                  <div class="progress-input-wrap" style="flex:1">
+                    <textarea
+                      v-model="editingLogText"
+                      class="progress-textarea"
+                      @input="onTextareaInput"
+                      @keydown.ctrl.enter="saveEditLog(task.id, log.id)"
+                      @keydown.escape="cancelEditLog"
+                      v-focus
+                    ></textarea>
+                    <div class="progress-action-row">
+                      <button class="progress-save-btn" type="button" @click="saveEditLog(task.id, log.id)">保存</button>
+                      <button class="progress-cancel-btn" type="button" @click="cancelEditLog">取消</button>
+                    </div>
+                  </div>
+                </template>
+                <template v-else>
+                  <span class="progress-log-content">{{ log.content }}</span>
+                  <span class="progress-log-time" :class="{ 'is-updated': log.updated_at }">
+                    {{ log.updated_at ? log.updated_at : log.created_at }}
+                  </span>
+                  <button class="progress-edit-btn" type="button" @click="startEditLog(log.id, log.content)">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                  </button>
+                </template>
               </div>
             </div>
             <div class="progress-add-row">
               <template v-if="addingProgressId === task.id">
-                <textarea
-                  v-model="progressInput"
-                  class="progress-textarea"
-                  rows="2"
-                  placeholder="请输入当前阶段完成情况（Ctrl+Enter 保存）..."
-                  @keydown.ctrl.enter="saveProgress(task.id)"
-                  @keydown.escape="addingProgressId = null"
-                  @blur="saveProgress(task.id)"
-                  v-focus
-                ></textarea>
+                <div class="progress-input-wrap">
+                  <textarea
+                    v-model="progressInput"
+                    class="progress-textarea"
+                    @input="onTextareaInput"
+                    placeholder="请输入当前阶段完成情况（Ctrl+Enter 保存）..."
+                    @keydown.ctrl.enter="saveProgress(task.id)"
+                    @keydown.escape="cancelProgress"
+                    v-focus
+                  ></textarea>
+                  <div class="progress-action-row">
+                    <button class="progress-save-btn" type="button" @click="saveProgress(task.id)">保存</button>
+                    <button class="progress-cancel-btn" type="button" @click="cancelProgress">取消</button>
+                  </div>
+                </div>
               </template>
               <button v-else class="progress-plus-btn" type="button" @click="startAddProgress(task.id)">
                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
@@ -238,8 +366,31 @@ function calcDuration(startStr: string | null, endStr: string | null): string | 
                 class="progress-log-item"
               >
                 <span class="progress-log-num">{{ task.progress_logs.length - li }}.</span>
-                <span class="progress-log-content">{{ log.content }}</span>
-                <span class="progress-log-time">{{ log.created_at }}</span>
+                <template v-if="editingLogId === log.id">
+                  <div class="progress-input-wrap" style="flex:1">
+                    <textarea
+                      v-model="editingLogText"
+                      class="progress-textarea"
+                      @input="onTextareaInput"
+                      @keydown.ctrl.enter="saveEditLog(task.id, log.id)"
+                      @keydown.escape="cancelEditLog"
+                      v-focus
+                    ></textarea>
+                    <div class="progress-action-row">
+                      <button class="progress-save-btn" type="button" @click="saveEditLog(task.id, log.id)">保存</button>
+                      <button class="progress-cancel-btn" type="button" @click="cancelEditLog">取消</button>
+                    </div>
+                  </div>
+                </template>
+                <template v-else>
+                  <span class="progress-log-content">{{ log.content }}</span>
+                  <span class="progress-log-time" :class="{ 'is-updated': log.updated_at }">
+                    {{ log.updated_at ? log.updated_at : log.created_at }}
+                  </span>
+                  <button class="progress-edit-btn" type="button" @click="startEditLog(log.id, log.content)">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                  </button>
+                </template>
               </div>
             </div>
           </template>
@@ -252,6 +403,23 @@ function calcDuration(startStr: string | null, endStr: string | null): string | 
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"></path></svg>
           </button>
         </template>
+
+        <!-- 拖拽手柄：绝对定位到卡片右上角，仅在手柄上 mousedown 才激活拖拽 -->
+        <span
+          v-if="store.currentFilter === 'active' && store.currentWeek !== 0"
+          class="drag-handle"
+          @mousedown="onHandleMouseDown"
+          @mouseup="onHandleMouseUp"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <!-- 手掌 -->
+            <path d="M18 11V8a2 2 0 0 0-4 0v3" />
+            <path d="M14 11V7a2 2 0 0 0-4 0v4" />
+            <path d="M10 11V9a2 2 0 0 0-4 0v5" />
+            <!-- 四根手指并拢 + 手掌底部 -->
+            <path d="M6 14v1a6 6 0 0 0 6 6h0a6 6 0 0 0 6-6v-4a2 2 0 0 0-4 0" />
+          </svg>
+        </span>
       </li>
     </ul>
 

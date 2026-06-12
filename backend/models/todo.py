@@ -48,5 +48,8 @@ class ProgressLog(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime, server_default=func.now(), comment="记录时间"
     )
+    updated_at: Mapped[datetime | None] = mapped_column(
+        DateTime, nullable=True, comment="最后更新时间"
+    )
 
     todo: Mapped["Todo"] = relationship("Todo", back_populates="progress_logs")

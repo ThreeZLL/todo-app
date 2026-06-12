@@ -5,6 +5,7 @@ export interface ProgressLog {
   todo_id: number
   content: string
   created_at: string
+  updated_at: string | null
 }
 
 export interface Todo {

@@ -1,9 +1,8 @@
 """Todos API 路由，遵循 RESTful 规范，使用 async/await + 依赖注入。"""
 
-import json
-import urllib.request
 from typing import Annotated
 
+import httpx
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -14,6 +13,7 @@ from backend.schemas.todo import (
     APIResponse,
     ProgressLogCreate,
     ProgressLogResponse,
+    ProgressLogUpdate,
     ReorderItem,
     TodoCreate,
     TodoResponse,
@@ -54,20 +54,20 @@ async def create_todo(data: TodoCreate, db: DbDep) -> TodoResponse:
 
 @router.put(
     "/{todo_id}",
-    response_model=APIResponse,
+    response_model=TodoResponse,
     summary="更新待办事项",
     description="按字段部分更新待办事项，未传字段保持不变。",
     responses={404: {"model": APIResponse}},
 )
-async def update_todo(todo_id: int, data: TodoUpdate, db: DbDep) -> APIResponse:
-    """更新指定待办事项。"""
+async def update_todo(todo_id: int, data: TodoUpdate, db: DbDep) -> TodoResponse:
+    """更新指定待办事项，返回更新后的完整对象。"""
     todo = await crud.update_todo(db, todo_id, data)
     if todo is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"待办事项 {todo_id} 不存在",
         )
-    return APIResponse(success=True, message="更新成功")
+    return todo
 
 
 @router.delete(
@@ -120,6 +120,26 @@ async def add_progress(
     return log
 
 
+@router.put(
+    "/{todo_id}/progress/{log_id}",
+    response_model=ProgressLogResponse,
+    summary="更新任务进度日志",
+    description="修改指定进度日志的内容。",
+    responses={404: {"model": APIResponse}},
+)
+async def update_progress(
+    todo_id: int, log_id: int, data: ProgressLogUpdate, db: DbDep
+) -> ProgressLogResponse:
+    """更新指定进度日志。"""
+    log = await crud.update_progress_log(db, log_id, data)
+    if log is None or log.todo_id != todo_id:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"进度日志 {log_id} 不存在",
+        )
+    return log
+
+
 # ===== 周报路由（独立前缀）=====
 
 weekly_router = APIRouter(prefix="/api/v1", tags=["周报"])
@@ -151,38 +171,47 @@ async def generate_weekly_summary(body: WeeklySummaryRequest) -> WeeklySummaryRe
             detail="DeepSeek API Key 未配置",
         )
 
-    prompt = f"""以下是本周的工作任务情况，请帮我生成一份专业的周工作总结报告。
+    # 用户自定义提示词优先，否则使用默认提示词
+    default_prompt = """以下是本周的工作任务情况，请帮我生成一份专业的周工作总结报告。
 
 要求：
 1. 语言简洁专业，使用中文
 2. 分"已完成工作"和"进行中工作"两个部分
 3. 对每项工作的完成情况做简要概括
-4. 最后给出本周工作总体评价和下周建议
+4. 最后给出本周工作总体评价和下周建议"""
+
+    user_instruction = body.custom_prompt.strip() if body.custom_prompt else default_prompt
+    prompt = f"""{user_instruction}
 
 工作数据如下：
 {body.report_text}"""
 
-    payload = json.dumps({
+    payload = {
         "model": "deepseek-chat",
         "messages": [{"role": "user", "content": prompt}],
         "temperature": 0.7,
         "max_tokens": 2000,
-    }).encode("utf-8")
-
-    req = urllib.request.Request(
-        settings.deepseek_api_url,
-        data=payload,
-        headers={
-            "Content-Type": "application/json",
-            "Authorization": f"Bearer {settings.deepseek_api_key}",
-        },
-    )
+    }
 
     try:
-        with urllib.request.urlopen(req, timeout=60) as resp:
-            result = json.loads(resp.read().decode("utf-8"))
+        async with httpx.AsyncClient(timeout=60) as client:
+            resp = await client.post(
+                settings.deepseek_api_url,
+                json=payload,
+                headers={
+                    "Content-Type": "application/json",
+                    "Authorization": f"Bearer {settings.deepseek_api_key}",
+                },
+            )
+            resp.raise_for_status()
+            result = resp.json()
             summary = result["choices"][0]["message"]["content"]
             return WeeklySummaryResponse(summary=summary)
+    except httpx.HTTPStatusError as e:
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail=f"AI 服务调用失败：{e}",
+        ) from e
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,

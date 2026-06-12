@@ -2,19 +2,20 @@
 
 from datetime import datetime, timedelta
 
-from sqlalchemy import select, update
+from sqlalchemy import case, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from backend.models.todo import ProgressLog, Todo
 from backend.schemas.todo import (
     ProgressLogCreate,
+    ProgressLogUpdate,
     ReorderItem,
     TodoCreate,
     TodoUpdate,
 )
 
-WEEK_DAYS = ["", "周一", "周二", "周三", "周四", "周五", "周六", "周日"]
+WEEK_DAYS = ["", "周一", "周二", "周三", "周四", "周五", "周六", "周日", "持续跟进"]
 
 
 # ===== Todo CRUD =====
@@ -118,16 +119,24 @@ async def delete_todo(db: AsyncSession, todo_id: int) -> bool:
 
 
 async def reorder_todos(db: AsyncSession, items: list[ReorderItem]) -> None:
-    """批量更新待办事项优先级（避免循环查询，使用批量 UPDATE）。
+    """批量更新待办事项优先级（单条 CASE WHEN SQL，避免循环多次 UPDATE）。
 
     Args:
         db: 异步数据库会话。
         items: 包含 id 和新 priority 的列表。
     """
-    for item in items:
-        await db.execute(
-            update(Todo).where(Todo.id == item.id).values(priority=item.priority)
+    if not items:
+        return
+    await db.execute(
+        update(Todo)
+        .where(Todo.id.in_([i.id for i in items]))
+        .values(
+            priority=case(
+                {i.id: i.priority for i in items},
+                value=Todo.id,
+            )
         )
+    )
     await db.flush()
 
 
@@ -157,7 +166,31 @@ async def add_progress_log(
     return log
 
 
-# ===== Weekly Report =====
+async def update_progress_log(
+    db: AsyncSession, log_id: int, data: ProgressLogUpdate
+) -> ProgressLog | None:
+    """更新指定进度日志内容。
+
+    Args:
+        db: 异步数据库会话。
+        log_id: 要更新的 ProgressLog ID。
+        data: 更新数据。
+
+    Returns:
+        更新后的 ProgressLog 实例，不存在则返回 None。
+    """
+    result = await db.execute(select(ProgressLog).where(ProgressLog.id == log_id))
+    log = result.scalar_one_or_none()
+    if log is None:
+        return None
+    log.content = data.content.strip()
+    log.updated_at = datetime.now()
+    await db.flush()
+    await db.refresh(log)
+    return log
+
+
+
 
 async def get_weekly_report_data(db: AsyncSession) -> dict:
     """查询本周报告所需数据（进行中 + 本周已完成任务及其进度日志）。
@@ -198,7 +231,7 @@ async def get_weekly_report_data(db: AsyncSession) -> dict:
             "id": t.id,
             "text": t.text,
             "week_day": t.week_day,
-            "week_day_label": WEEK_DAYS[t.week_day] if t.week_day else "未分配",
+            "week_day_label": WEEK_DAYS[t.week_day] if t.week_day else "持续跟进",
             "started_at": t.started_at,
             "progress_logs": [
                 {"id": l.id, "todo_id": l.todo_id, "content": l.content, "created_at": l.created_at}

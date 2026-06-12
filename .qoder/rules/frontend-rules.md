@@ -1,6 +1,6 @@
 ---
-trigger: glob
-glob: 
+trigger: always_on
+alwaysApply: true
 ---
 # Vue 3 + TypeScript 前端开发规则
 
@@ -13,9 +13,10 @@ glob:
 - **框架**: Vue 3 (Composition API)
 - **语言**: TypeScript 5.0+
 - **构建**: Vite
+- **包管理**: npm
 - **状态管理**: Pinia
-- **路由**: Vue Router 4
-- **UI库**: Element Plus / Ant Design Vue / Naive UI
+- **路由**: Vue Router（可选，单页应用可不引入）
+- **UI 库**: 可选（Element Plus / Naive UI 等）；当前项目使用纯手写 CSS，无 UI 框架
 - **HTTP**: Axios
 
 ## 代码结构规范
@@ -215,16 +216,47 @@ export const useUserStore = defineStore('user', () => {
 
 为 v-for 提供唯一的 key
 
-路由懒加载: () => import('@/views/Home.vue')
+路由懒加载（使用 Vue Router 时）: `() => import('@/views/Home.vue')`
 
-使用 <Suspense> 处理异步组件
+使用 `<Suspense>` 处理异步组件
 
 图片使用懒加载和 WebP 格式
 
-代码格式化
+## 错误处理规范
+
+### Axios 响应拦截器
+- 拦截器捕获错误后，除输出 `console.error` 外，**必须**通过统一通知机制告知用户
+- 当前项目使用 `alert` 过渡，后续可替换为 toast 组件
+- 错误信息取自 `error.response?.data?.detail || error.message || '请求失败'`
+
+```typescript
+// http.ts - 响应拦截器示例
+http.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const message = error.response?.data?.detail || error.message || '请求失败'
+    console.error('[API Error]', message, error)
+    // 统一用户通知（可替换为 toast）
+    alert(‘请求失败：’ + message)
+    return Promise.reject(new Error(message))
+  },
+)
+```
+
+### 组件内错误处理
+- 组件内手动触发的操作（添加、删除等）使用 `try-catch` 包裹，对异常显示明确错误提示
+- Store action 中的加载类操作（`loadTasks` 等）捕获异常后写入 `error` 状态，由模板展示错误状态
+
+## composables 使用说明
+
+- `composables/` 目录用于存放**可复用的组合式函数**（如 `useDebounce`、`useIntersectionObserver` 等）
+- 简单项目可将业务逻辑集中到 Pinia Store，`composables/` 按需使用
+- 公共的表单验证、段落观察等可提取为 composable
+
+## 代码格式化
 使用 ESLint + Prettier
 
-缩进: 2 空格
+缩进：2 空格
 
 单引号用于字符串
 

@@ -14,9 +14,11 @@ export const useTodoStore = defineStore('todo', () => {
   const weeklyData = ref<WeeklyReport | null>(null)
   const loading = ref(false)
   const error = ref<string | null>(null)
+  const activeSearchKeyword = ref('')  // 进行中模糊搜索关键词
 
-  const PAGE_SIZE = 6
-  const WEEK_DAYS = ['', '周一', '周二', '周三', '周四', '周五', '周六', '周日']
+  const PAGE_SIZE = 12
+  const PAGE_SIZE_ONGOING = 18  // 持续跟进页每页条数
+  const WEEK_DAYS = ['', '周一', '周二', '周三', '周四', '周五', '周六', '周日', '持续跟进']
 
   // ===== Getters =====
 
@@ -36,9 +38,22 @@ export const useTodoStore = defineStore('todo', () => {
       list = tasks.value.filter((t) => t.status === 'pending' && !t.completed)
     } else if (currentFilter.value === 'active') {
       list = tasks.value.filter((t) => t.status === 'active' && !t.completed)
-      if (currentWeek.value === 0) {
-        list = list.filter((t) => !t.week_day)
+      // 模糊搜索时跳过周几过滤，全局搜索所有进行中任务
+      const kw = activeSearchKeyword.value.trim()
+      if (kw) {
+        list = list.filter((t) => t.text.toLowerCase().includes(kw.toLowerCase()))
         list = [...list].sort((a, b) => {
+          const ta = a.started_at ? new Date(a.started_at).getTime() : 0
+          const tb = b.started_at ? new Date(b.started_at).getTime() : 0
+          return tb - ta
+        })
+      } else if (currentWeek.value === 0) {
+        // 持续跟进：显示所有进行中任务，先按持续跟进→周一→…→周日分组，组内再按开始时间降序
+        list = [...list].sort((a, b) => {
+          const wa = (!a.week_day || a.week_day === 8) ? 0 : a.week_day
+          const wb = (!b.week_day || b.week_day === 8) ? 0 : b.week_day
+          if (wa !== wb) return wa - wb
+          // 同一分组内按开始时间降序
           const ta = a.started_at ? new Date(a.started_at).getTime() : 0
           const tb = b.started_at ? new Date(b.started_at).getTime() : 0
           return tb - ta
@@ -58,12 +73,17 @@ export const useTodoStore = defineStore('todo', () => {
     return list
   })
 
-  const totalPages = computed(() => Math.ceil(filteredTasks.value.length / PAGE_SIZE) || 1)
+  // 持续跟进页使用大页面容量，其他页使用默认容量
+  const currentPageSize = computed(() =>
+    currentFilter.value === 'active' && currentWeek.value === 0 ? PAGE_SIZE_ONGOING : PAGE_SIZE
+  )
+
+  const totalPages = computed(() => Math.ceil(filteredTasks.value.length / currentPageSize.value) || 1)
 
   const paginatedTasks = computed<Todo[]>(() => {
     const page = Math.min(currentPage.value, totalPages.value)
-    const start = (page - 1) * PAGE_SIZE
-    return filteredTasks.value.slice(start, start + PAGE_SIZE)
+    const start = (page - 1) * currentPageSize.value
+    return filteredTasks.value.slice(start, start + currentPageSize.value)
   })
 
   // ===== Actions =====
@@ -87,33 +107,33 @@ export const useTodoStore = defineStore('todo', () => {
   }
 
   async function activateTask(id: number): Promise<void> {
-    await todoApi.updateTodo(id, { status: 'active' })
+    const updated = await todoApi.updateTodo(id, { status: 'active' })
     const t = tasks.value.find((t) => t.id === id)
     if (t) {
-      t.status = 'active'
-      t.started_at = new Date().toISOString().replace('T', ' ').slice(0, 19)
+      t.status = updated.status
+      t.started_at = updated.started_at
     }
   }
 
   async function toggleTask(id: number, completed: boolean): Promise<void> {
-    await todoApi.updateTodo(id, { completed })
+    const updated = await todoApi.updateTodo(id, { completed })
     const t = tasks.value.find((t) => t.id === id)
     if (t) {
-      t.completed = completed
-      t.completed_at = completed ? new Date().toISOString().replace('T', ' ').slice(0, 19) : null
+      t.completed = updated.completed
+      t.completed_at = updated.completed_at
     }
   }
 
   async function editTaskText(id: number, text: string): Promise<void> {
-    await todoApi.updateTodo(id, { text })
+    const updated = await todoApi.updateTodo(id, { text })
     const t = tasks.value.find((t) => t.id === id)
-    if (t) t.text = text
+    if (t) t.text = updated.text
   }
 
   async function assignWeekDay(id: number, weekDay: number | null): Promise<void> {
-    await todoApi.updateTodo(id, { week_day: weekDay })
+    const updated = await todoApi.updateTodo(id, { week_day: weekDay })
     const t = tasks.value.find((t) => t.id === id)
-    if (t) t.week_day = weekDay
+    if (t) t.week_day = updated.week_day
   }
 
   async function removeTask(id: number): Promise<void> {
@@ -129,11 +149,37 @@ export const useTodoStore = defineStore('todo', () => {
     })
   }
 
+  /** 拖拽结束后立即更新 tasks 数组中的 priority，让 Vue 响应式重排，同时异步保存到后端 */
+  function reorderTasksLocally(orderedIds: number[], weekOffset: number): void {
+    // 先同步更新内存中的 priority，让界面立即响应
+    const reorderItems: ReorderItem[] = orderedIds.map((id, idx) => ({
+      id,
+      priority: weekOffset + idx + 1,
+    }))
+    reorderItems.forEach(({ id, priority }) => {
+      const t = tasks.value.find((t) => t.id === id)
+      if (t) t.priority = priority
+    })
+    // 异步保存（不需要 await，后台静默完成）
+    todoApi.reorderTodos(reorderItems).catch((e) => {
+      console.error('优先级保存失败：', e)
+    })
+  }
+
   async function addProgressLog(todoId: number, content: string): Promise<ProgressLog> {
     const log = await todoApi.addProgressLog(todoId, content)
     const t = tasks.value.find((t) => t.id === todoId)
     if (t) t.progress_logs.push(log)
     return log
+  }
+
+  async function updateProgressLog(todoId: number, logId: number, content: string): Promise<void> {
+    const log = await todoApi.updateProgressLog(todoId, logId, content)
+    const t = tasks.value.find((t) => t.id === todoId)
+    if (t) {
+      const idx = t.progress_logs.findIndex((l) => l.id === logId)
+      if (idx !== -1) t.progress_logs[idx] = log
+    }
   }
 
   async function loadWeeklyReport(): Promise<void> {
@@ -148,19 +194,21 @@ export const useTodoStore = defineStore('todo', () => {
     }
   }
 
-  async function generateSummary(reportText: string): Promise<string> {
-    return await todoApi.generateWeeklySummary(reportText)
+  async function generateSummary(reportText: string, customPrompt?: string): Promise<string> {
+    return await todoApi.generateWeeklySummary(reportText, customPrompt)
   }
 
   function setFilter(filter: FilterType): void {
     currentFilter.value = filter
     currentPage.value = 1
     currentWeek.value = 0
+    activeSearchKeyword.value = ''  // 切换 Tab 时清空搜索
   }
 
   function setWeek(week: number): void {
     currentWeek.value = week
     currentPage.value = 1
+    activeSearchKeyword.value = ''  // 切换周几时清空搜索
   }
 
   function setPage(page: number): void {
@@ -168,7 +216,7 @@ export const useTodoStore = defineStore('todo', () => {
   }
 
   function getWeekDayLabel(weekDay: number | null): string {
-    return weekDay ? WEEK_DAYS[weekDay] : '未分配'
+    return weekDay ? (WEEK_DAYS[weekDay] ?? '持续跟进') : '持续跟进'
   }
 
   return {
@@ -180,8 +228,11 @@ export const useTodoStore = defineStore('todo', () => {
     weeklyData,
     loading,
     error,
+    activeSearchKeyword,
     WEEK_DAYS,
     PAGE_SIZE,
+    PAGE_SIZE_ONGOING,
+    currentPageSize,
     // Getters
     pendingCount,
     activeCount,
@@ -198,7 +249,9 @@ export const useTodoStore = defineStore('todo', () => {
     assignWeekDay,
     removeTask,
     savePriorityOrder,
+    reorderTasksLocally,
     addProgressLog,
+    updateProgressLog,
     loadWeeklyReport,
     generateSummary,
     setFilter,

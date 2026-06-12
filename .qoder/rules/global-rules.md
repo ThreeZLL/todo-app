@@ -1,13 +1,13 @@
 ---
-trigger: manual
-alwaysApply: false
+trigger: always_on
+alwaysApply: true
 ---
 # 项目全局开发规则
 
 ## 技术栈概览
-- **后端**: Python 3.11+ with FastAPI
+- **后端**: Python 3.12+ with FastAPI
 - **前端**: Vue 3 + TypeScript + Vite
-- **包管理**: 后端使用 poetry/pip，前端使用 pnpm
+- **包管理**: 后端使用 `pip` + `requirements.txt`，前端使用 `npm`
 
 ## 通用开发原则
 
@@ -32,7 +32,9 @@ alwaysApply: false
 ### 安全规范
 - 禁止硬编码密钥、密码、token
 - 所有用户输入必须验证和清理
-- 使用环境变量管理敏感配置
+- 使用环境变量管理敏感配置，配置文件通过 `.env` 读取
+- `.env` 文件必须加入 `.gitignore`，禁止提交到版本库
+- 仓库中只提交 `.env.example`（隐去所有敏感值，仅保留字段名和示例占位符）
 - API 接口必须有适当的权限验证
 
 ## 项目结构约定

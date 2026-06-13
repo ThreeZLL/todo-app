@@ -1,72 +1,7 @@
 schema_version: 1
 module_path: ""
 title: 待办事项全栈应用
-scope:
-    - .gitignore
-    - main.py
-    - requirements.txt
-    - styles.css
-    - .env
-    - .env.example
-    - .idea\.gitignore
-    - .idea\inspectionProfiles\profiles_settings.xml
-    - .idea\misc.xml
-    - .idea\modules.xml
-    - .idea\todo-app.iml
-    - .idea\vcs.xml
-    - .idea\workspace.xml
-    - .qoder\rules\backend-rules.md
-    - .qoder\rules\frontend-rules.md
-    - .qoder\rules\global-rules.md
-    - backend\__init__.py
-    - backend\api\__init__.py
-    - backend\api\v1\__init__.py
-    - backend\api\v1\dependencies\__init__.py
-    - backend\api\v1\endpoints\__init__.py
-    - backend\api\v1\endpoints\todos.py
-    - backend\core\__init__.py
-    - backend\core\app.py
-    - backend\core\config.py
-    - backend\core\database.py
-    - backend\crud\__init__.py
-    - backend\crud\todo.py
-    - backend\models\__init__.py
-    - backend\models\todo.py
-    - backend\schemas\__init__.py
-    - backend\schemas\todo.py
-    - frontend\.editorconfig
-    - frontend\.gitattributes
-    - frontend\.gitignore
-    - frontend\.oxlintrc.json
-    - frontend\.prettierrc.json
-    - frontend\.vscode\extensions.json
-    - frontend\.vscode\settings.json
-    - frontend\README.md
-    - frontend\env.d.ts
-    - frontend\eslint.config.ts
-    - frontend\index.html
-    - frontend\package-lock.json
-    - frontend\package.json
-    - frontend\public\favicon.ico
-    - frontend\public\images\todo-hero.png
-    - frontend\src\App.vue
-    - frontend\src\api\http.ts
-    - frontend\src\api\todo.ts
-    - frontend\src\assets\base.css
-    - frontend\src\assets\main.css
-    - frontend\src\assets\styles.css
-    - frontend\src\components\TaskList.vue
-    - frontend\src\components\TodoApp.vue
-    - frontend\src\components\WeeklyPanel.vue
-    - frontend\src\main.ts
-    - frontend\src\stores\todo.ts
-    - frontend\src\types\todo.ts
-    - frontend\tsconfig.app.json
-    - frontend\tsconfig.json
-    - frontend\tsconfig.node.json
-    - frontend\vite.config.ts
-    - images\todo-hero.png
-    - todo-app-db-backup.sql
+scope: []
 source_files: []
 depends_on: []
 related_to: []

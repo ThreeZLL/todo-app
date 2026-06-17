@@ -176,7 +176,7 @@ async def update_progress(
     "/{todo_id}/progress/{log_id}/attachments/{attachment_id}",
     response_model=APIResponse,
     summary="删除单个附件",
-    description="删除指定附件记录及对应本地文件。",
+    description="软删除指定附件（标记为已删除，不删除物理文件，前端不再显示）。",
     responses={404: {"model": APIResponse}},
 )
 async def delete_attachment(

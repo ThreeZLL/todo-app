@@ -4,6 +4,7 @@ import { useTodoStore } from '@/stores/todo'
 import { getAttachmentUrl } from '@/api/todo'
 import type { Todo } from '@/types/todo'
 import AttachmentPreview from '@/components/AttachmentPreview.vue'
+import { showToast } from '@/composables/useToast'
 
 const store = useTodoStore()
 
@@ -204,12 +205,12 @@ function startEditLog(logId: number, content: string) {
 
 async function saveEditLog(todoId: number, logId: number) {
   const content = editingLogText.value.trim()
-  if (!content) { editingLogId.value = null; return }
-  editingLogId.value = null
+  if (!content) { showToast('请输入当前阶段完成情况'); return }
   const files = editingLogFiles.value.length > 0 ? [...editingLogFiles.value] : undefined
   editingLogFiles.value = []
   try {
     await store.updateProgressLog(todoId, logId, content, files)
+    editingLogId.value = null
   } catch (e) {
     alert('保存失败：' + (e as Error).message)
   }
@@ -229,13 +230,13 @@ function startAddProgress(id: number) {
 
 async function saveProgress(id: number) {
   const content = progressInput.value.trim()
-  if (!content) { addingProgressId.value = null; return }
-  addingProgressId.value = null
+  if (!content) { showToast('请输入当前阶段完成情况'); return }
   const files = progressFiles.value.length > 0 ? [...progressFiles.value] : undefined
   progressInput.value = ''
   progressFiles.value = []
   try {
     await store.addProgressLog(id, content, files)
+    addingProgressId.value = null
   } catch (e) {
     alert('保存失败：' + (e as Error).message)
   }
@@ -267,6 +268,47 @@ function onEditLogFileChange(e: Event) {
   const files = Array.from((e.target as HTMLInputElement).files ?? [])
   editingLogFiles.value.push(...files)
   ;(e.target as HTMLInputElement).value = ''
+}
+
+// ===== 拖拽上传文件 =====
+const ALLOWED_EXTS = [
+  '.pdf', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx',
+  '.png', '.jpg', '.jpeg', '.gif', '.webp', '.txt', '.csv',
+]
+
+/** 拖拽进入：添加高亮样式 */
+function onFileDragEnter(e: DragEvent) {
+  const el = e.currentTarget as HTMLElement
+  el.classList.add('file-drop-active')
+}
+
+/** 拖拽离开：移除高亮样式（仅当真正离开容器时） */
+function onFileDragLeave(e: DragEvent) {
+  const el = e.currentTarget as HTMLElement
+  if (!el.contains(e.relatedTarget as Node)) {
+    el.classList.remove('file-drop-active')
+  }
+}
+
+/** 处理文件拖放上传 */
+function onFileDrop(e: DragEvent, target: 'progress' | 'edit') {
+  const el = e.currentTarget as HTMLElement
+  el.classList.remove('file-drop-active')
+  const droppedFiles = Array.from(e.dataTransfer?.files ?? [])
+  // 按扩展名过滤不支持的文件
+  const validFiles = droppedFiles.filter((f) => {
+    const ext = '.' + (f.name.split('.').pop() ?? '').toLowerCase()
+    return ALLOWED_EXTS.includes(ext)
+  })
+  if (validFiles.length < droppedFiles.length) {
+    showToast(`已忽略 ${droppedFiles.length - validFiles.length} 个不支持的文件`)
+  }
+  if (validFiles.length === 0) return
+  if (target === 'progress') {
+    progressFiles.value.push(...validFiles)
+  } else {
+    editingLogFiles.value.push(...validFiles)
+  }
 }
 
 /** 删除单个附件 */
@@ -379,7 +421,12 @@ function calcDuration(startStr: string | null, endStr: string | null): string | 
               >
                 <span class="progress-log-num">{{ task.progress_logs.length - li }}.</span>
                 <template v-if="editingLogId === log.id">
-                  <div class="progress-input-wrap" style="flex:1">
+                  <div class="progress-input-wrap" style="flex:1"
+                    @dragover.prevent
+                    @dragenter.prevent="onFileDragEnter"
+                    @dragleave="onFileDragLeave"
+                    @drop.prevent="onFileDrop($event, 'edit')"
+                  >
                     <textarea
                       v-model="editingLogText"
                       class="progress-textarea"
@@ -393,14 +440,16 @@ function calcDuration(startStr: string | null, endStr: string | null): string | 
                       <div v-for="att in log.attachments" :key="att.id" class="attachment-badge attachment-badge--edit">
                         <span :class="['attachment-icon', fileIconClass(att.file_type)]"></span>
                         <span class="attachment-filename">{{ att.file_name }}</span>
-                        <button
-                          v-if="canInlinePreview(att.file_type)"
-                          class="attachment-action-btn"
-                          type="button"
-                          @click="openPreview(task.id, log.id, att.id, att.file_name, att.file_type)"
-                        >预览</button>
-                        <a class="attachment-action-btn" :href="getAttachmentUrl(task.id, log.id, att.id)" target="_blank">下载</a>
-                        <button class="attachment-action-btn attachment-del-btn" type="button" @click="removeAttachment(task.id, log.id, att.id)">删除</button>
+                        <div class="attachment-actions">
+                          <button
+                            v-if="canInlinePreview(att.file_type)"
+                            class="attachment-action-btn"
+                            type="button"
+                            @click="openPreview(task.id, log.id, att.id, att.file_name, att.file_type)"
+                          >预览</button>
+                          <a class="attachment-action-btn" :href="getAttachmentUrl(task.id, log.id, att.id)" target="_blank">下载</a>
+                          <button class="attachment-action-btn attachment-del-btn" type="button" @click="removeAttachment(task.id, log.id, att.id)">删除</button>
+                        </div>
                       </div>
                     </div>
                     <!-- 编辑时上传附件 -->
@@ -441,9 +490,11 @@ function calcDuration(startStr: string | null, endStr: string | null): string | 
                       <div v-for="att in log.attachments" :key="att.id" class="attachment-badge">
                         <span :class="['attachment-icon', fileIconClass(att.file_type)]"></span>
                         <span class="attachment-filename">{{ att.file_name }}</span>
-                        <button v-if="canInlinePreview(att.file_type)" class="attachment-action-btn" type="button" @click="openPreview(task.id, log.id, att.id, att.file_name, att.file_type)">预览</button>
-                        <a class="attachment-action-btn" :href="getAttachmentUrl(task.id, log.id, att.id)" target="_blank">下载</a>
-                        <button class="attachment-action-btn attachment-del-btn" type="button" @click="removeAttachment(task.id, log.id, att.id)">删除</button>
+                        <div class="attachment-actions">
+                          <button v-if="canInlinePreview(att.file_type)" class="attachment-action-btn" type="button" @click="openPreview(task.id, log.id, att.id, att.file_name, att.file_type)">预览</button>
+                          <a class="attachment-action-btn" :href="getAttachmentUrl(task.id, log.id, att.id)" target="_blank">下载</a>
+                          <button class="attachment-action-btn attachment-del-btn" type="button" @click="removeAttachment(task.id, log.id, att.id)">删除</button>
+                        </div>
                       </div>
                     </div>
                   </div>
@@ -452,7 +503,12 @@ function calcDuration(startStr: string | null, endStr: string | null): string | 
             </div>
             <div class="progress-add-row">
               <template v-if="addingProgressId === task.id">
-                <div class="progress-input-wrap">
+                <div class="progress-input-wrap"
+                  @dragover.prevent
+                  @dragenter.prevent="onFileDragEnter"
+                  @dragleave="onFileDragLeave"
+                  @drop.prevent="onFileDrop($event, 'progress')"
+                >
                   <textarea
                     v-model="progressInput"
                     class="progress-textarea"
@@ -508,7 +564,12 @@ function calcDuration(startStr: string | null, endStr: string | null): string | 
               >
                 <span class="progress-log-num">{{ task.progress_logs.length - li }}.</span>
                 <template v-if="editingLogId === log.id">
-                  <div class="progress-input-wrap" style="flex:1">
+                  <div class="progress-input-wrap" style="flex:1"
+                    @dragover.prevent
+                    @dragenter.prevent="onFileDragEnter"
+                    @dragleave="onFileDragLeave"
+                    @drop.prevent="onFileDrop($event, 'edit')"
+                  >
                     <textarea
                       v-model="editingLogText"
                       class="progress-textarea"
@@ -522,9 +583,11 @@ function calcDuration(startStr: string | null, endStr: string | null): string | 
                       <div v-for="att in log.attachments" :key="att.id" class="attachment-badge attachment-badge--edit">
                         <span :class="['attachment-icon', fileIconClass(att.file_type)]"></span>
                         <span class="attachment-filename">{{ att.file_name }}</span>
-                        <button v-if="canInlinePreview(att.file_type)" class="attachment-action-btn" type="button" @click="openPreview(task.id, log.id, att.id, att.file_name, att.file_type)">预览</button>
-                        <a class="attachment-action-btn" :href="getAttachmentUrl(task.id, log.id, att.id)" target="_blank">下载</a>
-                        <button class="attachment-action-btn attachment-del-btn" type="button" @click="removeAttachment(task.id, log.id, att.id)">删除</button>
+                        <div class="attachment-actions">
+                          <button v-if="canInlinePreview(att.file_type)" class="attachment-action-btn" type="button" @click="openPreview(task.id, log.id, att.id, att.file_name, att.file_type)">预览</button>
+                          <a class="attachment-action-btn" :href="getAttachmentUrl(task.id, log.id, att.id)" target="_blank">下载</a>
+                          <button class="attachment-action-btn attachment-del-btn" type="button" @click="removeAttachment(task.id, log.id, att.id)">删除</button>
+                        </div>
                       </div>
                     </div>
                     <div class="attachment-select-row">

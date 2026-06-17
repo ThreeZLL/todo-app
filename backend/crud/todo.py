@@ -8,6 +8,8 @@ from sqlalchemy import case, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
+from backend.core.database import AsyncSessionLocal
+
 from backend.core.config import settings
 from backend.models.todo import ProgressLog, ProgressLogAttachment, Todo
 from backend.schemas.todo import (
@@ -270,7 +272,6 @@ async def update_progress_log(
     result = await db.execute(
         select(ProgressLog)
         .where(ProgressLog.id == log_id)
-        .options(selectinload(ProgressLog.attachments))
     )
     log = result.scalar_one_or_none()
     if log is None:
@@ -286,21 +287,22 @@ async def update_progress_log(
             ))
 
     await db.flush()
-    # commit 后再重新查询，确保关联附件可见
+    # commit 后用全新 session 查询，彻底绕过 identity map 缓存
     await db.commit()
-    result = await db.execute(
-        select(ProgressLog)
-        .where(ProgressLog.id == log.id)
-        .options(selectinload(ProgressLog.attachments))
-    )
-    refreshed = result.scalar_one()
-    return refreshed
+    async with AsyncSessionLocal() as fresh_db:
+        result = await fresh_db.execute(
+            select(ProgressLog)
+            .where(ProgressLog.id == log_id)
+            .options(selectinload(ProgressLog.attachments))
+        )
+        refreshed = result.scalar_one()
+        return refreshed
 
 
 async def delete_progress_log_attachment(
     db: AsyncSession, attachment_id: int
 ) -> bool:
-    """删除单个附件记录及对应本地文件。
+    """软删除单个附件（标记 is_deleted=True，不删除物理文件）。
 
     Args:
         db: 异步数据库会话。
@@ -310,13 +312,15 @@ async def delete_progress_log_attachment(
         True 表示删除成功，False 表示记录不存在。
     """
     result = await db.execute(
-        select(ProgressLogAttachment).where(ProgressLogAttachment.id == attachment_id)
+        select(ProgressLogAttachment).where(
+            ProgressLogAttachment.id == attachment_id,
+            ProgressLogAttachment.is_deleted == False,  # noqa: E712
+        )
     )
     att = result.scalar_one_or_none()
     if att is None:
         return False
-    delete_attachment_file(att.file_path)
-    await db.delete(att)
+    att.is_deleted = True
     await db.flush()
     return True
 
@@ -334,7 +338,10 @@ async def get_attachment(
         ProgressLogAttachment 实例或 None。
     """
     result = await db.execute(
-        select(ProgressLogAttachment).where(ProgressLogAttachment.id == attachment_id)
+        select(ProgressLogAttachment).where(
+            ProgressLogAttachment.id == attachment_id,
+            ProgressLogAttachment.is_deleted == False,  # noqa: E712
+        )
     )
     return result.scalar_one_or_none()
 

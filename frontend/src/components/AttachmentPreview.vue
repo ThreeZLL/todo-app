@@ -4,7 +4,7 @@
  * 支持：PDF（iframe）、图片（img）、Word(.docx，mammoth.js）、Excel(.xlsx/.csv，xlsx.js）
  * 不支持的格式提示下载
  */
-import { ref, watch } from 'vue'
+import { ref, computed, watch } from 'vue'
 
 interface Props {
   visible: boolean
@@ -25,10 +25,111 @@ const wordHtml = ref('')                          // mammoth 转出的 HTML
 const excelSheets = ref<{ name: string; rows: string[][] }[]>([])  // xlsx 解析的多 sheet
 const activeSheet = ref(0)
 
+/** 当前 sheet 的最大列数 */
+const excelColCount = computed(() => {
+  const sheet = excelSheets.value[activeSheet.value]
+  if (!sheet) return 0
+  return sheet.rows.reduce((max, row) => Math.max(max, row.length), 0)
+})
+
+// ---- 单元格选中 ----
+const selectedRow = ref(-1)
+const selectedCol = ref(-1)
+
+/** 选中单元格地址（如 A1） */
+const selectedAddr = computed(() => {
+  if (selectedRow.value < 0 || selectedCol.value < 0) return ''
+  return colToLetter(selectedCol.value) + (selectedRow.value + 1)
+})
+
+/** 选中单元格内容 */
+const selectedContent = computed(() => {
+  if (selectedRow.value < 0 || selectedCol.value < 0) return ''
+  const sheet = excelSheets.value[activeSheet.value]
+  const row = sheet?.rows[selectedRow.value]
+  return row ? String(row[selectedCol.value] ?? '') : ''
+})
+
+/** 切换 sheet 时重置选中 */
+function switchSheet(idx: number) {
+  activeSheet.value = idx
+  selectedRow.value = -1
+  selectedCol.value = -1
+}
+
+/** 选中指定单元格 */
+function selectCell(ri: number, ci: number) {
+  selectedRow.value = ri
+  selectedCol.value = ci
+}
+
+/** 键盘导航（方向键 / Tab / Enter） */
+function onExcelKeydown(e: KeyboardEvent) {
+  if (selectedRow.value < 0) return
+  const maxRow = (excelSheets.value[activeSheet.value]?.rows.length ?? 1) - 1
+  const maxCol = excelColCount.value - 1
+  let handled = true
+  switch (e.key) {
+    case 'ArrowUp':
+      if (selectedRow.value > 0) selectedRow.value--
+      break
+    case 'ArrowDown':
+      if (selectedRow.value < maxRow) selectedRow.value++
+      break
+    case 'ArrowLeft':
+      if (selectedCol.value > 0) selectedCol.value--
+      break
+    case 'ArrowRight':
+      if (selectedCol.value < maxCol) selectedCol.value++
+      break
+    case 'Tab':
+      if (e.shiftKey) {
+        if (selectedCol.value > 0) selectedCol.value--
+        else if (selectedRow.value > 0) { selectedRow.value--; selectedCol.value = maxCol }
+      } else {
+        if (selectedCol.value < maxCol) selectedCol.value++
+        else if (selectedRow.value < maxRow) { selectedRow.value++; selectedCol.value = 0 }
+      }
+      break
+    case 'Enter':
+      if (e.shiftKey) {
+        if (selectedRow.value > 0) selectedRow.value--
+      } else {
+        if (selectedRow.value < maxRow) selectedRow.value++
+      }
+      break
+    default:
+      handled = false
+  }
+  if (handled) e.preventDefault()
+}
+
+/** 列序号转 Excel 字母（0→A, 25→Z, 26→AA …） */
+function colToLetter(col: number): string {
+  let result = ''
+  let n = col
+  while (n >= 0) {
+    result = String.fromCharCode(65 + (n % 26)) + result
+    n = Math.floor(n / 26) - 1
+  }
+  return result
+}
+
 // ---- 工具函数 ----
 /** 判断是否可在线预览 */
 function canPreview(ext: string): boolean {
   return ['pdf', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'docx', 'xlsx', 'xls', 'csv'].includes(ext)
+}
+
+/** 判断单元格值是否为数字（用于右对齐） */
+function isNumeric(val: unknown): boolean {
+  if (val === '' || val === null || val === undefined) return false
+  const s = String(val).trim()
+  if (s === '') return false
+  // 排除百分比、日期等易误判格式
+  if (/[/%a-zA-Z年月日时分秒]/.test(s)) return false
+  const num = Number(s.replace(/,/g, ''))
+  return !isNaN(num) && isFinite(num)
 }
 
 /** 获取文件 ArrayBuffer */
@@ -96,6 +197,8 @@ watch(
       excelSheets.value = []
       errorMsg.value = ''
       loading.value = false
+      selectedRow.value = -1
+      selectedCol.value = -1
       return
     }
     if (['docx'].includes(ext)) {
@@ -168,14 +271,46 @@ watch(
               class="preview-excel-tab"
               :class="{ active: activeSheet === idx }"
               type="button"
-              @click="activeSheet = idx"
+              @click="switchSheet(idx)"
             >{{ sheet.name }}</button>
           </div>
-          <div class="preview-excel-scroll">
+          <!-- 公式栏 -->
+          <div class="excel-formula-bar">
+            <span class="excel-formula-addr">{{ selectedAddr || '—' }}</span>
+            <span class="excel-formula-sep"></span>
+            <span class="excel-formula-content">{{ selectedContent }}</span>
+          </div>
+          <div class="preview-excel-scroll" tabindex="0" @keydown="onExcelKeydown">
             <table class="preview-excel-table">
+              <thead>
+                <tr>
+                  <th class="excel-corner"></th>
+                  <th
+                    v-for="ci in excelColCount"
+                    :key="ci"
+                    :class="{ 'excel-col-active': selectedCol === ci - 1 }"
+                  >{{ colToLetter(ci - 1) }}</th>
+                </tr>
+              </thead>
               <tbody>
-                <tr v-for="(row, ri) in excelSheets[activeSheet]?.rows" :key="ri">
-                  <td v-for="(cell, ci) in row" :key="ci">{{ cell }}</td>
+                <tr
+                  v-for="(row, ri) in excelSheets[activeSheet]?.rows"
+                  :key="ri"
+                  :class="{ 'excel-header-row': ri === 0 }"
+                >
+                  <td
+                    class="excel-row-num"
+                    :class="{ 'excel-row-active': selectedRow === ri }"
+                  >{{ ri + 1 }}</td>
+                  <td
+                    v-for="(cell, ci) in row"
+                    :key="ci"
+                    :class="{
+                      'excel-cell-num': isNumeric(cell),
+                      'excel-cell-selected': selectedRow === ri && selectedCol === ci,
+                    }"
+                    @click="selectCell(ri, ci)"
+                  >{{ cell }}</td>
                 </tr>
               </tbody>
             </table>

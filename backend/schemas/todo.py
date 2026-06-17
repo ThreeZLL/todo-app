@@ -20,7 +20,7 @@ class AttachmentResponse(BaseModel):
 
 class ProgressLogBase(BaseModel):
     """进度日志基础字段。"""
-    content: str = Field(..., min_length=1, max_length=2000, description="进度内容")
+    content: str = Field(..., min_length=1, max_length=10000, description="进度内容")
 
 
 class ProgressLogCreate(ProgressLogBase):
@@ -30,7 +30,7 @@ class ProgressLogCreate(ProgressLogBase):
 
 class ProgressLogUpdate(BaseModel):
     """更新进度日志的请求体。"""
-    content: str = Field(..., min_length=1, max_length=2000, description="进度内容")
+    content: str = Field(..., min_length=1, max_length=10000, description="进度内容")
 
 
 class ProgressLogResponse(ProgressLogBase):

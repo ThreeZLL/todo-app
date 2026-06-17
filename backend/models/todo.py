@@ -58,6 +58,8 @@ class ProgressLog(Base):
         back_populates="progress_log",
         cascade="all, delete-orphan",
         order_by="ProgressLogAttachment.created_at",
+        primaryjoin="and_(ProgressLog.id == ProgressLogAttachment.log_id, "
+                    "ProgressLogAttachment.is_deleted == False)",
     )
 
 
@@ -73,6 +75,7 @@ class ProgressLogAttachment(Base):
     file_name: Mapped[str] = mapped_column(String(255), nullable=False, comment="原始文件名")
     file_path: Mapped[str] = mapped_column(String(500), nullable=False, comment="存储路径")
     file_type: Mapped[str] = mapped_column(String(20), nullable=False, comment="文件扩展名")
+    is_deleted: Mapped[bool] = mapped_column(Boolean, default=False, comment="是否已删除（软删除）")
     created_at: Mapped[datetime] = mapped_column(
         DateTime, server_default=func.now(), comment="上传时间"
     )

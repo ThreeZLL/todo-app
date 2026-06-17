@@ -15,6 +15,7 @@ export const useTodoStore = defineStore('todo', () => {
   const loading = ref(false)
   const error = ref<string | null>(null)
   const activeSearchKeyword = ref('')  // 进行中模糊搜索关键词
+  const completedSearchKeyword = ref('')  // 已完成模糊搜索关键词
 
   const PAGE_SIZE = 12
   const PAGE_SIZE_ONGOING = 18  // 持续跟进页每页条数
@@ -64,6 +65,11 @@ export const useTodoStore = defineStore('todo', () => {
       }
     } else {
       list = tasks.value.filter((t) => t.completed)
+      // 已完成页面支持模糊搜索
+      const ckw = completedSearchKeyword.value.trim()
+      if (ckw) {
+        list = list.filter((t) => t.text.toLowerCase().includes(ckw.toLowerCase()))
+      }
       list = [...list].sort((a, b) => {
         const ta = a.completed_at ? new Date(a.completed_at).getTime() : 0
         const tb = b.completed_at ? new Date(b.completed_at).getTime() : 0
@@ -168,8 +174,12 @@ export const useTodoStore = defineStore('todo', () => {
 
   async function addProgressLog(todoId: number, content: string, files?: File[]): Promise<ProgressLog> {
     const log = await todoApi.addProgressLog(todoId, content, files)
-    const t = tasks.value.find((t) => t.id === todoId)
-    if (t) t.progress_logs.push(log)
+    // 替换整个 tasks 数组，确保 computed (filteredTasks/paginatedTasks) 重新计算
+    tasks.value = tasks.value.map((t) =>
+      t.id === todoId
+        ? { ...t, progress_logs: [...t.progress_logs, log] }
+        : t,
+    )
     return log
   }
 
@@ -180,20 +190,30 @@ export const useTodoStore = defineStore('todo', () => {
     newFiles?: File[],
   ): Promise<void> {
     const log = await todoApi.updateProgressLog(todoId, logId, content, newFiles)
-    const t = tasks.value.find((t) => t.id === todoId)
-    if (t) {
-      const idx = t.progress_logs.findIndex((l) => l.id === logId)
-      if (idx !== -1) t.progress_logs[idx] = log
-    }
+    // 替换整个 tasks 数组，确保 computed 重新计算
+    tasks.value = tasks.value.map((t) => {
+      if (t.id !== todoId) return t
+      return {
+        ...t,
+        progress_logs: t.progress_logs.map((l) => (l.id === logId ? log : l)),
+      }
+    })
   }
 
   async function deleteAttachment(todoId: number, logId: number, attachmentId: number): Promise<void> {
     await todoApi.deleteAttachment(todoId, logId, attachmentId)
-    const t = tasks.value.find((t) => t.id === todoId)
-    if (t) {
-      const log = t.progress_logs.find((l) => l.id === logId)
-      if (log) log.attachments = log.attachments.filter((a) => a.id !== attachmentId)
-    }
+    // 替换整个 tasks 数组，确保 computed 重新计算
+    tasks.value = tasks.value.map((t) => {
+      if (t.id !== todoId) return t
+      return {
+        ...t,
+        progress_logs: t.progress_logs.map((l) =>
+          l.id === logId
+            ? { ...l, attachments: l.attachments.filter((a) => a.id !== attachmentId) }
+            : l,
+        ),
+      }
+    })
   }
 
   async function loadWeeklyReport(): Promise<void> {
@@ -217,6 +237,7 @@ export const useTodoStore = defineStore('todo', () => {
     currentPage.value = 1
     currentWeek.value = 0
     activeSearchKeyword.value = ''  // 切换 Tab 时清空搜索
+    completedSearchKeyword.value = ''
   }
 
   function setWeek(week: number): void {
@@ -243,6 +264,7 @@ export const useTodoStore = defineStore('todo', () => {
     loading,
     error,
     activeSearchKeyword,
+    completedSearchKeyword,
     WEEK_DAYS,
     PAGE_SIZE,
     PAGE_SIZE_ONGOING,

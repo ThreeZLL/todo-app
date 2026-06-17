@@ -555,6 +555,16 @@ body {
   flex-direction: column;
   gap: 6px;
   width: 100%;
+  border-radius: 6px;
+  transition: border-color 0.15s, background-color 0.15s;
+}
+
+/* 拖拽上传高亮状态 */
+.progress-input-wrap.file-drop-active {
+  border: 2px dashed var(--primary-500, #3b82f6);
+  background-color: var(--primary-50, #eff6ff);
+  padding: 4px;
+  margin: -6px;
 }
 
 .progress-action-row {
@@ -681,7 +691,7 @@ body {
   display: flex;
   align-items: center;
   gap: 5px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   padding: 3px 8px;
   margin-top: 4px;
   background: var(--gray-50, #f9fafb);
@@ -730,8 +740,17 @@ body {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  max-width: 200px;
   flex: 1;
+  min-width: 0;
+}
+
+/* 附件操作按钮容器（靠右排列） */
+.attachment-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  margin-left: auto;
 }
 
 /* 附件操作按钮（展开/下载/删除） */
@@ -987,28 +1006,173 @@ body {
 .preview-excel-scroll {
   flex: 1;
   overflow: auto;
-  padding: 8px;
+  padding: 0;
+}
+
+/* 自定义滚动条 */
+.preview-excel-scroll::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+.preview-excel-scroll::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+.preview-excel-scroll::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+.preview-excel-scroll::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
 }
 
 .preview-excel-table {
   border-collapse: collapse;
-  font-size: 12px;
-  white-space: nowrap;
+  font-size: 13px;
   min-width: 100%;
 }
 
-.preview-excel-table td {
-  border: 1px solid var(--gray-200, #e5e7eb);
-  padding: 4px 10px;
-  vertical-align: middle;
-}
-
-.preview-excel-table tr:first-child td {
-  background: var(--gray-50, #f9fafb);
-  font-weight: 600;
+/* 列标头（A, B, C …） */
+.preview-excel-table thead th {
   position: sticky;
   top: 0;
+  z-index: 2;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  padding: 4px 10px;
+  font-weight: 600;
+  font-size: 12px;
+  color: #64748b;
+  text-align: center;
+  min-width: 40px;
+  white-space: nowrap;
+}
+
+/* 左上角空单元格 */
+.preview-excel-table .excel-corner {
+  position: sticky;
+  top: 0;
+  left: 0;
+  z-index: 4;
+  min-width: 36px;
+  width: 36px;
+  padding: 0;
+}
+
+/* 行号列 */
+.preview-excel-table .excel-row-num {
+  position: sticky;
+  left: 0;
   z-index: 1;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+  padding: 4px 8px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #64748b;
+  text-align: center;
+  min-width: 36px;
+  white-space: nowrap;
+}
+
+/* 数据单元格 */
+.preview-excel-table td {
+  border: 1px solid #e2e8f0;
+  padding: 5px 12px;
+  vertical-align: middle;
+  word-break: break-word;
+  max-width: 320px;
+  transition: background-color 0.1s;
+}
+
+/* 数字单元格右对齐 */
+.preview-excel-table .excel-cell-num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 首行（表头行）强调 */
+.preview-excel-table .excel-header-row td:not(.excel-row-num) {
+  font-weight: 600;
+  background: #eef2f7;
+  color: #334155;
+}
+
+/* 斑马纹（偶数行，跳过首行） */
+.preview-excel-table tbody tr:nth-child(even):not(.excel-header-row) td:not(.excel-row-num) {
+  background: #f8fafc;
+}
+
+/* 悬停高亮 */
+.preview-excel-table tbody tr:hover td:not(.excel-row-num) {
+  background: #eff6ff;
+}
+
+/* 单元格悬停（在行高亮基础上更强） */
+.preview-excel-table tbody td:not(.excel-row-num):hover {
+  background: #dbeafe;
+}
+
+/* 公式栏 */
+.excel-formula-bar {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 6px 12px;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+  flex-shrink: 0;
+  font-size: 13px;
+}
+.excel-formula-addr {
+  min-width: 52px;
+  text-align: center;
+  font-weight: 600;
+  color: #334155;
+  font-size: 12px;
+  padding: 2px 6px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 3px;
+}
+.excel-formula-sep {
+  width: 1px;
+  height: 18px;
+  background: #cbd5e1;
+  margin: 0 8px;
+  flex-shrink: 0;
+}
+.excel-formula-content {
+  flex: 1;
+  color: #475569;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+
+/* 滚动区聚焦轮廓 */
+.preview-excel-scroll:focus {
+  outline: 2px solid #93c5fd;
+  outline-offset: -2px;
+}
+
+/* 选中单元格 */
+.preview-excel-table .excel-cell-selected {
+  border: 2px solid #2563eb !important;
+  background: #dbeafe !important;
+  box-shadow: inset 0 0 0 1px white;
+  z-index: 1;
+  position: relative;
+}
+
+/* 选中行/列的高亮 */
+.preview-excel-table .excel-col-active {
+  background: #e0e7ff !important;
+  color: #3730a3;
+}
+.preview-excel-table .excel-row-active {
+  background: #e0e7ff !important;
+  color: #3730a3;
 }
 
 /* ===== 预览：不支持 ===== */
@@ -1955,4 +2119,29 @@ body {
   font-size: 13px;
   line-height: 1.6;
   max-width: 240px;
+}
+
+/* ===== Toast 居中提示 ===== */
+.toast-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 99999;
+  background: rgba(0, 0, 0, 0.15);
+  cursor: pointer;
+}
+
+.toast-box {
+  background: #1e293b;
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.6;
+  padding: 16px 28px;
+  border-radius: 10px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  max-width: 360px;
+  text-align: center;
+  pointer-events: none;
 }

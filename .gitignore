@@ -38,3 +38,6 @@ desktop.ini
 # 日志
 *.log
 logs/
+
+# 用户上传文件（不入仓库）
+uploads/

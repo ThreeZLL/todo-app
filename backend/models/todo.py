@@ -53,3 +53,28 @@ class ProgressLog(Base):
     )
 
     todo: Mapped["Todo"] = relationship("Todo", back_populates="progress_logs")
+    attachments: Mapped[list["ProgressLogAttachment"]] = relationship(
+        "ProgressLogAttachment",
+        back_populates="progress_log",
+        cascade="all, delete-orphan",
+        order_by="ProgressLogAttachment.created_at",
+    )
+
+
+class ProgressLogAttachment(Base):
+    """进度日志附件 ORM 模型，对应数据库 progress_log_attachments 表。"""
+
+    __tablename__ = "progress_log_attachments"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    log_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("progress_logs.id", ondelete="CASCADE"), nullable=False
+    )
+    file_name: Mapped[str] = mapped_column(String(255), nullable=False, comment="原始文件名")
+    file_path: Mapped[str] = mapped_column(String(500), nullable=False, comment="存储路径")
+    file_type: Mapped[str] = mapped_column(String(20), nullable=False, comment="文件扩展名")
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime, server_default=func.now(), comment="上传时间"
+    )
+
+    progress_log: Mapped["ProgressLog"] = relationship("ProgressLog", back_populates="attachments")

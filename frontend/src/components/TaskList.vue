@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { useTodoStore } from '@/stores/todo'
+import { getAttachmentUrl } from '@/api/todo'
 import type { Todo } from '@/types/todo'
+import AttachmentPreview from '@/components/AttachmentPreview.vue'
 
 const store = useTodoStore()
 
@@ -139,15 +141,54 @@ function onTextareaInput(e: Event) {
 // ===== 进度日志 =====
 const addingProgressId = ref<number | null>(null)
 const progressInput = ref('')
+const progressFiles = ref<File[]>([])        // 新增日志时选择的多个附件
 
 // 编辑进度日志
 const editingLogId = ref<number | null>(null)
 const editingLogText = ref('')
+const editingLogFiles = ref<File[]>([])       // 编辑时新增附件
+
+// 预览弹框
+const previewVisible = ref(false)
+const previewUrl = ref('')
+const previewName = ref('')
+const previewType = ref('')
+
+/** 文件扩展名到图标 class 的映射 */
+function fileIconClass(ext: string | null): string {
+  if (!ext) return 'icon-file'
+  const e = ext.toLowerCase()
+  if (e === 'pdf') return 'icon-pdf'
+  if (['doc', 'docx'].includes(e)) return 'icon-word'
+  if (['xls', 'xlsx', 'csv'].includes(e)) return 'icon-excel'
+  if (['ppt', 'pptx'].includes(e)) return 'icon-ppt'
+  if (['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(e)) return 'icon-image'
+  return 'icon-file'
+}
+
+/** 判断是否支持在线预览（含 Word / Excel） */
+function canInlinePreview(ext: string | null): boolean {
+  if (!ext) return false
+  return ['pdf', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'docx', 'xlsx', 'xls', 'csv'].includes(ext.toLowerCase())
+}
+
+/** 打开预览弹框 */
+function openPreview(todoId: number, logId: number, attachmentId: number, name: string, ext: string) {
+  previewUrl.value = getAttachmentUrl(todoId, logId, attachmentId, true)
+  previewName.value = name || '附件'
+  previewType.value = ext || ''
+  previewVisible.value = true
+}
+
+/** 关闭预览弹框 */
+function closePreview() {
+  previewVisible.value = false
+  previewUrl.value = ''
+}
 
 /** 编辑日志弹框出现时，等 Vue 渲染后自动撑高 */
 watch(editingLogId, (newId) => {
   if (newId !== null) {
-    // setTimeout(0) 确保浏览器完成布局计算后，scrollHeight 才准确
     setTimeout(() => {
       const el = document.querySelector<HTMLTextAreaElement>('.progress-log-item .progress-textarea')
       if (el) resizeTextarea(el)
@@ -158,14 +199,17 @@ watch(editingLogId, (newId) => {
 function startEditLog(logId: number, content: string) {
   editingLogId.value = logId
   editingLogText.value = content
+  editingLogFiles.value = []
 }
 
 async function saveEditLog(todoId: number, logId: number) {
   const content = editingLogText.value.trim()
   if (!content) { editingLogId.value = null; return }
   editingLogId.value = null
+  const files = editingLogFiles.value.length > 0 ? [...editingLogFiles.value] : undefined
+  editingLogFiles.value = []
   try {
-    await store.updateProgressLog(todoId, logId, content)
+    await store.updateProgressLog(todoId, logId, content, files)
   } catch (e) {
     alert('保存失败：' + (e as Error).message)
   }
@@ -174,20 +218,24 @@ async function saveEditLog(todoId: number, logId: number) {
 function cancelEditLog() {
   editingLogId.value = null
   editingLogText.value = ''
+  editingLogFiles.value = []
 }
 
 function startAddProgress(id: number) {
   addingProgressId.value = id
   progressInput.value = ''
+  progressFiles.value = []
 }
 
 async function saveProgress(id: number) {
   const content = progressInput.value.trim()
   if (!content) { addingProgressId.value = null; return }
   addingProgressId.value = null
+  const files = progressFiles.value.length > 0 ? [...progressFiles.value] : undefined
   progressInput.value = ''
+  progressFiles.value = []
   try {
-    await store.addProgressLog(id, content)
+    await store.addProgressLog(id, content, files)
   } catch (e) {
     alert('保存失败：' + (e as Error).message)
   }
@@ -196,6 +244,38 @@ async function saveProgress(id: number) {
 function cancelProgress() {
   addingProgressId.value = null
   progressInput.value = ''
+  progressFiles.value = []
+}
+
+/** 触发隐藏的 file input（通过按钮查找同一行内的 input[type=file]） */
+function triggerFileInput(e: MouseEvent) {
+  const row = (e.currentTarget as HTMLElement).closest('.attachment-select-row')
+  const input = row?.querySelector<HTMLInputElement>('input[type="file"]')
+  input?.click()
+}
+
+/** 处理新增日志时选择多个文件 */
+function onProgressFileChange(e: Event) {
+  const files = Array.from((e.target as HTMLInputElement).files ?? [])
+  progressFiles.value.push(...files)
+  // 清空 input 以支持重复选择
+  ;(e.target as HTMLInputElement).value = ''
+}
+
+/** 处理编辑日志时选择多个文件 */
+function onEditLogFileChange(e: Event) {
+  const files = Array.from((e.target as HTMLInputElement).files ?? [])
+  editingLogFiles.value.push(...files)
+  ;(e.target as HTMLInputElement).value = ''
+}
+
+/** 删除单个附件 */
+async function removeAttachment(todoId: number, logId: number, attachmentId: number) {
+  try {
+    await store.deleteAttachment(todoId, logId, attachmentId)
+  } catch (e) {
+    alert('删除附件失败：' + (e as Error).message)
+  }
 }
 
 // ===== 执行时长 =====
@@ -308,6 +388,37 @@ function calcDuration(startStr: string | null, endStr: string | null): string | 
                       @keydown.escape="cancelEditLog"
                       v-focus
                     ></textarea>
+                    <!-- 编辑态：已有附件列表 -->
+                    <div v-if="log.attachments.length > 0" class="attachment-list-edit">
+                      <div v-for="att in log.attachments" :key="att.id" class="attachment-badge attachment-badge--edit">
+                        <span :class="['attachment-icon', fileIconClass(att.file_type)]"></span>
+                        <span class="attachment-filename">{{ att.file_name }}</span>
+                        <button
+                          v-if="canInlinePreview(att.file_type)"
+                          class="attachment-action-btn"
+                          type="button"
+                          @click="openPreview(task.id, log.id, att.id, att.file_name, att.file_type)"
+                        >预览</button>
+                        <a class="attachment-action-btn" :href="getAttachmentUrl(task.id, log.id, att.id)" target="_blank">下载</a>
+                        <button class="attachment-action-btn attachment-del-btn" type="button" @click="removeAttachment(task.id, log.id, att.id)">删除</button>
+                      </div>
+                    </div>
+                    <!-- 编辑时上传附件 -->
+                    <div class="attachment-select-row">
+                      <input type="file" multiple class="attachment-file-input"
+                        accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg,.gif,.webp,.txt,.csv"
+                        @change="onEditLogFileChange" />
+                      <button class="attachment-pick-btn" type="button" @click="triggerFileInput($event)">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
+                        上传附件
+                      </button>
+                    </div>
+                    <div v-if="editingLogFiles.length > 0" class="pending-files-list">
+                      <div v-for="(f, fi) in editingLogFiles" :key="fi" class="pending-file-item">
+                        <span class="pending-file-name">{{ f.name }}</span>
+                        <button class="attachment-clear-btn" type="button" @click="editingLogFiles.splice(fi, 1)">&#xD7;</button>
+                      </div>
+                    </div>
                     <div class="progress-action-row">
                       <button class="progress-save-btn" type="button" @click="saveEditLog(task.id, log.id)">保存</button>
                       <button class="progress-cancel-btn" type="button" @click="cancelEditLog">取消</button>
@@ -315,13 +426,27 @@ function calcDuration(startStr: string | null, endStr: string | null): string | 
                   </div>
                 </template>
                 <template v-else>
-                  <span class="progress-log-content">{{ log.content }}</span>
-                  <span class="progress-log-time" :class="{ 'is-updated': log.updated_at }">
-                    {{ log.updated_at ? log.updated_at : log.created_at }}
-                  </span>
-                  <button class="progress-edit-btn" type="button" @click="startEditLog(log.id, log.content)">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                  </button>
+                  <div class="progress-log-main">
+                    <div class="progress-log-top">
+                      <span class="progress-log-content">{{ log.content }}</span>
+                      <span class="progress-log-time" :class="{ 'is-updated': log.updated_at }">
+                        {{ log.updated_at ? log.updated_at : log.created_at }}
+                      </span>
+                      <button class="progress-edit-btn" type="button" @click="startEditLog(log.id, log.content)">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                      </button>
+                    </div>
+                    <!-- 附件展示（进行中） -->
+                    <div v-if="log.attachments.length > 0" class="attachment-list">
+                      <div v-for="att in log.attachments" :key="att.id" class="attachment-badge">
+                        <span :class="['attachment-icon', fileIconClass(att.file_type)]"></span>
+                        <span class="attachment-filename">{{ att.file_name }}</span>
+                        <button v-if="canInlinePreview(att.file_type)" class="attachment-action-btn" type="button" @click="openPreview(task.id, log.id, att.id, att.file_name, att.file_type)">预览</button>
+                        <a class="attachment-action-btn" :href="getAttachmentUrl(task.id, log.id, att.id)" target="_blank">下载</a>
+                        <button class="attachment-action-btn attachment-del-btn" type="button" @click="removeAttachment(task.id, log.id, att.id)">删除</button>
+                      </div>
+                    </div>
+                  </div>
                 </template>
               </div>
             </div>
@@ -337,6 +462,22 @@ function calcDuration(startStr: string | null, endStr: string | null): string | 
                     @keydown.escape="cancelProgress"
                     v-focus
                   ></textarea>
+                  <!-- 附件选择行 -->
+                  <div class="attachment-select-row">
+                    <input type="file" multiple class="attachment-file-input"
+                      accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg,.gif,.webp,.txt,.csv"
+                      @change="onProgressFileChange" />
+                    <button class="attachment-pick-btn" type="button" @click="triggerFileInput($event)">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
+                      上传附件
+                    </button>
+                  </div>
+                  <div v-if="progressFiles.length > 0" class="pending-files-list">
+                    <div v-for="(f, fi) in progressFiles" :key="fi" class="pending-file-item">
+                      <span class="pending-file-name">{{ f.name }}</span>
+                      <button class="attachment-clear-btn" type="button" @click="progressFiles.splice(fi, 1)">&#xD7;</button>
+                    </div>
+                  </div>
                   <div class="progress-action-row">
                     <button class="progress-save-btn" type="button" @click="saveProgress(task.id)">保存</button>
                     <button class="progress-cancel-btn" type="button" @click="cancelProgress">取消</button>
@@ -376,6 +517,31 @@ function calcDuration(startStr: string | null, endStr: string | null): string | 
                       @keydown.escape="cancelEditLog"
                       v-focus
                     ></textarea>
+                    <!-- 编辑态：已有附件列表（已完成） -->
+                    <div v-if="log.attachments.length > 0" class="attachment-list-edit">
+                      <div v-for="att in log.attachments" :key="att.id" class="attachment-badge attachment-badge--edit">
+                        <span :class="['attachment-icon', fileIconClass(att.file_type)]"></span>
+                        <span class="attachment-filename">{{ att.file_name }}</span>
+                        <button v-if="canInlinePreview(att.file_type)" class="attachment-action-btn" type="button" @click="openPreview(task.id, log.id, att.id, att.file_name, att.file_type)">预览</button>
+                        <a class="attachment-action-btn" :href="getAttachmentUrl(task.id, log.id, att.id)" target="_blank">下载</a>
+                        <button class="attachment-action-btn attachment-del-btn" type="button" @click="removeAttachment(task.id, log.id, att.id)">删除</button>
+                      </div>
+                    </div>
+                    <div class="attachment-select-row">
+                      <input type="file" multiple class="attachment-file-input"
+                        accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg,.gif,.webp,.txt,.csv"
+                        @change="onEditLogFileChange" />
+                      <button class="attachment-pick-btn" type="button" @click="triggerFileInput($event)">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
+                        上传附件
+                      </button>
+                    </div>
+                    <div v-if="editingLogFiles.length > 0" class="pending-files-list">
+                      <div v-for="(f, fi) in editingLogFiles" :key="fi" class="pending-file-item">
+                        <span class="pending-file-name">{{ f.name }}</span>
+                        <button class="attachment-clear-btn" type="button" @click="editingLogFiles.splice(fi, 1)">&#xD7;</button>
+                      </div>
+                    </div>
                     <div class="progress-action-row">
                       <button class="progress-save-btn" type="button" @click="saveEditLog(task.id, log.id)">保存</button>
                       <button class="progress-cancel-btn" type="button" @click="cancelEditLog">取消</button>
@@ -383,13 +549,26 @@ function calcDuration(startStr: string | null, endStr: string | null): string | 
                   </div>
                 </template>
                 <template v-else>
-                  <span class="progress-log-content">{{ log.content }}</span>
-                  <span class="progress-log-time" :class="{ 'is-updated': log.updated_at }">
-                    {{ log.updated_at ? log.updated_at : log.created_at }}
-                  </span>
-                  <button class="progress-edit-btn" type="button" @click="startEditLog(log.id, log.content)">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
-                  </button>
+                  <div class="progress-log-main">
+                    <div class="progress-log-top">
+                      <span class="progress-log-content">{{ log.content }}</span>
+                      <span class="progress-log-time" :class="{ 'is-updated': log.updated_at }">
+                        {{ log.updated_at ? log.updated_at : log.created_at }}
+                      </span>
+                      <button class="progress-edit-btn" type="button" @click="startEditLog(log.id, log.content)">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                      </button>
+                    </div>
+                    <!-- 附件展示（已完成） -->
+                    <div v-if="log.attachments.length > 0" class="attachment-list">
+                      <div v-for="att in log.attachments" :key="att.id" class="attachment-badge">
+                        <span :class="['attachment-icon', fileIconClass(att.file_type)]"></span>
+                        <span class="attachment-filename">{{ att.file_name }}</span>
+                        <button v-if="canInlinePreview(att.file_type)" class="attachment-action-btn" type="button" @click="openPreview(task.id, log.id, att.id, att.file_name, att.file_type)">预览</button>
+                        <a class="attachment-action-btn" :href="getAttachmentUrl(task.id, log.id, att.id)" target="_blank">下载</a>
+                      </div>
+                    </div>
+                  </div>
                 </template>
               </div>
             </div>
@@ -443,5 +622,14 @@ function calcDuration(startStr: string | null, endStr: string | null): string | 
       <button class="page-btn" :disabled="store.currentPage === store.totalPages" @click="store.setPage(store.currentPage + 1)">›</button>
       <button class="page-btn" :disabled="store.currentPage === store.totalPages" @click="store.setPage(store.totalPages)">»</button>
     </div>
+
+    <!-- 附件预览弹框 -->
+    <AttachmentPreview
+      :visible="previewVisible"
+      :url="previewUrl"
+      :file-name="previewName"
+      :file-type="previewType"
+      @close="closePreview"
+    />
   </div>
 </template>

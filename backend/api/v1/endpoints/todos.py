@@ -1,9 +1,13 @@
 """Todos API 路由，遵循 RESTful 规范，使用 async/await + 依赖注入。"""
 
+import mimetypes
+from pathlib import Path
 from typing import Annotated
+from urllib.parse import quote
 
 import httpx
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, Form, HTTPException, UploadFile, status
+from fastapi.responses import FileResponse
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from backend.core.config import settings
@@ -11,6 +15,7 @@ from backend.core.database import get_db
 from backend.crud import todo as crud
 from backend.schemas.todo import (
     APIResponse,
+    AttachmentResponse,
     ProgressLogCreate,
     ProgressLogResponse,
     ProgressLogUpdate,
@@ -104,14 +109,27 @@ async def reorder_todos(items: list[ReorderItem], db: DbDep) -> APIResponse:
     response_model=ProgressLogResponse,
     status_code=status.HTTP_201_CREATED,
     summary="添加任务进度日志",
-    description="为指定待办事项新增一条进度日志记录。",
+    description="为指定待办事项新增一条进度日志，可同时上传多个附件。",
     responses={404: {"model": APIResponse}},
 )
 async def add_progress(
-    todo_id: int, data: ProgressLogCreate, db: DbDep
+    todo_id: int,
+    db: DbDep,
+    content: str = Form(..., description="进度内容"),
+    files: list[UploadFile] = [],
 ) -> ProgressLogResponse:
-    """为指定 Todo 添加进度日志。"""
-    log = await crud.add_progress_log(db, todo_id, data)
+    """为指定 Todo 添加进度日志，可附上传多个文件。"""
+    file_list: list[tuple[bytes, str]] = []
+    for f in files:
+        if f and f.filename:
+            file_list.append((await f.read(), f.filename))
+    try:
+        log = await crud.add_progress_log(
+            db, todo_id, ProgressLogCreate(content=content),
+            files=file_list if file_list else None,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
     if log is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
@@ -124,20 +142,93 @@ async def add_progress(
     "/{todo_id}/progress/{log_id}",
     response_model=ProgressLogResponse,
     summary="更新任务进度日志",
-    description="修改指定进度日志的内容。",
+    description="修改指定进度日志的内容，可同时追加新附件。",
     responses={404: {"model": APIResponse}},
 )
 async def update_progress(
-    todo_id: int, log_id: int, data: ProgressLogUpdate, db: DbDep
+    todo_id: int,
+    log_id: int,
+    db: DbDep,
+    content: str = Form(..., description="进度内容"),
+    files: list[UploadFile] = [],
 ) -> ProgressLogResponse:
-    """更新指定进度日志。"""
-    log = await crud.update_progress_log(db, log_id, data)
+    """更新指定进度日志，可追加多个新附件。"""
+    file_list: list[tuple[bytes, str]] = []
+    for f in files:
+        if f and f.filename:
+            file_list.append((await f.read(), f.filename))
+    try:
+        log = await crud.update_progress_log(
+            db, log_id, ProgressLogUpdate(content=content),
+            new_files=file_list if file_list else None,
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
     if log is None or log.todo_id != todo_id:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"进度日志 {log_id} 不存在",
         )
     return log
+
+
+@router.delete(
+    "/{todo_id}/progress/{log_id}/attachments/{attachment_id}",
+    response_model=APIResponse,
+    summary="删除单个附件",
+    description="删除指定附件记录及对应本地文件。",
+    responses={404: {"model": APIResponse}},
+)
+async def delete_attachment(
+    todo_id: int, log_id: int, attachment_id: int, db: DbDep
+) -> APIResponse:
+    """删除单个附件。"""
+    deleted = await crud.delete_progress_log_attachment(db, attachment_id)
+    if not deleted:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"附件 {attachment_id} 不存在",
+        )
+    return APIResponse(success=True, message="附件已删除")
+
+
+@router.get(
+    "/{todo_id}/progress/{log_id}/attachments/{attachment_id}",
+    summary="下载/预览附件",
+    description="下载或内联预览指定附件。",
+    responses={404: {"model": APIResponse}},
+)
+async def get_attachment(
+    todo_id: int,
+    log_id: int,
+    attachment_id: int,
+    db: DbDep,
+    inline: bool = False,
+) -> FileResponse:
+    """返回附件文件，inline=True 时尝试浏览器内联预览。"""
+    att = await crud.get_attachment(db, attachment_id)
+    if att is None or att.log_id != log_id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="附件不存在")
+    file_path = Path(att.file_path)
+    if not file_path.exists():
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="附件文件已丢失")
+    mime_type, _ = mimetypes.guess_type(str(file_path))
+    mime_type = mime_type or "application/octet-stream"
+    inline_types = {"application/pdf", "image/png", "image/jpeg", "image/gif", "image/webp"}
+    disposition = "inline" if (inline and mime_type in inline_types) else "attachment"
+    display_name = att.file_name
+    # RFC 5987 编码，支持中文文件名（filename* 优先，filename 属于 fallback）
+    encoded_name = quote(display_name, safe='')
+    safe_ascii = display_name.encode('ascii', errors='replace').decode('ascii')
+    content_disposition = (
+        f"{disposition}; filename=\"{safe_ascii}\"; filename*=UTF-8''{encoded_name}"
+    )
+    return FileResponse(
+        path=str(file_path),
+        media_type=mime_type,
+        filename=display_name,
+        headers={"Content-Disposition": content_disposition},
+    )
 
 
 # ===== 周报路由（独立前缀）=====

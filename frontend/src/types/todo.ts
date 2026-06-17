@@ -1,11 +1,20 @@
 // Todo 相关 TypeScript 类型定义
 
+export interface Attachment {
+  id: number
+  log_id: number
+  file_name: string
+  file_type: string
+  created_at: string
+}
+
 export interface ProgressLog {
   id: number
   todo_id: number
   content: string
   created_at: string
   updated_at: string | null
+  attachments: Attachment[]
 }
 
 export interface Todo {

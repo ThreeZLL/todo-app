@@ -1,6 +1,7 @@
 // Todo API 请求封装
 
 import type {
+  Attachment,
   ProgressLog,
   ReorderItem,
   Todo,
@@ -38,16 +39,55 @@ export async function reorderTodos(items: ReorderItem[]): Promise<void> {
   await http.post('/todos/reorder', items)
 }
 
-/** 添加进度日志 */
-export async function addProgressLog(todoId: number, content: string): Promise<ProgressLog> {
-  const { data } = await http.post<ProgressLog>(`/todos/${todoId}/progress`, { content })
+/** 添加进度日志（支持多个附件） */
+export async function addProgressLog(
+  todoId: number,
+  content: string,
+  files?: File[],
+): Promise<ProgressLog> {
+  const form = new FormData()
+  form.append('content', content)
+  if (files) files.forEach((f) => form.append('files', f))
+  const { data } = await http.post<ProgressLog>(`/todos/${todoId}/progress`, form, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  })
   return data
 }
 
-/** 编辑进度日志 */
-export async function updateProgressLog(todoId: number, logId: number, content: string): Promise<ProgressLog> {
-  const { data } = await http.put<ProgressLog>(`/todos/${todoId}/progress/${logId}`, { content })
+/** 编辑进度日志（支持追加多个新附件） */
+export async function updateProgressLog(
+  todoId: number,
+  logId: number,
+  content: string,
+  newFiles?: File[],
+): Promise<ProgressLog> {
+  const form = new FormData()
+  form.append('content', content)
+  if (newFiles) newFiles.forEach((f) => form.append('files', f))
+  const { data } = await http.put<ProgressLog>(`/todos/${todoId}/progress/${logId}`, form, {
+    headers: { 'Content-Type': 'multipart/form-data' },
+  })
   return data
+}
+
+/** 删除单个附件 */
+export async function deleteAttachment(
+  todoId: number,
+  logId: number,
+  attachmentId: number,
+): Promise<void> {
+  await http.delete(`/todos/${todoId}/progress/${logId}/attachments/${attachmentId}`)
+}
+
+/** 获取附件预览/下载 URL */
+export function getAttachmentUrl(
+  todoId: number,
+  logId: number,
+  attachmentId: number,
+  inline = false,
+): string {
+  const base = (http.defaults.baseURL ?? '').replace(/\/$/, '')
+  return `${base}/todos/${todoId}/progress/${logId}/attachments/${attachmentId}${inline ? '?inline=true' : ''}`
 }
 
 /** 获取周报数据 */

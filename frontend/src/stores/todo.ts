@@ -166,19 +166,33 @@ export const useTodoStore = defineStore('todo', () => {
     })
   }
 
-  async function addProgressLog(todoId: number, content: string): Promise<ProgressLog> {
-    const log = await todoApi.addProgressLog(todoId, content)
+  async function addProgressLog(todoId: number, content: string, files?: File[]): Promise<ProgressLog> {
+    const log = await todoApi.addProgressLog(todoId, content, files)
     const t = tasks.value.find((t) => t.id === todoId)
     if (t) t.progress_logs.push(log)
     return log
   }
 
-  async function updateProgressLog(todoId: number, logId: number, content: string): Promise<void> {
-    const log = await todoApi.updateProgressLog(todoId, logId, content)
+  async function updateProgressLog(
+    todoId: number,
+    logId: number,
+    content: string,
+    newFiles?: File[],
+  ): Promise<void> {
+    const log = await todoApi.updateProgressLog(todoId, logId, content, newFiles)
     const t = tasks.value.find((t) => t.id === todoId)
     if (t) {
       const idx = t.progress_logs.findIndex((l) => l.id === logId)
       if (idx !== -1) t.progress_logs[idx] = log
+    }
+  }
+
+  async function deleteAttachment(todoId: number, logId: number, attachmentId: number): Promise<void> {
+    await todoApi.deleteAttachment(todoId, logId, attachmentId)
+    const t = tasks.value.find((t) => t.id === todoId)
+    if (t) {
+      const log = t.progress_logs.find((l) => l.id === logId)
+      if (log) log.attachments = log.attachments.filter((a) => a.id !== attachmentId)
     }
   }
 
@@ -252,6 +266,7 @@ export const useTodoStore = defineStore('todo', () => {
     reorderTasksLocally,
     addProgressLog,
     updateProgressLog,
+    deleteAttachment,
     loadWeeklyReport,
     generateSummary,
     setFilter,

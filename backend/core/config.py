@@ -24,6 +24,8 @@ class Settings(BaseSettings):
     app_host: str = "0.0.0.0"
     app_port: int = 8000
     debug: bool = False
+    upload_dir: str = "uploads"  # 附件存储目录（相对项目根目录）
+    max_upload_size_mb: int = 50  # 单个附件最大大小（MB）
 
     model_config = SettingsConfigDict(
         env_file=".env",

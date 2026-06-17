@@ -304,6 +304,7 @@ body {
   color: var(--gray-700);
   word-break: break-word;
   transition: var(--transition-fast);
+  max-width: 70%;
 }
 
 /* ===== Completed At ===== */
@@ -441,12 +442,28 @@ body {
 .progress-log-item {
   display: flex;
   align-items: flex-start;
-  justify-content: space-between;
   gap: 8px;
   padding: 6px 10px;
   background: var(--primary-50);
   border-radius: var(--radius-sm);
   border-left: 3px solid var(--primary-300);
+}
+
+/* 查看态主区：纵向展开（内容行 + 附件行） */
+.progress-log-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+/* 顶部行：内容 + 时间 + 编辑按钮横向排列 */
+.progress-log-top {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  justify-content: space-between;
 }
 
 .progress-log-content {
@@ -579,6 +596,438 @@ body {
 .progress-cancel-btn:hover {
   color: var(--gray-700);
   border-color: var(--gray-400);
+}
+
+/* ===== Attachment 附件上传与展示 ===== */
+
+/* 隐藏原生 file input */
+.attachment-file-input {
+  display: none;
+}
+
+/* 附件选择行：按钮 + 已选文件名 */
+.attachment-select-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  min-height: 24px;
+}
+
+/* 选择附件按钮 */
+.attachment-pick-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  font-size: 11px;
+  font-family: inherit;
+  color: var(--gray-600);
+  background: white;
+  border: 1px dashed var(--gray-300);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.attachment-pick-btn:hover {
+  color: var(--primary-600);
+  border-color: var(--primary-400);
+  background: var(--primary-50, #f0f4ff);
+}
+
+/* 已选文件名 */
+.attachment-selected-name {
+  font-size: 11px;
+  color: var(--gray-600);
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 清除选中附件 */
+.attachment-clear-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--gray-400);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  border-radius: 50%;
+  transition: color var(--transition-fast);
+}
+
+.attachment-clear-btn:hover {
+  color: var(--danger-500, #ef4444);
+}
+
+/* 附件展示宽条（日志查看态） */
+.attachment-list,
+.attachment-list-edit {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 4px;
+}
+
+.attachment-badge {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+  padding: 3px 8px;
+  margin-top: 4px;
+  background: var(--gray-50, #f9fafb);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-sm);
+  max-width: 100%;
+}
+
+/* 编辑态附件展示（微弱黄色边框，与查看态区分） */
+.attachment-badge--edit {
+  background: #fffbeb;
+  border-color: #fde68a;
+}
+
+/* 文件类型图标（用文字表示，块因内宿如需可替换为真图标） */
+.attachment-icon {
+  font-size: 11px;
+  font-weight: 700;
+  border-radius: 2px;
+  padding: 1px 3px;
+  color: white;
+  flex-shrink: 0;
+}
+
+.attachment-icon.icon-pdf  { background: #e53e3e; }
+.attachment-icon.icon-word  { background: #2563eb; }
+.attachment-icon.icon-excel { background: #16a34a; }
+.attachment-icon.icon-ppt   { background: #ea580c; }
+.attachment-icon.icon-image { background: #7c3aed; }
+.attachment-icon.icon-file  { background: var(--gray-400); }
+
+.attachment-icon::before {
+  content: attr(class);
+}
+.attachment-icon.icon-pdf::before  { content: 'PDF'; }
+.attachment-icon.icon-word::before  { content: 'DOC'; }
+.attachment-icon.icon-excel::before { content: 'XLS'; }
+.attachment-icon.icon-ppt::before   { content: 'PPT'; }
+.attachment-icon.icon-image::before { content: 'IMG'; }
+.attachment-icon.icon-file::before  { content: 'FILE'; }
+
+/* 附件文件名 */
+.attachment-filename {
+  font-size: 11px;
+  color: var(--gray-700);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 200px;
+  flex: 1;
+}
+
+/* 附件操作按钮（展开/下载/删除） */
+.attachment-action-btn {
+  font-size: 11px;
+  padding: 1px 7px;
+  color: var(--primary-600, #2563eb);
+  background: transparent;
+  border: 1px solid var(--primary-300, #93c5fd);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  text-decoration: none;
+  transition: var(--transition-fast);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.attachment-action-btn:hover {
+  background: var(--primary-50, #eff6ff);
+  border-color: var(--primary-500, #3b82f6);
+}
+
+.attachment-del-btn {
+  color: var(--danger-500, #ef4444);
+  border-color: var(--danger-200, #fecaca);
+}
+
+.attachment-del-btn:hover {
+  background: #fff5f5;
+  border-color: var(--danger-400, #f87171);
+}
+
+/* 待上传文件列表（选择后未保存） */
+.pending-files-list {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 4px;
+}
+
+.pending-file-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 8px;
+  background: #f0f9ff;
+  border: 1px solid #bae6fd;
+  border-radius: var(--radius-sm);
+  font-size: 11px;
+  color: var(--gray-700);
+}
+
+.pending-file-name {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 240px;
+}
+
+/* ===== 附件预览弹框 ===== */
+.attachment-preview-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.attachment-preview-modal {
+  background: white;
+  border-radius: var(--radius-md, 8px);
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.18);
+  display: flex;
+  flex-direction: column;
+  width: min(90vw, 900px);
+  height: min(90vh, 700px);
+  overflow: hidden;
+}
+
+.attachment-preview-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--gray-200);
+  flex-shrink: 0;
+}
+
+.attachment-preview-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--gray-700);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: calc(100% - 40px);
+}
+
+.attachment-preview-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  font-size: 18px;
+  line-height: 1;
+  color: var(--gray-400);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  transition: var(--transition-fast);
+  flex-shrink: 0;
+}
+
+.attachment-preview-close:hover {
+  color: var(--gray-700);
+  background: var(--gray-100);
+}
+
+.attachment-preview-body {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.attachment-preview-iframe {
+  width: 100%;
+  height: 100%;
+  border: none;
+  display: block;
+}
+
+.attachment-preview-img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+/* ===== 预览：加载中 ===== */
+.preview-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  height: 100%;
+  color: var(--gray-500, #6b7280);
+  font-size: 14px;
+}
+
+.preview-spinner {
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--gray-200, #e5e7eb);
+  border-top-color: var(--primary-500, #3b82f6);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* ===== 预览：错误状态 ===== */
+.preview-error {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 100%;
+  color: var(--red-500, #ef4444);
+  font-size: 14px;
+  padding: 24px;
+  text-align: center;
+}
+
+/* ===== 预览：Word ===== */
+.preview-word-body {
+  padding: 24px 32px;
+  overflow-y: auto;
+  height: 100%;
+  font-size: 14px;
+  line-height: 1.8;
+  color: #1a1a1a;
+}
+
+.preview-word-body h1,
+.preview-word-body h2,
+.preview-word-body h3 {
+  margin: 0.8em 0 0.4em;
+  font-weight: 600;
+}
+
+.preview-word-body p {
+  margin: 0.4em 0;
+}
+
+.preview-word-body table {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0.8em 0;
+}
+
+.preview-word-body table td,
+.preview-word-body table th {
+  border: 1px solid #d1d5db;
+  padding: 6px 10px;
+}
+
+/* ===== 预览：Excel ===== */
+.preview-excel-body {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.preview-excel-tabs {
+  display: flex;
+  gap: 2px;
+  padding: 8px 12px 0;
+  border-bottom: 1px solid var(--gray-200, #e5e7eb);
+  flex-shrink: 0;
+  overflow-x: auto;
+}
+
+.preview-excel-tab {
+  padding: 4px 14px;
+  font-size: 12px;
+  border: 1px solid var(--gray-300, #d1d5db);
+  border-bottom: none;
+  border-radius: 4px 4px 0 0;
+  background: var(--gray-50, #f9fafb);
+  cursor: pointer;
+  color: var(--gray-600, #4b5563);
+  white-space: nowrap;
+}
+
+.preview-excel-tab.active {
+  background: white;
+  color: var(--primary-600, #2563eb);
+  border-color: var(--primary-400, #60a5fa);
+  font-weight: 600;
+}
+
+.preview-excel-scroll {
+  flex: 1;
+  overflow: auto;
+  padding: 8px;
+}
+
+.preview-excel-table {
+  border-collapse: collapse;
+  font-size: 12px;
+  white-space: nowrap;
+  min-width: 100%;
+}
+
+.preview-excel-table td {
+  border: 1px solid var(--gray-200, #e5e7eb);
+  padding: 4px 10px;
+  vertical-align: middle;
+}
+
+.preview-excel-table tr:first-child td {
+  background: var(--gray-50, #f9fafb);
+  font-weight: 600;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+}
+
+/* ===== 预览：不支持 ===== */
+.preview-unsupported {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 100%;
+  color: var(--gray-400, #9ca3af);
+  font-size: 14px;
+  padding: 24px;
+  text-align: center;
+}
+
+.preview-unsupported-hint {
+  font-size: 12px;
+  color: var(--gray-400, #9ca3af);
 }
 
 /* ===== Task Title Row ===== */
@@ -1003,8 +1452,8 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 76px;
-  height: 76px;
+  width: 60px;
+  height: 60px;
   color: var(--gray-300);
   cursor: grab;
   border-radius: var(--radius-sm);

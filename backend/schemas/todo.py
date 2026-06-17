@@ -7,6 +7,17 @@ from pydantic import BaseModel, Field
 
 # ===== ProgressLog Schemas =====
 
+class AttachmentResponse(BaseModel):
+    """附件响应体。"""
+    id: int
+    log_id: int
+    file_name: str
+    file_type: str
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
 class ProgressLogBase(BaseModel):
     """进度日志基础字段。"""
     content: str = Field(..., min_length=1, max_length=2000, description="进度内容")
@@ -28,6 +39,7 @@ class ProgressLogResponse(ProgressLogBase):
     todo_id: int
     created_at: datetime
     updated_at: datetime | None = None
+    attachments: list[AttachmentResponse] = []
 
     model_config = {"from_attributes": True}
 

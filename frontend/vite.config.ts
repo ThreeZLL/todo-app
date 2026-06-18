@@ -18,6 +18,7 @@ export default defineConfig({
   // 指定 public 静态资源目录（默认已是 public/）
   publicDir: 'public',
   server: {
+    host: '0.0.0.0',
     port: 5173,
     proxy: {
       '/api': {

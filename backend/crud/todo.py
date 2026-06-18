@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from sqlalchemy import case, select, update
+from sqlalchemy import case, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -13,6 +13,7 @@ from backend.core.database import AsyncSessionLocal
 from backend.core.config import settings
 from backend.models.todo import ProgressLog, ProgressLogAttachment, Todo
 from backend.schemas.todo import (
+    AttachmentReorderItem,
     ProgressLogCreate,
     ProgressLogUpdate,
     ReorderItem,
@@ -234,10 +235,20 @@ async def add_progress_log(
     await db.flush()  # 获取 log.id
 
     if files:
-        for file_bytes, original_filename in files:
+        # 查询当前日志内已有附件的最大 sort_order
+        max_order_result = await db.execute(
+            select(func.max(ProgressLogAttachment.sort_order))
+            .where(
+                ProgressLogAttachment.log_id == log.id,
+                ProgressLogAttachment.is_deleted == False,  # noqa: E712
+            )
+        )
+        max_order = max_order_result.scalar() or 0
+        for i, (file_bytes, original_filename) in enumerate(files):
             fname, fpath, ftype = _save_upload_file(file_bytes, original_filename)
             db.add(ProgressLogAttachment(
-                log_id=log.id, file_name=fname, file_path=fpath, file_type=ftype
+                log_id=log.id, file_name=fname, file_path=fpath, file_type=ftype,
+                sort_order=max_order + i + 1,
             ))
 
     await db.flush()
@@ -280,10 +291,20 @@ async def update_progress_log(
     log.updated_at = datetime.now()
 
     if new_files:
-        for file_bytes, original_filename in new_files:
+        # 查询当前日志内已有附件的最大 sort_order
+        max_order_result = await db.execute(
+            select(func.max(ProgressLogAttachment.sort_order))
+            .where(
+                ProgressLogAttachment.log_id == log.id,
+                ProgressLogAttachment.is_deleted == False,  # noqa: E712
+            )
+        )
+        max_order = max_order_result.scalar() or 0
+        for i, (file_bytes, original_filename) in enumerate(new_files):
             fname, fpath, ftype = _save_upload_file(file_bytes, original_filename)
             db.add(ProgressLogAttachment(
-                log_id=log.id, file_name=fname, file_path=fpath, file_type=ftype
+                log_id=log.id, file_name=fname, file_path=fpath, file_type=ftype,
+                sort_order=max_order + i + 1,
             ))
 
     await db.flush()
@@ -344,6 +365,36 @@ async def get_attachment(
         )
     )
     return result.scalar_one_or_none()
+
+
+async def reorder_attachments(
+    db: AsyncSession, log_id: int, items: list[AttachmentReorderItem]
+) -> None:
+    """批量更新同一日志内附件的 sort_order（单条 CASE WHEN SQL）。
+
+    Args:
+        db: 异步数据库会话。
+        log_id: 进度日志 ID（用于安全校验，确保只更新该日志的附件）。
+        items: 包含 id 和新 sort_order 的列表。
+    """
+    if not items:
+        return
+    await db.execute(
+        update(ProgressLogAttachment)
+        .where(
+            ProgressLogAttachment.id.in_([i.id for i in items]),
+            ProgressLogAttachment.log_id == log_id,
+        )
+        .values(
+            sort_order=case(
+                {i.id: i.sort_order for i in items},
+                value=ProgressLogAttachment.id,
+            )
+        )
+    )
+    await db.flush()
+    await db.commit()
+
 
 async def get_weekly_report_data(db: AsyncSession) -> dict:
     """查询本周报告所需数据（进行中 + 本周已完成任务及其进度日志）。

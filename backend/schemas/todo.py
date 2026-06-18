@@ -13,6 +13,7 @@ class AttachmentResponse(BaseModel):
     log_id: int
     file_name: str
     file_type: str
+    sort_order: int = 0
     created_at: datetime
 
     model_config = {"from_attributes": True}
@@ -83,6 +84,12 @@ class ReorderItem(BaseModel):
     """单个排序项。"""
     id: int
     priority: int = Field(..., ge=1)
+
+
+class AttachmentReorderItem(BaseModel):
+    """附件排序项。"""
+    id: int
+    sort_order: int = Field(..., ge=0)
 
 
 # ===== Weekly Report Schemas =====

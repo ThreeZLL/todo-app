@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue'
 import { useTodoStore } from '@/stores/todo'
-import { getAttachmentUrl } from '@/api/todo'
+import { getAttachmentUrl, reorderAttachments } from '@/api/todo'
 import type { Todo } from '@/types/todo'
 import AttachmentPreview from '@/components/AttachmentPreview.vue'
 import { showToast } from '@/composables/useToast'
@@ -155,6 +155,74 @@ const previewUrl = ref('')
 const previewName = ref('')
 const previewType = ref('')
 
+// ===== 附件拖拽排序（编辑态）=====
+const attDragId = ref<number | null>(null)
+const attDragLogId = ref<number | null>(null)
+const attDragTodoId = ref<number | null>(null)
+
+function onAttDragStart(e: DragEvent, todoId: number, logId: number, attId: number) {
+  attDragId.value = attId
+  attDragLogId.value = logId
+  attDragTodoId.value = todoId
+  e.dataTransfer!.effectAllowed = 'move'
+  requestAnimationFrame(() => {
+    (e.target as HTMLElement).classList.add('att-dragging')
+  })
+}
+
+function onAttDragOver(e: DragEvent, attId: number) {
+  e.preventDefault()
+  e.dataTransfer!.dropEffect = 'move'
+  if (attId === attDragId.value) return
+  const el = (e.currentTarget as HTMLElement)
+  document.querySelectorAll('.attachment-badge.att-drag-over').forEach((node) => {
+    if (node !== el) node.classList.remove('att-drag-over')
+  })
+  el.classList.add('att-drag-over')
+}
+
+function onAttDragLeave(e: DragEvent) {
+  (e.currentTarget as HTMLElement).classList.remove('att-drag-over')
+}
+
+async function onAttDrop(e: DragEvent, log: { id: number; attachments: { id: number }[] }) {
+  e.preventDefault()
+  e.stopPropagation()
+  const srcId = attDragId.value
+  if (srcId === null) return
+  const el = e.currentTarget as HTMLElement
+  el.classList.remove('att-drag-over')
+  // 找到拖放目标的 attId
+  const targetId = parseInt(el.dataset.attId || '0')
+  if (!targetId || targetId === srcId) return
+  // 重新排列 attachments 数组
+  const attachments = log.attachments
+  const srcIdx = attachments.findIndex((a) => a.id === srcId)
+  const dstIdx = attachments.findIndex((a) => a.id === targetId)
+  if (srcIdx === -1 || dstIdx === -1) return
+  const newOrder = [...attachments]
+  const [moved] = newOrder.splice(srcIdx, 1)
+  if (moved) newOrder.splice(dstIdx, 0, moved)
+  // 立即更新本地排序
+  log.attachments.splice(0, log.attachments.length, ...newOrder)
+  // 发送到后端
+  const items = newOrder.map((a, i) => ({ id: a.id, sort_order: i + 1 }))
+  try {
+    await reorderAttachments(attDragTodoId.value!, attDragLogId.value!, items)
+  } catch {
+    showToast('附件排序保存失败')
+  }
+}
+
+function onAttDragEnd(e: DragEvent) {
+  document.querySelectorAll('.attachment-badge.att-dragging, .attachment-badge.att-drag-over').forEach((el) => {
+    el.classList.remove('att-dragging', 'att-drag-over')
+  })
+  attDragId.value = null
+  attDragLogId.value = null
+  attDragTodoId.value = null
+}
+
 /** 文件扩展名到图标 class 的映射 */
 function fileIconClass(ext: string | null): string {
   if (!ext) return 'icon-file'
@@ -170,7 +238,7 @@ function fileIconClass(ext: string | null): string {
 /** 判断是否支持在线预览（含 Word / Excel） */
 function canInlinePreview(ext: string | null): boolean {
   if (!ext) return false
-  return ['pdf', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'docx', 'xlsx', 'xls', 'csv'].includes(ext.toLowerCase())
+  return ['pdf', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'doc', 'docx', 'xlsx', 'xls', 'csv'].includes(ext.toLowerCase())
 }
 
 /** 打开预览弹框 */
@@ -437,7 +505,17 @@ function calcDuration(startStr: string | null, endStr: string | null): string | 
                     ></textarea>
                     <!-- 编辑态：已有附件列表 -->
                     <div v-if="log.attachments.length > 0" class="attachment-list-edit">
-                      <div v-for="att in log.attachments" :key="att.id" class="attachment-badge attachment-badge--edit">
+                      <div v-for="att in log.attachments" :key="att.id"
+                        class="attachment-badge attachment-badge--edit"
+                        draggable="true"
+                        :data-att-id="att.id"
+                        @dragstart="onAttDragStart($event, task.id, log.id, att.id)"
+                        @dragover="onAttDragOver($event, att.id)"
+                        @dragleave="onAttDragLeave"
+                        @drop="onAttDrop($event, log)"
+                        @dragend="onAttDragEnd"
+                      >
+                        <span class="att-drag-handle" title="拖拽排序">⋮⋮</span>
                         <span :class="['attachment-icon', fileIconClass(att.file_type)]"></span>
                         <span class="attachment-filename">{{ att.file_name }}</span>
                         <div class="attachment-actions">

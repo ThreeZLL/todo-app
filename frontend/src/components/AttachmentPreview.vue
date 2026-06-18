@@ -22,8 +22,11 @@ const emit = defineEmits<{
 const loading = ref(false)
 const errorMsg = ref('')
 const wordHtml = ref('')                          // mammoth 转出的 HTML
-const excelSheets = ref<{ name: string; rows: string[][] }[]>([])  // xlsx 解析的多 sheet
+const excelSheets = ref<{ name: string; rows: string[][]; startRow: number; startCol: number }[]>([])  // xlsx 解析的多 sheet
 const activeSheet = ref(0)
+const excelImageMap = ref<Record<string, { name: string; url: string }>>({})  // key: "sheetIdx_row_col"
+const excelUnplacedImages = ref<{ name: string; url: string }[]>([])  // 未定位的图片
+const lightboxUrl = ref('')  // 大图灯箱
 
 /** 当前 sheet 的最大列数 */
 const excelColCount = computed(() => {
@@ -118,7 +121,7 @@ function colToLetter(col: number): string {
 // ---- 工具函数 ----
 /** 判断是否可在线预览 */
 function canPreview(ext: string): boolean {
-  return ['pdf', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'docx', 'xlsx', 'xls', 'csv'].includes(ext)
+  return ['pdf', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'doc', 'docx', 'xlsx', 'xls', 'csv'].includes(ext)
 }
 
 /** 判断单元格值是否为数字（用于右对齐） */
@@ -146,10 +149,31 @@ async function loadWord(url: string) {
   wordHtml.value = ''
   try {
     const buf = await fetchBuffer(url)
-    // 动态 import mammoth，避免打包时影响主包
     const mammoth = await import('mammoth')
     const result = await mammoth.convertToHtml({ arrayBuffer: buf })
     wordHtml.value = result.value
+  } catch (e) {
+    errorMsg.value = '文档解析失败：' + (e as Error).message
+  } finally {
+    loading.value = false
+  }
+}
+
+// ---- .doc 解析（后端 Word COM 转 HTML）----
+async function loadDoc(url: string) {
+  loading.value = true
+  errorMsg.value = ''
+  wordHtml.value = ''
+  try {
+    // url 形如 /api/v1/.../attachments/{id}?inline=true
+    // 改为 /api/v1/.../attachments/{id}/doc-html
+    const docHtmlUrl = url.replace(/\?inline=true$/, '') + '/doc-html'
+    const resp = await fetch(docHtmlUrl)
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({ detail: resp.statusText }))
+      throw new Error(err.detail || `请求失败 ${resp.status}`)
+    }
+    wordHtml.value = await resp.text()
   } catch (e) {
     errorMsg.value = '文档解析失败：' + (e as Error).message
   } finally {
@@ -162,6 +186,9 @@ async function loadExcel(url: string, ext: string) {
   loading.value = true
   errorMsg.value = ''
   excelSheets.value = []
+  excelImageMap.value = {}
+  excelUnplacedImages.value = []
+  lightboxUrl.value = ''
   activeSheet.value = 0
   try {
     const buf = await fetchBuffer(url)
@@ -175,16 +202,68 @@ async function loadExcel(url: string, ext: string) {
     }
     const sheets = workbook.SheetNames.map((name) => {
       const ws = workbook.Sheets[name]!
-      // sheet_to_json 转为二维数组（含表头）
       const rows: string[][] = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' }) as string[][]
-      return { name, rows }
+      // 计算工作表的起始行列偏移量（xlsx.js 会根据 !ref 裁剪数据）
+      let startRow = 0
+      let startCol = 0
+      if (ws['!ref']) {
+        const range = XLSX.utils.decode_range(ws['!ref'])
+        startRow = range.s.r
+        startCol = range.s.c
+      }
+      return { name, rows, startRow, startCol }
     })
     excelSheets.value = sheets
+    // 提取内嵌图片（后端提取并转换 EMF/WMF）
+    if (ext === 'xlsx') {
+      extractExcelImages(url)
+    }
   } catch (e) {
     errorMsg.value = '表格解析失败：' + (e as Error).message
   } finally {
     loading.value = false
   }
+}
+
+/** 从后端提取 xlsx 内嵌图片（含位置信息 + EMF/WMF 转 PNG） */
+async function extractExcelImages(url: string) {
+  try {
+    const imgUrl = url.replace(/\?inline=true$/, '') + '/excel-images'
+    const resp = await fetch(imgUrl)
+    if (!resp.ok) return
+    const data = await resp.json()
+    // 有位置的图片：构建 map
+    const map: Record<string, { name: string; url: string }> = {}
+    for (const [sheetIdx, imgs] of Object.entries(data.sheetImages ?? {})) {
+      for (const img of imgs as { name: string; dataUrl: string; row: number; col: number }[]) {
+        map[`${sheetIdx}_${img.row}_${img.col}`] = { name: img.name, url: img.dataUrl }
+      }
+    }
+    excelImageMap.value = map
+    // 未定位的图片
+    excelUnplacedImages.value = (data.unplaced ?? []).map((img: { name: string; dataUrl: string }) => ({
+      name: img.name,
+      url: img.dataUrl,
+    }))
+  } catch {
+    // 图片提取失败不影响表格展示
+  }
+}
+
+/** 获取单元格图片 */
+function getCellImage(ri: number, ci: number): { name: string; url: string } | null {
+  const sheet = excelSheets.value[activeSheet.value]
+  if (!sheet) return null
+  // xlsx.js 的 sheet_to_json 会根据 !ref 裁剪数据，需加上起始偏移量
+  const actualRow = sheet.startRow + ri
+  const actualCol = sheet.startCol + ci
+  const key = `${activeSheet.value}_${actualRow}_${actualCol}`
+  return excelImageMap.value[key] ?? null
+}
+
+/** 打开大图灯箱 */
+function openLightbox(url: string) {
+  lightboxUrl.value = url
 }
 
 // ---- 监听 visible 变化，按类型加载 ----
@@ -195,6 +274,9 @@ watch(
       // 关闭时重置
       wordHtml.value = ''
       excelSheets.value = []
+      excelImageMap.value = {}
+      excelUnplacedImages.value = []
+      lightboxUrl.value = ''
       errorMsg.value = ''
       loading.value = false
       selectedRow.value = -1
@@ -203,6 +285,8 @@ watch(
     }
     if (['docx'].includes(ext)) {
       loadWord(url)
+    } else if (['doc'].includes(ext)) {
+      loadDoc(url)
     } else if (['xlsx', 'xls', 'csv'].includes(ext)) {
       loadExcel(url, ext)
     }
@@ -254,9 +338,9 @@ watch(
           alt="附件预览"
         />
 
-        <!-- Word（docx） -->
+        <!-- Word（doc / docx） -->
         <div
-          v-else-if="fileType === 'docx' && wordHtml"
+          v-else-if="['doc', 'docx'].includes(fileType) && wordHtml"
           class="preview-word-body"
           v-html="wordHtml"
         ></div>
@@ -308,16 +392,37 @@ watch(
                     :class="{
                       'excel-cell-num': isNumeric(cell),
                       'excel-cell-selected': selectedRow === ri && selectedCol === ci,
+                      'excel-cell-has-img': !!getCellImage(ri, ci),
                     }"
                     @click="selectCell(ri, ci)"
-                  >{{ cell }}</td>
+                  >
+                    <img v-if="getCellImage(ri, ci)"
+                      :src="getCellImage(ri, ci)!.url"
+                      :alt="getCellImage(ri, ci)!.name"
+                      class="excel-cell-img"
+                      @click.stop="openLightbox(getCellImage(ri, ci)!.url)"
+                    />
+                    <template v-else>{{ cell }}</template>
+                  </td>
                 </tr>
               </tbody>
             </table>
           </div>
+          <!-- 未定位的内嵌图片 -->
+          <div v-if="excelUnplacedImages.length > 0" class="excel-images-section">
+            <div class="excel-images-title">其他内嵌图片（{{ excelUnplacedImages.length }}）</div>
+            <div class="excel-images-grid">
+              <div v-for="(img, idx) in excelUnplacedImages" :key="idx" class="excel-image-item">
+                <img :src="img.url" :alt="img.name" loading="lazy" @click="openLightbox(img.url)" />
+              </div>
+            </div>
+          </div>
         </div>
-
-        <!-- 不支持预览 -->
+        <!-- 大图灯箱 -->
+        <div v-if="lightboxUrl" class="excel-lightbox" @click="lightboxUrl = ''">
+          <img :src="lightboxUrl" class="excel-lightbox-img" alt="大图预览" />
+          <button class="excel-lightbox-close" type="button" @click.stop="lightboxUrl = ''">×</button>
+        </div>
         <div v-else-if="!canPreview(fileType)" class="preview-unsupported">
           <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24"
             fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">

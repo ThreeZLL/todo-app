@@ -5,6 +5,7 @@ export interface Attachment {
   log_id: number
   file_name: string
   file_type: string
+  sort_order: number
   created_at: string
 }
 
@@ -46,6 +47,11 @@ export interface TodoUpdate {
 export interface ReorderItem {
   id: number
   priority: number
+}
+
+export interface AttachmentReorderItem {
+  id: number
+  sort_order: number
 }
 
 export interface WeeklyTodoItem {

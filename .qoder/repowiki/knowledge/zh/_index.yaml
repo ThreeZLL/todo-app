@@ -2,7 +2,7 @@
 schema_version: 1
 locale: zh-CN
 branch: refactor/fastapi-vue
-exported_at: "2026-06-12T00:31:07Z"
+exported_at: "2026-06-17T11:38:00Z"
 modules:
     "":
         dir_name: 待办事项全栈应用
@@ -13,8 +13,8 @@ modules:
         depends_on: []
         related_to: []
     backend:
-        dir_name: 待办事项与周报管理后端服务
-        title: 待办事项与周报管理后端服务
+        dir_name: 待办事项与周报后端服务
+        title: 待办事项与周报后端服务
         scope:
             - backend/
         source_files: []

@@ -2,6 +2,7 @@
 
 import type {
   Attachment,
+  AttachmentReorderItem,
   ProgressLog,
   ReorderItem,
   Todo,
@@ -77,6 +78,15 @@ export async function deleteAttachment(
   attachmentId: number,
 ): Promise<void> {
   await http.delete(`/todos/${todoId}/progress/${logId}/attachments/${attachmentId}`)
+}
+
+/** 附件拖拽排序 */
+export async function reorderAttachments(
+  todoId: number,
+  logId: number,
+  items: AttachmentReorderItem[],
+): Promise<void> {
+  await http.post(`/todos/${todoId}/progress/${logId}/attachments/reorder`, items)
 }
 
 /** 获取附件预览/下载 URL */

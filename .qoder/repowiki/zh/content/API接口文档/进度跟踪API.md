@@ -17,11 +17,12 @@
 
 ## 更新摘要
 **变更内容**
-- 新增附件上传和管理功能，支持多文件同时上传
-- 新增Excel在线预览和Word文档预览功能
-- 更新进度日志API以支持附件管理
-- 新增软删除机制和文件类型限制
-- 数据库结构从单附件字段迁移到独立附件表
+- 新增附件拖拽排序API端点，支持同进度日志内附件的排序管理
+- 新增Excel图片提取API端点，支持从xlsx文件中提取内嵌图片
+- 新增Word文档HTML预览API端点，支持.doc文件的在线预览
+- 更新附件管理章节以包含新的API实现和Excel/Word预览功能
+- 扩展附件模型以支持排序功能
+- 增强前端组件以支持新的预览功能
 
 ## 目录
 1. [简介](#简介)
@@ -32,11 +33,12 @@
 6. [附件管理功能](#附件管理功能)
 7. [Excel在线预览](#excel在线预览)
 8. [Word文档预览](#word文档预览)
-9. [依赖关系分析](#依赖关系分析)
-10. [性能考虑](#性能考虑)
-11. [故障排除指南](#故障排除指南)
-12. [结论](#结论)
-13. [附录](#附录)
+9. [附件拖拽排序](#附件拖拽排序)
+10. [依赖关系分析](#依赖关系分析)
+11. [性能考虑](#性能考虑)
+12. [故障排除指南](#故障排除指南)
+13. [结论](#结论)
+14. [附录](#附录)
 
 ## 简介
 
@@ -47,6 +49,8 @@
 - **DELETE /api/v1/todos/{todo_id}/progress/{log_id}/attachments/{attachment_id}**：软删除指定附件
 - **GET /api/v1/todos/{todo_id}/progress/{log_id}/attachments/{attachment_id}**：下载或预览附件
 - **GET /api/v1/todos/{todo_id}/progress/{log_id}/attachments/{attachment_id}/doc-html**：Word文档转换为HTML预览
+- **POST /api/v1/todos/{todo_id}/progress/{log_id}/attachments/reorder**：附件拖拽排序
+- **GET /api/v1/todos/{todo_id}/progress/{log_id}/attachments/{attachment_id}/excel-images**：Excel内嵌图片提取
 
 该功能允许用户对任务执行过程进行实时记录和追踪，支持多层级的时间戳管理、内容格式验证、附件管理和数据一致性保证。文档将详细说明进度日志的数据结构、时间戳管理策略、附件上传机制、内容格式要求，并提供完整的增删改查操作示例和最佳实践指导。
 
@@ -68,6 +72,9 @@ CRUD_LAYER[CRUD层<br/>todo.py]
 MODELS[ORM模型<br/>todo.py]
 SCHEMAS[数据模式<br/>todo.py]
 ATTACHMENT_MODEL[附件模型<br/>ProgressLogAttachment]
+ENDPOINT_DOC_HTML[Word预览端点<br/>doc-html]
+ENDPOINT_EXCEL_IMAGES[Excel图片端点<br/>excel-images]
+ENDPOINT_REORDER[排序端点<br/>attachments/reorder]
 end
 subgraph "基础设施"
 DATABASE[数据库<br/>MySQL]
@@ -85,17 +92,20 @@ ATTACHMENT_MODEL --> DATABASE
 CRUD_LAYER --> SCHEMAS
 API_ROUTER --> CONFIG
 CRUD_LAYER --> DB_ENGINE
+API_ROUTER --> ENDPOINT_DOC_HTML
+API_ROUTER --> ENDPOINT_EXCEL_IMAGES
+API_ROUTER --> ENDPOINT_REORDER
 ```
 
 **图表来源**
-- [todos.py:1-388](file://backend/api/v1/endpoints/todos.py#L1-L388)
-- [todo.py:1-84](file://backend/crud/todo.py#L1-L84)
-- [todo.py:1-84](file://backend/models/todo.py#L1-L84)
+- [todos.py:1-740](file://backend/api/v1/endpoints/todos.py#L1-L740)
+- [todo.py:1-85](file://backend/crud/todo.py#L1-L85)
+- [todo.py:1-85](file://backend/models/todo.py#L1-L85)
 
 **章节来源**
-- [todos.py:1-388](file://backend/api/v1/endpoints/todos.py#L1-L388)
-- [todo.py:1-84](file://backend/models/todo.py#L1-L84)
-- [todo.py:1-130](file://backend/schemas/todo.py#L1-L130)
+- [todos.py:1-740](file://backend/api/v1/endpoints/todos.py#L1-L740)
+- [todo.py:1-85](file://backend/models/todo.py#L1-L85)
+- [todo.py:1-137](file://backend/schemas/todo.py#L1-L137)
 
 ## 核心组件
 
@@ -134,6 +144,7 @@ class ProgressLogAttachment {
 +string file_path
 +string file_type
 +bool is_deleted
++int sort_order
 +datetime created_at
 +ProgressLog progress_log
 }
@@ -143,11 +154,11 @@ ProgressLogAttachment --> ProgressLog : "belongs to"
 ```
 
 **图表来源**
-- [todo.py:11-84](file://backend/models/todo.py#L11-L84)
+- [todo.py:11-85](file://backend/models/todo.py#L11-L85)
 
 ### API端点定义
 
-系统提供了五个主要的进度跟踪API端点，新增了附件管理功能：
+系统提供了七个主要的进度跟踪API端点，新增了附件管理功能：
 
 | 方法 | 路径 | 描述 | 状态码 |
 |------|------|------|--------|
@@ -156,10 +167,12 @@ ProgressLogAttachment --> ProgressLog : "belongs to"
 | DELETE | `/api/v1/todos/{todo_id}/progress/{log_id}/attachments/{attachment_id}` | 软删除指定附件 | 200, 404 |
 | GET | `/api/v1/todos/{todo_id}/progress/{log_id}/attachments/{attachment_id}` | 下载或内联预览附件 | 200, 404 |
 | GET | `/api/v1/todos/{todo_id}/progress/{log_id}/attachments/{attachment_id}/doc-html` | Word文档转换为HTML预览 | 200, 400, 404 |
+| POST | `/api/v1/todos/{todo_id}/progress/{log_id}/attachments/reorder` | 附件拖拽排序 | 200, 400, 404 |
+| GET | `/api/v1/todos/{todo_id}/progress/{log_id}/attachments/{attachment_id}/excel-images` | Excel内嵌图片提取 | 200, 404 |
 
 **章节来源**
-- [todos.py:110-308](file://backend/api/v1/endpoints/todos.py#L110-L308)
-- [todo.py:10-44](file://backend/schemas/todo.py#L10-L44)
+- [todos.py:137-661](file://backend/api/v1/endpoints/todos.py#L137-L661)
+- [todo.py:89-93](file://backend/schemas/todo.py#L89-L93)
 
 ## 架构概览
 
@@ -195,12 +208,12 @@ Note over Client,DB : 附件上传和进度日志创建流程
 ```
 
 **图表来源**
-- [todos.py:118-141](file://backend/api/v1/endpoints/todos.py#L118-L141)
-- [todo.py:208-252](file://backend/crud/todo.py#L208-L252)
+- [todos.py:145-168](file://backend/api/v1/endpoints/todos.py#L145-L168)
+- [todo.py:209-263](file://backend/crud/todo.py#L209-L263)
 
 **章节来源**
-- [todos.py:110-308](file://backend/api/v1/endpoints/todos.py#L110-L308)
-- [todo.py:1-406](file://backend/crud/todo.py#L1-L406)
+- [todos.py:137-661](file://backend/api/v1/endpoints/todos.py#L137-L661)
+- [todo.py:1-457](file://backend/crud/todo.py#L1-L457)
 
 ## 详细组件分析
 
@@ -226,6 +239,7 @@ Note over Client,DB : 附件上传和进度日志创建流程
 | file_path | string | 是 | 1-500字符 | 存储路径 | - |
 | file_type | string | 是 | 1-20字符 | 文件扩展名 | - |
 | is_deleted | boolean | 否 | - | 是否已删除（软删除） | False |
+| sort_order | integer | 否 | - | 排序序号（同日志内从小到大） | 0 |
 | created_at | datetime | 否 | - | 上传时间 | 数据库默认值 |
 
 #### 请求和响应模式
@@ -246,6 +260,7 @@ varchar file_name
 varchar file_path
 varchar file_type
 boolean is_deleted
+int sort_order
 datetime created_at
 }
 TODO {
@@ -265,12 +280,12 @@ PROGRESS_LOG ||--o{ PROGRESS_LOG_ATTACHMENT : "has many"
 ```
 
 **图表来源**
-- [todo.py:11-84](file://backend/models/todo.py#L11-L84)
+- [todo.py:11-85](file://backend/models/todo.py#L11-L85)
 - [todo.py:10-44](file://backend/schemas/todo.py#L10-L44)
 
 **章节来源**
 - [todo.py:10-44](file://backend/schemas/todo.py#L10-L44)
-- [todo.py:66-84](file://backend/models/todo.py#L66-L84)
+- [todo.py:66-85](file://backend/models/todo.py#L66-L85)
 
 ### 时间戳管理策略
 
@@ -301,11 +316,11 @@ ReturnData --> End
 ```
 
 **图表来源**
-- [todo.py:208-252](file://backend/crud/todo.py#L208-L252)
+- [todo.py:209-263](file://backend/crud/todo.py#L209-L263)
 - [todo.py:48-53](file://backend/models/todo.py#L48-L53)
 
 **章节来源**
-- [todo.py:208-252](file://backend/crud/todo.py#L208-L252)
+- [todo.py:209-263](file://backend/crud/todo.py#L209-L263)
 - [todo.py:25-27](file://backend/models/todo.py#L25-L27)
 
 ### 内容格式要求
@@ -320,6 +335,7 @@ ReturnData --> End
 | file_name | 非空且长度1-255字符 | "文件名必须在1-255字符之间" | "report.pdf" |
 | file_type | 支持的扩展名验证 | "不支持的文件类型" | "pdf, docx, xlsx" |
 | file_size | 最大50MB限制 | "文件大小超过限制" | 50MB |
+| sort_order | 非负整数验证 | "排序序号必须为非负整数" | 0, 1, 2 |
 
 #### 数据清理策略
 
@@ -366,6 +382,7 @@ ReturnData --> End
       "log_id": 1,
       "file_name": "report.pdf",
       "file_type": "pdf",
+      "sort_order": 1,
       "created_at": "2024-01-15T10:30:00Z"
     }
   ]
@@ -408,6 +425,7 @@ ReturnData --> End
       "log_id": 1,
       "file_name": "report.pdf",
       "file_type": "pdf",
+      "sort_order": 1,
       "created_at": "2024-01-15T10:30:00Z"
     },
     {
@@ -415,6 +433,7 @@ ReturnData --> End
       "log_id": 1,
       "file_name": "analysis.xlsx",
       "file_type": "xlsx",
+      "sort_order": 2,
       "created_at": "2024-01-15T11:45:00Z"
     }
   ]
@@ -486,8 +505,77 @@ ReturnData --> End
 - 404：附件不存在或文件已丢失
 - 500：文档转换失败
 
+#### 附件拖拽排序 (POST)
+
+**端点定义**
+- **方法**：POST
+- **路径**：`/api/v1/todos/{todo_id}/progress/{log_id}/attachments/reorder`
+- **鉴权**：需要API密钥
+
+**请求体结构**
+```json
+[
+  {
+    "id": 1,
+    "sort_order": 2
+  },
+  {
+    "id": 2,
+    "sort_order": 1
+  }
+]
+```
+
+**响应结构**
+```json
+{
+  "success": true,
+  "message": "附件排序已保存"
+}
+```
+
+**状态码说明**
+- 200：排序更新成功
+- 400：请求参数无效
+- 404：进度日志不存在或不属于指定任务
+- 500：服务器内部错误
+
+#### Excel内嵌图片提取 (GET)
+
+**端点定义**
+- **方法**：GET
+- **路径**：`/api/v1/todos/{todo_id}/progress/{log_id}/attachments/{attachment_id}/excel-images`
+- **鉴权**：需要API密钥
+
+**响应结构**
+```json
+{
+  "sheetImages": {
+    "0": [
+      {
+        "name": "image1.png",
+        "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==",
+        "row": 2,
+        "col": 3
+      }
+    ]
+  },
+  "unplaced": [
+    {
+      "name": "image2.png",
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg=="
+    }
+  ]
+}
+```
+
+**状态码说明**
+- 200：成功返回图片信息
+- 404：附件不存在或文件已丢失
+- 500：图片提取失败
+
 **章节来源**
-- [todos.py:110-308](file://backend/api/v1/endpoints/todos.py#L110-L308)
+- [todos.py:137-661](file://backend/api/v1/endpoints/todos.py#L137-L661)
 
 ### 前端集成示例
 
@@ -536,6 +624,14 @@ export async function deleteAttachment(
   await http.delete(`/todos/${todoId}/progress/${logId}/attachments/${attachmentId}`)
 }
 
+export async function reorderAttachments(
+  todoId: number,
+  logId: number,
+  items: AttachmentReorderItem[]
+): Promise<void> {
+  await http.post(`/todos/${todoId}/progress/${logId}/attachments/reorder`, items)
+}
+
 export function getAttachmentUrl(
   todoId: number,
   logId: number,
@@ -548,7 +644,7 @@ export function getAttachmentUrl(
 ```
 
 **章节来源**
-- [todo.ts:42-91](file://frontend/src/api/todo.ts#L42-L91)
+- [todo.ts:43-90](file://frontend/src/api/todo.ts#L43-L90)
 - [todo.ts:3-18](file://frontend/src/types/todo.ts#L3-L18)
 
 ## 附件管理功能
@@ -590,8 +686,8 @@ Active --> [*] : 真正删除物理文件
 - 支持撤销软删除（当前版本不支持）
 
 **章节来源**
-- [todo.py:302-325](file://backend/crud/todo.py#L302-L325)
-- [todo.py:78-84](file://backend/models/todo.py#L78-L84)
+- [todo.py:323-346](file://backend/crud/todo.py#L323-L346)
+- [todo.py:78-85](file://backend/models/todo.py#L78-L85)
 
 ### 文件类型验证
 
@@ -617,7 +713,7 @@ StoreRecord --> End
 - 其他：zip, rar, 7z
 
 **章节来源**
-- [todo.py:25-29](file://backend/crud/todo.py#L25-L29)
+- [todo.py:26-29](file://backend/crud/todo.py#L26-L29)
 - [todo.py:39-68](file://backend/crud/todo.py#L39-L68)
 
 ## Excel在线预览
@@ -664,8 +760,8 @@ Preview->>Preview : 支持键盘导航
 4. 在前端组件中渲染表格界面
 
 **章节来源**
-- [AttachmentPreview.vue:182-277](file://frontend/src/components/AttachmentPreview.vue#L182-L277)
-- [todos.py:198-234](file://backend/api/v1/endpoints/todos.py#L198-L234)
+- [AttachmentPreview.vue:184-277](file://frontend/src/components/AttachmentPreview.vue#L184-L277)
+- [todos.py:630-661](file://backend/api/v1/endpoints/todos.py#L630-L661)
 
 ## Word文档预览
 
@@ -709,9 +805,48 @@ ShowUnsupported --> DownloadFile["提供下载选项"]
 - 返回HTML内容供前端预览
 
 **章节来源**
-- [AttachmentPreview.vue:144-180](file://frontend/src/components/AttachmentPreview.vue#L144-L180)
-- [todos.py:274-308](file://backend/api/v1/endpoints/todos.py#L274-L308)
-- [todos.py:237-272](file://backend/api/v1/endpoints/todos.py#L237-L272)
+- [AttachmentPreview.vue:145-182](file://frontend/src/components/AttachmentPreview.vue#L145-L182)
+- [todos.py:355-390](file://backend/api/v1/endpoints/todos.py#L355-L390)
+- [todos.py:279-353](file://backend/api/v1/endpoints/todos.py#L279-L353)
+
+## 附件拖拽排序
+
+### 排序功能特性
+
+系统提供完整的附件拖拽排序功能，支持在同一进度日志内的附件重新排序：
+
+**排序功能**
+- 支持同进度日志内附件的拖拽排序
+- 实时更新附件的sort_order字段
+- 支持批量排序操作
+- 保持排序的一致性和完整性
+
+### 技术实现
+
+```mermaid
+sequenceDiagram
+participant Client as 客户端
+participant API as API接口
+participant CRUD as CRUD层
+participant DB as MySQL数据库
+Client->>API : POST /attachments/reorder
+API->>API : 校验进度日志归属
+API->>CRUD : reorder_attachments(log_id, items)
+CRUD->>DB : 批量更新sort_order字段
+DB-->>CRUD : 返回更新结果
+CRUD-->>API : 排序更新成功
+API-->>Client : 200 OK + 成功消息
+```
+
+**排序流程**
+1. 校验进度日志是否属于指定任务
+2. 批量更新附件的sort_order字段
+3. 使用单条CASE WHEN SQL语句提高性能
+4. 确保排序的原子性和一致性
+
+**章节来源**
+- [todos.py:225-237](file://backend/api/v1/endpoints/todos.py#L225-L237)
+- [todo.py:370-396](file://backend/crud/todo.py#L370-L396)
 
 ## 依赖关系分析
 
@@ -724,7 +859,7 @@ graph LR
 subgraph "数据库表结构"
 Todos[todos表<br/>主键: id<br/>外键: 无]
 ProgressLogs[progress_logs表<br/>主键: id<br/>外键: todo_id -> todos.id<br/>约束: ON DELETE CASCADE]
-ProgressLogAttachments[progress_log_attachments表<br/>主键: id<br/>外键: log_id -> progress_logs.id<br/>约束: ON DELETE CASCADE<br/>软删除: is_deleted字段]
+ProgressLogAttachments[progress_log_attachments表<br/>主键: id<br/>外键: log_id -> progress_logs.id<br/>约束: ON DELETE CASCADE<br/>软删除: is_deleted字段<br/>排序: sort_order字段]
 end
 subgraph "业务逻辑"
 TodoModel[Todo ORM模型<br/>关系: progress_logs]
@@ -734,6 +869,7 @@ end
 subgraph "数据一致性"
 CascadeDelete[级联删除]
 SoftDelete[软删除机制]
+SortOrder[排序机制]
 ForeignKeys[外键约束]
 end
 Todos --> ProgressLogs
@@ -742,12 +878,13 @@ TodoModel --> LogModel
 LogModel --> AttachmentModel
 ProgressLogAttachments -.-> SoftDelete
 ProgressLogs -.-> CascadeDelete
+ProgressLogAttachments -.-> SortOrder
 Todos -.-> ForeignKeys
 ```
 
 **图表来源**
 - [todo.py:44-46](file://backend/models/todo.py#L44-L46)
-- [todo.py:66-84](file://backend/models/todo.py#L66-L84)
+- [todo.py:66-85](file://backend/models/todo.py#L66-L85)
 
 ### 错误处理机制
 
@@ -771,7 +908,7 @@ Response --> End
 ```
 
 **章节来源**
-- [todos.py:118-175](file://backend/api/v1/endpoints/todos.py#L118-L175)
+- [todos.py:145-202](file://backend/api/v1/endpoints/todos.py#L145-L202)
 - [app.py:40-51](file://backend/core/app.py#L40-L51)
 
 ## 性能考虑
@@ -782,6 +919,7 @@ Response --> End
 2. **批量操作**：支持批量更新排序优先级，减少数据库往返次数
 3. **连接池管理**：配置适当的连接池大小和超时时间
 4. **软删除优化**：通过`is_deleted`字段过滤已删除附件
+5. **排序优化**：使用单条CASE WHEN SQL语句批量更新排序
 
 ### 缓存策略
 
@@ -887,8 +1025,23 @@ end
 3. 实施重连机制
 4. 验证上传目录配置
 
+#### 5. 附件排序失败
+
+**问题症状**：排序操作返回404错误
+
+**可能原因**：
+- 附件ID不存在
+- 附件不属于指定进度日志
+- 数据库连接问题
+
+**解决步骤**：
+1. 确认附件ID的有效性
+2. 验证附件与进度日志的关联关系
+3. 检查数据库连接状态
+4. 重新加载页面后重试
+
 **章节来源**
-- [todos.py:118-175](file://backend/api/v1/endpoints/todos.py#L118-L175)
+- [todos.py:145-202](file://backend/api/v1/endpoints/todos.py#L145-L202)
 - [config.py:27-28](file://backend/core/config.py#L27-L28)
 
 ### 调试工具和技巧
@@ -932,6 +1085,7 @@ Note over Log : 包含时间戳、请求ID、状态码、文件信息
 - **附件管理**：支持多文件上传、在线预览和软删除
 - **Excel预览**：完整的Excel文件在线查看功能
 - **Word预览**：Word文档的HTML转换和预览功能
+- **附件排序**：支持同进度日志内附件的拖拽排序
 - **错误处理**：完善的错误分类和用户友好的错误信息
 
 建议在生产环境中：
@@ -970,6 +1124,7 @@ curl -X POST "http://localhost:8000/api/v1/todos/1/progress" \
       "log_id": 1,
       "file_name": "report.pdf",
       "file_type": "pdf",
+      "sort_order": 1,
       "created_at": "2024-01-15T10:30:00Z"
     },
     {
@@ -977,6 +1132,7 @@ curl -X POST "http://localhost:8000/api/v1/todos/1/progress" \
       "log_id": 1,
       "file_name": "analysis.xlsx",
       "file_type": "xlsx",
+      "sort_order": 2,
       "created_at": "2024-01-15T10:30:00Z"
     }
   ]
@@ -1005,6 +1161,7 @@ curl -X PUT "http://localhost:8000/api/v1/todos/1/progress/1" \
       "log_id": 1,
       "file_name": "report.pdf",
       "file_type": "pdf",
+      "sort_order": 1,
       "created_at": "2024-01-15T10:30:00Z"
     },
     {
@@ -1012,6 +1169,7 @@ curl -X PUT "http://localhost:8000/api/v1/todos/1/progress/1" \
       "log_id": 1,
       "file_name": "analysis.xlsx",
       "file_type": "xlsx",
+      "sort_order": 2,
       "created_at": "2024-01-15T10:30:00Z"
     },
     {
@@ -1019,7 +1177,50 @@ curl -X PUT "http://localhost:8000/api/v1/todos/1/progress/1" \
       "log_id": 1,
       "file_name": "meeting_notes.docx",
       "file_type": "docx",
+      "sort_order": 3,
       "created_at": "2024-01-15T11:45:00Z"
+    }
+  ]
+}
+```
+
+#### 附件排序示例
+
+```bash
+# 成功示例 - 重新排序附件
+curl -X POST "http://localhost:8000/api/v1/todos/1/progress/1/attachments/reorder" \
+  -H "Content-Type: application/json" \
+  -d '[{"id": 1, "sort_order": 2}, {"id": 2, "sort_order": 1}]'
+
+# 响应
+{
+  "success": true,
+  "message": "附件排序已保存"
+}
+```
+
+#### Excel图片提取示例
+
+```bash
+# 成功示例 - 提取Excel内嵌图片
+curl -X GET "http://localhost:8000/api/v1/todos/1/progress/1/attachments/2/excel-images"
+
+# 响应
+{
+  "sheetImages": {
+    "0": [
+      {
+        "name": "image1.png",
+        "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg==",
+        "row": 2,
+        "col": 3
+      }
+    ]
+  },
+  "unplaced": [
+    {
+      "name": "image2.png",
+      "dataUrl": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/5+hHgAHggJ/PchI7wAAAABJRU5ErkJggg=="
     }
   ]
 }
@@ -1087,3 +1288,11 @@ curl -X GET "http://localhost:8000/api/v1/todos/1/progress/1/attachments/3/doc-h
 3. **性能考虑**：大文档转换可能耗时较长，建议异步处理
 4. **错误处理**：提供降级方案，如直接下载文档
 5. **安全性**：注意DOC格式的安全风险，建议进行内容审查
+
+#### 附件排序最佳实践
+
+1. **排序策略**：根据业务需求制定合理的排序规则
+2. **批量操作**：利用批量排序功能提高效率
+3. **数据一致性**：确保排序操作的原子性和一致性
+4. **用户体验**：提供直观的拖拽界面和即时反馈
+5. **性能优化**：使用批量更新机制避免多次数据库往返

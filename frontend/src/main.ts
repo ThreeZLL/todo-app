@@ -4,16 +4,20 @@ import { createApp } from 'vue'
 import { createPinia } from 'pinia'
 
 import App from './App.vue'
+import router from './router'
+import { permissionDirective } from './directives/permission'
 
 const app = createApp(App)
 
-// 注册 v-focus 自定义指令
+// 注册自定义指令
 app.directive('focus', {
   mounted(el) {
     el.focus()
   },
 })
+app.directive('permission', permissionDirective)
 
 app.use(createPinia())
+app.use(router)
 
 app.mount('#app')

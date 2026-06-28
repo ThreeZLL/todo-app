@@ -4,7 +4,7 @@
  * 支持：PDF（iframe）、图片（img）、Word(.docx，mammoth.js）、Excel(.xlsx/.csv，xlsx.js）
  * 不支持的格式提示下载
  */
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, onBeforeUnmount, nextTick } from 'vue'
 
 interface Props {
   visible: boolean
@@ -26,7 +26,60 @@ const excelSheets = ref<{ name: string; rows: string[][]; startRow: number; star
 const activeSheet = ref(0)
 const excelImageMap = ref<Record<string, { name: string; url: string }>>({})  // key: "sheetIdx_row_col"
 const excelUnplacedImages = ref<{ name: string; url: string }[]>([])  // 未定位的图片
+const excelColumnWidths = ref<Record<number, number[]>>({})
+const excelFillWidth = ref(true)
+const excelViewportWidth = ref(0)
+const excelScrollRef = ref<HTMLElement | null>(null)
 const lightboxUrl = ref('')  // 大图灯箱
+const isFullscreen = ref(false)
+
+// 用于 iframe / img 预览的 blob URL（PDF / 图片需走带认证的 fetch 后转 blob）
+const blobUrl = ref('')
+
+const EXCEL_MIN_COL_WIDTH = 72
+const EXCEL_MAX_COL_WIDTH = 260
+const EXCEL_DEFAULT_COL_WIDTH = 120
+const EXCEL_CHAR_WIDTH = 8
+
+type ExcelResizeState = {
+  sheetIndex: number
+  colIndex: number
+  startX: number
+  startWidth: number
+}
+
+const excelResizeState = ref<ExcelResizeState | null>(null)
+let excelResizeObserver: ResizeObserver | null = null
+
+/** 释放上一个 blobUrl */
+function revokeBlobUrl() {
+  if (blobUrl.value) {
+    URL.revokeObjectURL(blobUrl.value)
+    blobUrl.value = ''
+  }
+}
+
+function toggleFullscreen(): void {
+  isFullscreen.value = !isFullscreen.value
+  nextTick(updateExcelViewportWidth)
+}
+
+function updateExcelViewportWidth(): void {
+  excelViewportWidth.value = excelScrollRef.value?.clientWidth ?? 0
+}
+
+function toggleExcelFillWidth(): void {
+  excelFillWidth.value = !excelFillWidth.value
+  nextTick(updateExcelViewportWidth)
+}
+
+/** 带认证的 fetch：从 localStorage 读取 access_token 并注入 Authorization 头 */
+async function authFetch(input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> {
+  const token = localStorage.getItem('access_token')
+  const headers = new Headers(init.headers || {})
+  if (token) headers.set('Authorization', `Bearer ${token}`)
+  return fetch(input, { ...init, headers })
+}
 
 /** 当前 sheet 的最大列数 */
 const excelColCount = computed(() => {
@@ -34,6 +87,8 @@ const excelColCount = computed(() => {
   if (!sheet) return 0
   return sheet.rows.reduce((max, row) => Math.max(max, row.length), 0)
 })
+
+const canToggleFullscreen = computed(() => ['doc', 'docx', 'xlsx', 'xls', 'csv'].includes(props.fileType))
 
 // ---- 单元格选中 ----
 const selectedRow = ref(-1)
@@ -58,6 +113,95 @@ function switchSheet(idx: number) {
   activeSheet.value = idx
   selectedRow.value = -1
   selectedCol.value = -1
+  nextTick(updateExcelViewportWidth)
+}
+
+function clampExcelColWidth(width: number): number {
+  return Math.max(EXCEL_MIN_COL_WIDTH, Math.min(EXCEL_MAX_COL_WIDTH, Math.round(width)))
+}
+
+function estimateExcelCellWidth(value: unknown): number {
+  const text = String(value ?? '')
+  if (!text) return EXCEL_MIN_COL_WIDTH
+  const normalized = text.replace(/\s+/g, ' ')
+  let weight = 0
+  for (const char of normalized.slice(0, 80)) {
+    weight += /[\u4e00-\u9fff]/.test(char) ? 2 : 1
+  }
+  return clampExcelColWidth(weight * EXCEL_CHAR_WIDTH + 28)
+}
+
+function buildExcelColumnWidths(rows: string[][]): number[] {
+  const colCount = rows.reduce((max, row) => Math.max(max, row.length), 0)
+  const widths = Array.from({ length: colCount }, () => EXCEL_DEFAULT_COL_WIDTH)
+  rows.slice(0, 200).forEach((row) => {
+    for (let ci = 0; ci < colCount; ci += 1) {
+      widths[ci] = Math.max(widths[ci] ?? EXCEL_DEFAULT_COL_WIDTH, estimateExcelCellWidth(row[ci] ?? ''))
+    }
+  })
+  return widths.map((width) => clampExcelColWidth(width ?? EXCEL_DEFAULT_COL_WIDTH))
+}
+
+function getExcelColWidth(ci: number): number {
+  const baseWidths = excelColumnWidths.value[activeSheet.value] ?? []
+  const baseWidth = baseWidths[ci] ?? EXCEL_DEFAULT_COL_WIDTH
+  if (!excelFillWidth.value || excelViewportWidth.value <= 0 || baseWidths.length === 0) return baseWidth
+
+  const rowNumWidth = 36
+  const availableWidth = Math.max(0, excelViewportWidth.value - rowNumWidth)
+  const naturalWidth = baseWidths.reduce((sum, width) => sum + (width ?? EXCEL_DEFAULT_COL_WIDTH), 0)
+  if (naturalWidth >= availableWidth) return baseWidth
+
+  const extraWidth = (availableWidth - naturalWidth) / baseWidths.length
+  return Math.round(baseWidth + extraWidth)
+}
+
+function getExcelColStyle(ci: number): Record<string, string> {
+  const width = getExcelColWidth(ci)
+  const pixelWidth = width + 'px'
+  return { width: pixelWidth, minWidth: pixelWidth, maxWidth: pixelWidth }
+}
+
+function setExcelColWidth(sheetIndex: number, colIndex: number, width: number): void {
+  const next = { ...excelColumnWidths.value }
+  const current = [...(next[sheetIndex] || [])]
+  current[colIndex] = clampExcelColWidth(width)
+  next[sheetIndex] = current
+  excelColumnWidths.value = next
+  nextTick(updateExcelViewportWidth)
+}
+
+function autoFitColumn(colIndex: number): void {
+  const sheet = excelSheets.value[activeSheet.value]
+  if (!sheet) return
+  const width = sheet.rows.reduce((max, row) => Math.max(max, estimateExcelCellWidth(row[colIndex] ?? '')), EXCEL_MIN_COL_WIDTH)
+  setExcelColWidth(activeSheet.value, colIndex, width)
+}
+
+function onExcelResizeMove(e: MouseEvent): void {
+  const state = excelResizeState.value
+  if (!state) return
+  setExcelColWidth(state.sheetIndex, state.colIndex, state.startWidth + e.clientX - state.startX)
+}
+
+function stopExcelColumnResize(): void {
+  if (!excelResizeState.value) return
+  excelResizeState.value = null
+  window.removeEventListener('mousemove', onExcelResizeMove)
+  window.removeEventListener('mouseup', stopExcelColumnResize)
+}
+
+function startExcelColumnResize(e: MouseEvent, colIndex: number): void {
+  stopExcelColumnResize()
+  excelFillWidth.value = false
+  excelResizeState.value = {
+    sheetIndex: activeSheet.value,
+    colIndex,
+    startX: e.clientX,
+    startWidth: getExcelColWidth(colIndex),
+  }
+  window.addEventListener('mousemove', onExcelResizeMove)
+  window.addEventListener('mouseup', stopExcelColumnResize)
 }
 
 /** 选中指定单元格 */
@@ -124,6 +268,21 @@ function canPreview(ext: string): boolean {
   return ['pdf', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'doc', 'docx', 'xlsx', 'xls', 'csv'].includes(ext)
 }
 
+function sanitizeHtml(html: string): string {
+  const doc = new DOMParser().parseFromString(html, 'text/html')
+  doc.querySelectorAll('script, style, link, meta, iframe, object, embed').forEach((node) => node.remove())
+  doc.body.querySelectorAll('*').forEach((node) => {
+    for (const attr of Array.from(node.attributes)) {
+      const name = attr.name.toLowerCase()
+      const value = attr.value.trim().toLowerCase()
+      if (name.startsWith('on') || value.startsWith('javascript:') || value.startsWith('data:text/html')) {
+        node.removeAttribute(attr.name)
+      }
+    }
+  })
+  return doc.body.innerHTML
+}
+
 /** 判断单元格值是否为数字（用于右对齐） */
 function isNumeric(val: unknown): boolean {
   if (val === '' || val === null || val === undefined) return false
@@ -135,9 +294,9 @@ function isNumeric(val: unknown): boolean {
   return !isNaN(num) && isFinite(num)
 }
 
-/** 获取文件 ArrayBuffer */
+/** 获取文件 ArrayBuffer（带认证） */
 async function fetchBuffer(url: string): Promise<ArrayBuffer> {
-  const resp = await fetch(url)
+  const resp = await authFetch(url)
   if (!resp.ok) throw new Error(`请求失败 ${resp.status}`)
   return resp.arrayBuffer()
 }
@@ -151,7 +310,7 @@ async function loadWord(url: string) {
     const buf = await fetchBuffer(url)
     const mammoth = await import('mammoth')
     const result = await mammoth.convertToHtml({ arrayBuffer: buf })
-    wordHtml.value = result.value
+    wordHtml.value = sanitizeHtml(result.value)
   } catch (e) {
     errorMsg.value = '文档解析失败：' + (e as Error).message
   } finally {
@@ -168,12 +327,12 @@ async function loadDoc(url: string) {
     // url 形如 /api/v1/.../attachments/{id}?inline=true
     // 改为 /api/v1/.../attachments/{id}/doc-html
     const docHtmlUrl = url.replace(/\?inline=true$/, '') + '/doc-html'
-    const resp = await fetch(docHtmlUrl)
+    const resp = await authFetch(docHtmlUrl)
     if (!resp.ok) {
       const err = await resp.json().catch(() => ({ detail: resp.statusText }))
       throw new Error(err.detail || `请求失败 ${resp.status}`)
     }
-    wordHtml.value = await resp.text()
+    wordHtml.value = sanitizeHtml(await resp.text())
   } catch (e) {
     errorMsg.value = '文档解析失败：' + (e as Error).message
   } finally {
@@ -188,6 +347,7 @@ async function loadExcel(url: string, ext: string) {
   excelSheets.value = []
   excelImageMap.value = {}
   excelUnplacedImages.value = []
+  excelColumnWidths.value = {}
   lightboxUrl.value = ''
   activeSheet.value = 0
   try {
@@ -214,6 +374,8 @@ async function loadExcel(url: string, ext: string) {
       return { name, rows, startRow, startCol }
     })
     excelSheets.value = sheets
+    excelColumnWidths.value = Object.fromEntries(sheets.map((sheet, idx) => [idx, buildExcelColumnWidths(sheet.rows)]))
+    nextTick(updateExcelViewportWidth)
     // 提取内嵌图片（后端提取并转换 EMF/WMF）
     if (ext === 'xlsx') {
       extractExcelImages(url)
@@ -229,7 +391,7 @@ async function loadExcel(url: string, ext: string) {
 async function extractExcelImages(url: string) {
   try {
     const imgUrl = url.replace(/\?inline=true$/, '') + '/excel-images'
-    const resp = await fetch(imgUrl)
+    const resp = await authFetch(imgUrl)
     if (!resp.ok) return
     const data = await resp.json()
     // 有位置的图片：构建 map
@@ -268,19 +430,38 @@ function openLightbox(url: string) {
 
 // ---- 监听 visible 变化，按类型加载 ----
 watch(
+  excelScrollRef,
+  (el) => {
+    excelResizeObserver?.disconnect()
+    excelResizeObserver = null
+    if (el) {
+      excelResizeObserver = new ResizeObserver(updateExcelViewportWidth)
+      excelResizeObserver.observe(el)
+      nextTick(updateExcelViewportWidth)
+    }
+  },
+)
+
+watch(
   () => [props.visible, props.url, props.fileType] as [boolean, string, string],
-  ([vis, url, ext]) => {
+  async ([vis, url, ext]) => {
     if (!vis) {
       // 关闭时重置
       wordHtml.value = ''
       excelSheets.value = []
       excelImageMap.value = {}
       excelUnplacedImages.value = []
+      excelColumnWidths.value = {}
       lightboxUrl.value = ''
+      isFullscreen.value = false
+      excelFillWidth.value = true
+      excelViewportWidth.value = 0
       errorMsg.value = ''
       loading.value = false
       selectedRow.value = -1
       selectedCol.value = -1
+      stopExcelColumnResize()
+      revokeBlobUrl()
       return
     }
     if (['docx'].includes(ext)) {
@@ -289,20 +470,57 @@ watch(
       loadDoc(url)
     } else if (['xlsx', 'xls', 'csv'].includes(ext)) {
       loadExcel(url, ext)
+    } else if (['pdf', 'png', 'jpg', 'jpeg', 'gif', 'webp'].includes(ext)) {
+      // PDF / 图片：走带认证的 fetch 拉 blob，再转 blob URL 给 iframe / img
+      revokeBlobUrl()
+      loading.value = true
+      errorMsg.value = ''
+      try {
+        const resp = await authFetch(url)
+        if (!resp.ok) {
+          throw new Error(`请求失败 ${resp.status}`)
+        }
+        const blob = await resp.blob()
+        blobUrl.value = URL.createObjectURL(blob)
+      } catch (e) {
+        errorMsg.value = '文件加载失败：' + (e as Error).message
+      } finally {
+        loading.value = false
+      }
     }
-    // pdf / 图片由模板直接渲染，无需 fetch
   },
   { immediate: false },
 )
+
+window.addEventListener('resize', updateExcelViewportWidth)
+
+onBeforeUnmount(() => {
+  stopExcelColumnResize()
+  excelResizeObserver?.disconnect()
+  window.removeEventListener('resize', updateExcelViewportWidth)
+})
 </script>
 
 <template>
   <div v-if="visible" class="attachment-preview-overlay" @click.self="emit('close')">
-    <div class="attachment-preview-modal">
+    <div class="attachment-preview-modal" :class="{ fullscreen: isFullscreen }">
       <!-- 标题栏 -->
       <div class="attachment-preview-header">
         <span class="attachment-preview-title">{{ fileName }}</span>
-        <button class="attachment-preview-close" type="button" @click="emit('close')">×</button>
+        <div class="attachment-preview-actions">
+          <button
+            v-if="canToggleFullscreen"
+            class="attachment-preview-action"
+            type="button"
+            :title="isFullscreen ? 'Exit fullscreen' : 'Fullscreen'"
+            :aria-label="isFullscreen ? 'Exit fullscreen' : 'Fullscreen'"
+            @click="toggleFullscreen"
+          >
+            <svg v-if="!isFullscreen" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+            <svg v-else xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3v3a2 2 0 0 1-2 2H3"/><path d="M21 8h-3a2 2 0 0 1-2-2V3"/><path d="M3 16h3a2 2 0 0 1 2 2v3"/><path d="M16 21v-3a2 2 0 0 1 2-2h3"/></svg>
+          </button>
+          <button class="attachment-preview-close" type="button" aria-label="Close" @click="emit('close')"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+        </div>
       </div>
 
       <!-- 内容区 -->
@@ -324,16 +542,16 @@ watch(
 
         <!-- PDF -->
         <iframe
-          v-else-if="fileType === 'pdf'"
-          :src="url"
+          v-else-if="fileType === 'pdf' && blobUrl"
+          :src="blobUrl"
           class="attachment-preview-iframe"
           frameborder="0"
         ></iframe>
 
         <!-- 图片 -->
         <img
-          v-else-if="['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(fileType)"
-          :src="url"
+          v-else-if="['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(fileType) && blobUrl"
+          :src="blobUrl"
           class="attachment-preview-img"
           alt="附件预览"
         />
@@ -360,12 +578,27 @@ watch(
           </div>
           <!-- 公式栏 -->
           <div class="excel-formula-bar">
+            <button
+              class="excel-fill-toggle"
+              type="button"
+              :class="{ active: excelFillWidth }"
+              title="Fit width"
+              @click="toggleExcelFillWidth"
+            >{{ excelFillWidth ? 'Fit' : 'Auto' }}</button>
             <span class="excel-formula-addr">{{ selectedAddr || '—' }}</span>
             <span class="excel-formula-sep"></span>
             <span class="excel-formula-content">{{ selectedContent }}</span>
           </div>
-          <div class="preview-excel-scroll" tabindex="0" @keydown="onExcelKeydown">
+          <div ref="excelScrollRef" class="preview-excel-scroll" tabindex="0" @keydown="onExcelKeydown">
             <table class="preview-excel-table">
+              <colgroup>
+                <col class="excel-row-num-col" />
+                <col
+                  v-for="ci in excelColCount"
+                  :key="ci"
+                  :style="getExcelColStyle(ci - 1)"
+                />
+              </colgroup>
               <thead>
                 <tr>
                   <th class="excel-corner"></th>
@@ -373,7 +606,15 @@ watch(
                     v-for="ci in excelColCount"
                     :key="ci"
                     :class="{ 'excel-col-active': selectedCol === ci - 1 }"
-                  >{{ colToLetter(ci - 1) }}</th>
+                    :style="getExcelColStyle(ci - 1)"
+                  >
+                    <span>{{ colToLetter(ci - 1) }}</span>
+                    <span
+                      class="excel-col-resizer"
+                      @mousedown.stop.prevent="startExcelColumnResize($event, ci - 1)"
+                      @dblclick.stop.prevent="autoFitColumn(ci - 1)"
+                    ></span>
+                  </th>
                 </tr>
               </thead>
               <tbody>
@@ -387,22 +628,23 @@ watch(
                     :class="{ 'excel-row-active': selectedRow === ri }"
                   >{{ ri + 1 }}</td>
                   <td
-                    v-for="(cell, ci) in row"
+                    v-for="ci in excelColCount"
                     :key="ci"
+                    :style="getExcelColStyle(ci - 1)"
                     :class="{
-                      'excel-cell-num': isNumeric(cell),
-                      'excel-cell-selected': selectedRow === ri && selectedCol === ci,
-                      'excel-cell-has-img': !!getCellImage(ri, ci),
+                      'excel-cell-num': isNumeric(row[ci - 1]),
+                      'excel-cell-selected': selectedRow === ri && selectedCol === ci - 1,
+                      'excel-cell-has-img': !!getCellImage(ri, ci - 1),
                     }"
-                    @click="selectCell(ri, ci)"
+                    @click="selectCell(ri, ci - 1)"
                   >
-                    <img v-if="getCellImage(ri, ci)"
-                      :src="getCellImage(ri, ci)!.url"
-                      :alt="getCellImage(ri, ci)!.name"
+                    <img v-if="getCellImage(ri, ci - 1)"
+                      :src="getCellImage(ri, ci - 1)!.url"
+                      :alt="getCellImage(ri, ci - 1)!.name"
                       class="excel-cell-img"
-                      @click.stop="openLightbox(getCellImage(ri, ci)!.url)"
+                      @click.stop="openLightbox(getCellImage(ri, ci - 1)!.url)"
                     />
-                    <template v-else>{{ cell }}</template>
+                    <template v-else>{{ row[ci - 1] ?? '' }}</template>
                   </td>
                 </tr>
               </tbody>

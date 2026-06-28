@@ -2,264 +2,153 @@
 trigger: always_on
 alwaysApply: true
 ---
-# Vue 3 + TypeScript 前端开发规则
+# 前端开发规则（建议版）
 
-## 适用文件
-- `frontend/**/*.vue`
-- `frontend/**/*.ts`
-- `frontend/**/*.js`
+## 定位
 
-## 技术栈详情
-- **框架**: Vue 3 (Composition API)
-- **语言**: TypeScript 5.0+
-- **构建**: Vite
-- **包管理**: npm
-- **状态管理**: Pinia
-- **路由**: Vue Router（可选，单页应用可不引入）
-- **UI 库**: 可选（Element Plus / Naive UI 等）；当前项目使用纯手写 CSS，无 UI 框架
-- **HTTP**: Axios
+本规范用于指导 todo-app 及后续新建系统的前端开发。目标是建立类型安全、交互一致、权限清晰、可维护的 Vue 3 + TypeScript 前端工程基线。
 
-## 代码结构规范
+新页面、新组件、新 store、新 API 封装必须遵守本规范；历史代码在被修改时应逐步收敛。
 
-### 目录结构
-frontend/
-├── src/
-│ ├── api/ # API 请求封装
-│ ├── assets/ # 静态资源
-│ ├── components/ # 公共组件
-│ │ └── common/ # 通用组件
-│ │ └── business/ # 业务组件
-│ ├── composables/ # 组合式函数
-│ ├── layouts/ # 布局组件
-│ ├── router/ # 路由配置
-│ ├── stores/ # Pinia 状态
-│ ├── types/ # TypeScript 类型定义
-│ ├── utils/ # 工具函数
-│ └── views/ # 页面视图
-├── public/ # 公共资源
-└── index.html
+## 技术基线
 
+- MUST：使用 Vue 3 Composition API 和 `<script setup lang="ts">`。
+- MUST：使用 TypeScript 定义 API、状态、组件数据和业务类型。
+- MUST：使用 Pinia 管理跨组件业务状态。
+- MUST：HTTP 请求统一通过 `src/api/*` 和 `src/api/http.ts` 封装。
+- SHOULD：使用 Vue Router 管理页面级路由或视图切换。
+- SHOULD：UI 风格保持项目内一致；没有引入 UI 框架时，不得混用第三方 UI 样式体系。
 
-### ✅ 正确示例 - Vue 组件
+## 目录结构
 
-<script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
-import { useUserStore } from '@/stores/user'
-import type { UserInfo } from '@/types/user'
-
-// Props 定义
-interface Props {
-  userId: number
-  showActions?: boolean
-}
-
-const props = withDefaults(defineProps<Props>(), {
-  showActions: false
-})
-
-// Emits 定义
-interface Emits {
-  (e: 'update', value: UserInfo): void
-  (e: 'delete'): void
-}
-
-const emit = defineEmits<Emits>()
-
-// 状态管理
-const userStore = useUserStore()
-const userInfo = ref<UserInfo | null>(null)
-const loading = ref(false)
-
-// 计算属性
-const displayName = computed(() => {
-  return userInfo.value?.name || 'Unknown'
-})
-
-// 方法
-const fetchUserInfo = async () => {
-  loading.value = true
-  try {
-    userInfo.value = await userStore.fetchUser(props.userId)
-  } catch (error) {
-    console.error('Failed to fetch user:', error)
-  } finally {
-    loading.value = false
-  }
-}
-
-// 生命周期
-onMounted(() => {
-  fetchUserInfo()
-})
-</script>
-
-<template>
-  <div class="user-card" :class="{ 'with-actions': showActions }">
-    <div v-if="loading" class="loading-skeleton" />
-    <div v-else-if="userInfo" class="user-content">
-      <h3>{{ displayName }}</h3>
-      <p>{{ userInfo.email }}</p>
-      <div v-if="showActions" class="actions">
-        <button @click="emit('update', userInfo)">更新</button>
-        <button @click="emit('delete')">删除</button>
-      </div>
-    </div>
-  </div>
-</template>
-
-<style scoped>
-.user-card {
-  padding: 16px;
-  border-radius: 8px;
-  border: 1px solid #e0e0e0;
-}
-
-.user-card.with-actions {
-  border-color: #1890ff;
-}
-
-.loading-skeleton {
-  height: 80px;
-  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
-  background-size: 200% 100%;
-  animation: loading 1.5s infinite;
-}
-
-@keyframes loading {
-  0% { background-position: 200% 0; }
-  100% { background-position: -200% 0; }
-}
-</style>
-
-### ✅ 错误示例 - Vue 组件
-
-<!-- 不要这样写 -->
-<script>
-export default {
-  data() {
-    return {
-      userInfo: null  // 没有类型定义
-    }
-  },
-  mounted() {
-    // 直接在组件中调用 API
-    axios.get('/api/user/1').then(res => {
-      this.userInfo = res.data  // 直接修改数据
-    })
-  }
-}
-</script>
-
-<template>
-  <div>
-    {{ userInfo.name }}  <!-- 在加载完成前会报错 -->
-  </div>
-</template>
-
-TypeScript 规范
-所有变量、函数参数和返回值必须有明确类型
-
-使用 interface 定义对象类型，type 定义联合类型和工具类型
-
-避免使用 any，必要时使用 unknown
-
-为 API 响应定义完整类型
-
-// 类型定义示例
-interface APIResponse<T = any> {
-  success: boolean
-  message: string
-  data: T
-  error?: string
-}
-
-interface User {
-  id: number
-  name: string
-  email: string
-  avatar?: string
-  createdAt: string
-  updatedAt: string
-}
-
-
-状态管理规范 (Pinia)
-// stores/user.ts
-import { defineStore } from 'pinia'
-import { ref, computed } from 'vue'
-import type { User } from '@/types/user'
-
-export const useUserStore = defineStore('user', () => {
-  // state
-  const currentUser = ref<User | null>(null)
-  const token = ref<string | null>(localStorage.getItem('token'))
-  
-  // getters
-  const isLoggedIn = computed(() => !!token.value && !!currentUser.value)
-  
-  // actions
-  async function login(email: string, password: string) {
-    const response = await api.post<APIResponse<User>>('/auth/login', { email, password })
-    if (response.data.success) {
-      currentUser.value = response.data.data
-      token.value = response.data.data.token
-      localStorage.setItem('token', token.value)
-    }
-  }
-  
-  return { currentUser, token, isLoggedIn, login }
-})
-
-
-性能规范
-使用 v-if 而非 v-show 处理条件渲染
-
-为 v-for 提供唯一的 key
-
-路由懒加载（使用 Vue Router 时）: `() => import('@/views/Home.vue')`
-
-使用 `<Suspense>` 处理异步组件
-
-图片使用懒加载和 WebP 格式
-
-## 错误处理规范
-
-### Axios 响应拦截器
-- 拦截器捕获错误后，除输出 `console.error` 外，**必须**通过统一通知机制告知用户
-- 当前项目使用 `alert` 过渡，后续可替换为 toast 组件
-- 错误信息取自 `error.response?.data?.detail || error.message || '请求失败'`
-
-```typescript
-// http.ts - 响应拦截器示例
-http.interceptors.response.use(
-  (response) => response,
-  (error) => {
-    const message = error.response?.data?.detail || error.message || '请求失败'
-    console.error('[API Error]', message, error)
-    // 统一用户通知（可替换为 toast）
-    alert(‘请求失败：’ + message)
-    return Promise.reject(new Error(message))
-  },
-)
+```text
+frontend/src/
+├── api/          # API 请求封装
+├── assets/       # 全局样式和静态资源
+├── components/   # 可复用组件和业务组件
+├── composables/  # 可复用组合式逻辑
+├── router/       # 路由配置
+├── stores/       # Pinia 状态
+├── types/        # TypeScript 类型
+├── utils/        # 工具函数
+└── views/        # 页面视图
 ```
 
-### 组件内错误处理
-- 组件内手动触发的操作（添加、删除等）使用 `try-catch` 包裹，对异常显示明确错误提示
-- Store action 中的加载类操作（`loadTasks` 等）捕获异常后写入 `error` 状态，由模板展示错误状态
+- MUST：后端接口对应的 TypeScript 类型放入 `types/`。
+- MUST：组件不得直接散落 axios 调用，必须走 `api/` 封装。
+- SHOULD：复杂页面拆成 view + 业务组件 + 通用组件。
 
-## composables 使用说明
+## TypeScript 规范
 
-- `composables/` 目录用于存放**可复用的组合式函数**（如 `useDebounce`、`useIntersectionObserver` 等）
-- 简单项目可将业务逻辑集中到 Pinia Store，`composables/` 按需使用
-- 公共的表单验证、段落观察等可提取为 composable
+- MUST：API 响应、请求参数、store state、复杂组件状态必须有明确类型。
+- MUST：禁止使用 any 规避类型设计；确需未知数据时使用 unknown 并做类型收窄。
+- MUST：泛型响应类型默认值应使用 unknown，而不是 any。
+- MUST：事件回调中访问 DOM target 时必须做类型断言或空值检查。
+- SHOULD：业务状态使用联合类型限制可选值，如 `'pending' | 'active'`。
 
-## 代码格式化
-使用 ESLint + Prettier
+## Vue 组件规范
 
-缩进：2 空格
+- MUST：组件使用 Composition API。
+- MUST：props 和 emits 必须显式定义类型。
+- MUST：v-for 必须提供稳定唯一 key。
+- MUST：按钮必须显式写 `type="button"`，除非确实是表单提交。
+- MUST：异步操作必须处理 loading、错误和禁用状态。
+- SHOULD：模板中避免复杂表达式，复杂逻辑放到 computed 或函数。
+- SHOULD：组件超过 400-500 行时评估拆分；优先按业务块拆分，而不是机械拆分。
 
-单引号用于字符串
+## API 封装规范
 
-语句末尾不加分号
+- MUST：每个后端资源模块对应一个 `api/*.ts` 文件。
+- MUST：API 函数只负责请求和返回数据，不直接操作组件状态。
+- MUST：接口路径、参数、响应类型集中定义，组件不得拼接复杂 URL。
+- MUST：上传文件使用 FormData，不手动设置 multipart Content-Type boundary。
+- SHOULD：下载和预览 URL 由 API 层统一生成。
 
-每行最多 100 个字符
+
+## API 错误处理
+
+- MUST：401 由统一 HTTP 拦截器处理，执行 token 刷新、跳转登录或重新登录流程，组件不得各自实现一套登录过期逻辑。
+- MUST：403 统一显示无权限提示或进入无权限页面。
+- MUST：404 根据场景显示资源不存在、关闭弹窗或返回列表页。
+- SHOULD：业务错误码由 API 层、错误处理模块或统一文案表转换为用户可理解文案。
+- SHOULD：请求失败时保留必要调试信息，但生产环境不得暴露内部路径、SQL、堆栈或敏感配置。
+## Pinia Store 规范
+
+- MUST：跨组件共享状态放入 store，组件局部状态留在组件内。
+- MUST：store action 负责调用 API 并维护 state 一致性。
+- MUST：筛选、分页、排序等派生数据优先使用 computed。
+- SHOULD：store 中避免直接处理复杂 DOM 或 UI 弹窗逻辑。
+- SHOULD：失败后需要回滚或刷新状态的操作，应在 action 中明确处理。
+
+## 权限控制规范
+
+- MUST：菜单显示由权限 store 控制。
+- MUST：按钮、编辑控件、危险操作入口由权限 store 控制。
+- MUST：前端权限控制只负责体验；后端必须强校验。
+- MUST：新增权限时，前端权限码、后端权限校验、角色初始化必须同步更新。
+- SHOULD：普通用户无权限时显示只读标签，而不是隐藏所有上下文信息。
+
+
+## 路由与权限守卫
+
+- MUST：需要登录的页面必须通过路由守卫校验认证状态。
+- MUST：页面刷新后必须先恢复用户信息和权限状态，再渲染受保护页面，避免出现空菜单、无数据或需要二次刷新的问题。
+- MUST：无权限访问页面时，应跳转 403 页面或显示明确无权限提示。
+- SHOULD：页面级权限由路由 meta 配置，按钮级权限由权限 store 或权限指令控制。
+- SHOULD：路由守卫、权限 store、菜单展示和后端权限码应保持同源或可追溯映射。
+## 表单与输入校验
+
+- MUST：必填、长度、URL、数字范围、文件类型等基础校验必须前端先做。
+- MUST：后端返回错误必须通过统一 toast/通知展示给用户。
+- MUST：新增和编辑表单尽量复用同一套校验逻辑。
+- SHOULD：频繁操作的成功提示应谨慎使用，避免打扰用户。
+- SHOULD：危险操作必须二次确认，如删除、重置密码、禁用账号。
+
+## UI 与交互一致性
+
+- MUST：同一类操作使用一致的按钮样式、文案和位置。
+- MUST：列表、筛选、搜索的作用范围必须清晰；跨分组搜索等特殊行为应符合用户预期。
+- MUST：弹窗、表格、表单、标签、筛选栏保持统一视觉密度。
+- MUST：文本不得溢出容器或遮挡操作按钮。
+- SHOULD：小型成功操作可静默完成，失败操作必须提示。
+- SHOULD：空状态、加载中、错误状态都应有清晰反馈。
+
+## 样式规范
+
+- MUST：优先复用现有 CSS 变量、间距、边框、颜色体系。
+- MUST：避免组件内随意引入新色系或巨大视觉差异。
+- MUST：响应式布局必须考虑窄屏，不得出现按钮和文本重叠。
+- SHOULD：通用样式放入全局样式，组件特有样式使用 scoped。
+- SHOULD：不要嵌套过深的卡片，不为纯装饰增加复杂 DOM。
+
+## 性能规范
+
+- MUST：大型列表必须关注分页、筛选和渲染成本。
+- MUST：避免在模板中反复调用高成本函数。
+- SHOULD：路由页面使用懒加载。
+- SHOULD：图片使用合适尺寸和压缩格式；大量图片应懒加载。
+- SHOULD：复杂文档、Excel、PDF 预览逻辑应按需加载依赖。
+
+## 可访问性与可用性
+
+- MUST：交互元素使用 button、a、input 等语义化标签。
+- MUST：输入框应有 placeholder 或 label；图标按钮应有 title 或可理解文本。
+- MUST：颜色不能作为唯一状态表达，重要状态需要文字辅助。
+- SHOULD：关键操作支持键盘确认或取消，如 Enter 保存、Esc 取消。
+
+## 构建与质量门禁
+
+- MUST：提交前通过 `npm run build` 或项目约定构建命令。
+- SHOULD：提交前运行 lint 和 format。
+- SHOULD：新增复杂逻辑补单元测试或组件测试。
+- MUST：构建警告需要判断是否可接受；新增警告应说明原因。
+
+## 前端提交检查清单
+
+- 是否新增/修改了后端接口对应的 TypeScript 类型？
+- 是否所有请求都通过 api 层封装？
+- 是否有前端权限控制，同时确认后端有强校验？
+- 是否处理 loading、错误、空状态？
+- 是否考虑移动端或窄屏布局？
+- 是否避免了无意义成功提示和危险操作误触？
+- 是否通过前端构建检查？

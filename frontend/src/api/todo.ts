@@ -1,20 +1,49 @@
 // Todo API 请求封装
 
 import type {
+  AIWeeklySummaryResponse,
+  AIWeeklySummarySave,
   Attachment,
   AttachmentReorderItem,
+  PaginatedAISummaries,
   ProgressLog,
   ReorderItem,
   Todo,
   TodoCreate,
   TodoUpdate,
+  UserBrief,
   WeeklyReport,
+  WorkType,
+  WorkTypeCreate,
+  WorkTypeUpdate,
 } from '@/types/todo'
 import http from './http'
 
+/** 获取工作类型列表 */
+export async function fetchWorkTypes(includeInactive = false): Promise<WorkType[]> {
+  const { data } = await http.get<WorkType[]>('/work-types', { params: { include_inactive: includeInactive } })
+  return data
+}
+
+/** 创建工作类型 */
+export async function createWorkType(payload: WorkTypeCreate): Promise<WorkType> {
+  const { data } = await http.post<WorkType>('/work-types', payload)
+  return data
+}
+
+/** 更新工作类型 */
+export async function updateWorkType(id: number, payload: WorkTypeUpdate): Promise<WorkType> {
+  const { data } = await http.put<WorkType>(`/work-types/${id}`, payload)
+  return data
+}
+
+/** 删除工作类型 */
+export async function deleteWorkType(id: number): Promise<void> {
+  await http.delete(`/work-types/${id}`)
+}
 /** 获取所有待办事项 */
-export async function fetchTodos(): Promise<Todo[]> {
-  const { data } = await http.get<Todo[]>('/todos')
+export async function fetchTodos(includeDeleted = true): Promise<Todo[]> {
+  const { data } = await http.get<Todo[]>('/todos', { params: { include_deleted: includeDeleted } })
   return data
 }
 
@@ -30,9 +59,33 @@ export async function updateTodo(id: number, payload: TodoUpdate): Promise<Todo>
   return data
 }
 
+/** 设置任务负责人 */
+export async function setAssignees(todoId: number, userIds: number[]): Promise<Todo> {
+  const { data } = await http.put<Todo>(`/todos/${todoId}/assignees`, { user_ids: userIds })
+  return data
+}
+
+/** 获取本部门成员列表 */
+export async function fetchDepartmentMembers(todoId: number): Promise<UserBrief[]> {
+  const { data } = await http.get<UserBrief[]>(`/todos/${todoId}/department-members`)
+  return data
+}
+
+/** 将未填写进度日志的进行中任务退回待实施 */
+export async function returnTodoToPending(todoId: number): Promise<Todo> {
+  const { data } = await http.put<Todo>(`/todos/${todoId}/return-to-pending`)
+  return data
+}
+
 /** 删除待办事项 */
 export async function deleteTodo(id: number): Promise<void> {
   await http.delete(`/todos/${id}`)
+}
+
+/** 从回收站恢复任务 */
+export async function restoreTodo(id: number): Promise<Todo> {
+  const { data } = await http.put<Todo>(`/todos/${id}/restore`)
+  return data
 }
 
 /** 批量更新排序 */
@@ -49,9 +102,8 @@ export async function addProgressLog(
   const form = new FormData()
   form.append('content', content)
   if (files) files.forEach((f) => form.append('files', f))
-  const { data } = await http.post<ProgressLog>(`/todos/${todoId}/progress`, form, {
-    headers: { 'Content-Type': 'multipart/form-data' },
-  })
+  // 不要手动设置 Content-Type，让浏览器自动加 boundary，否则后端无法解析 multipart 表单
+  const { data } = await http.post<ProgressLog>(`/todos/${todoId}/progress`, form)
   return data
 }
 
@@ -65,9 +117,8 @@ export async function updateProgressLog(
   const form = new FormData()
   form.append('content', content)
   if (newFiles) newFiles.forEach((f) => form.append('files', f))
-  const { data } = await http.put<ProgressLog>(`/todos/${todoId}/progress/${logId}`, form, {
-    headers: { 'Content-Type': 'multipart/form-data' },
-  })
+  // 不要手动设置 Content-Type，让浏览器自动加 boundary，否则后端无法解析 multipart 表单
+  const { data } = await http.put<ProgressLog>(`/todos/${todoId}/progress/${logId}`, form)
   return data
 }
 
@@ -112,4 +163,27 @@ export async function generateWeeklySummary(reportText: string, customPrompt?: s
   if (customPrompt) payload.custom_prompt = customPrompt
   const { data } = await http.post<{ summary: string }>('/weekly-summary', payload)
   return data.summary
+}
+
+/** 保存 AI 周报总结 */
+export async function saveAISummary(payload: AIWeeklySummarySave): Promise<AIWeeklySummaryResponse> {
+  const { data } = await http.post<AIWeeklySummaryResponse>('/ai-summaries', payload)
+  return data
+}
+
+/** 查询 AI 周报总结列表 */
+export async function fetchAISummaries(page: number = 1, size: number = 20): Promise<PaginatedAISummaries> {
+  const { data } = await http.get<PaginatedAISummaries>('/ai-summaries', { params: { page, size } })
+  return data
+}
+
+/** 查看 AI 周报总结详情 */
+export async function getAISummaryDetail(id: number): Promise<AIWeeklySummaryResponse> {
+  const { data } = await http.get<AIWeeklySummaryResponse>(`/ai-summaries/${id}`)
+  return data
+}
+
+/** 删除 AI 周报总结 */
+export async function deleteAISummary(id: number): Promise<void> {
+  await http.delete(`/ai-summaries/${id}`)
 }

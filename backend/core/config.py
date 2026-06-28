@@ -24,8 +24,15 @@ class Settings(BaseSettings):
     app_host: str = "0.0.0.0"
     app_port: int = 8000
     debug: bool = False
+    allowed_origins: str = "http://localhost:5173"
+    enable_api_docs: bool = False
     upload_dir: str = "uploads"  # 附件存储目录（相对项目根目录）
     max_upload_size_mb: int = 50  # 单个附件最大大小（MB）
+
+    # 认证配置
+    secret_key: str = "change-me-in-production"
+    access_token_expire_minutes: int = 30
+    refresh_token_expire_days: int = 7
 
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -41,6 +48,15 @@ class Settings(BaseSettings):
             f"@{self.db_host}:{self.db_port}/{self.db_name}"
             f"?charset=utf8mb4"
         )
+
+    @property
+    def cors_origins(self) -> list[str]:
+        return [origin.strip() for origin in self.allowed_origins.split(",") if origin.strip()]
+
+    @property
+    def uses_default_secret(self) -> bool:
+        weak_values = {"", "change-me-in-production", "your_secret_key_here"}
+        return self.secret_key in weak_values or len(self.secret_key) < 32
 
 
 settings = Settings()

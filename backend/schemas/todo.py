@@ -1,8 +1,12 @@
 """Pydantic 请求/响应数据模型（Schema）。"""
 
+from __future__ import annotations
+
 from datetime import datetime
 
 from pydantic import BaseModel, Field
+
+from backend.schemas.work_type import WorkTypeResponse
 
 
 # ===== ProgressLog Schemas =====
@@ -34,6 +38,20 @@ class ProgressLogUpdate(BaseModel):
     content: str = Field(..., min_length=1, max_length=10000, description="进度内容")
 
 
+class OperationLogResponse(BaseModel):
+    """任务操作记录响应。"""
+    id: int
+    todo_id: int
+    action: str
+    action_label: str
+    before_text: str | None = None
+    after_text: str | None = None
+    created_at: datetime
+    operator: UserBrief | None = None
+
+    model_config = {"from_attributes": True}
+
+
 class ProgressLogResponse(ProgressLogBase):
     """进度日志响应体。"""
     id: int
@@ -47,9 +65,24 @@ class ProgressLogResponse(ProgressLogBase):
 
 # ===== Todo Schemas =====
 
+class UserBrief(BaseModel):
+    """用户简要信息（用于负责人列表）。"""
+    id: int
+    username: str
+    real_name: str | None = None
+
+    model_config = {"from_attributes": True}
+
+
+class AssigneeUpdate(BaseModel):
+    """修改任务负责人的请求体。"""
+    user_ids: list[int] = Field(..., description="负责人用户ID列表")
+
+
 class TodoCreate(BaseModel):
     """创建待办事项的请求体。"""
     text: str = Field(..., min_length=1, max_length=500, description="任务内容")
+    work_type_id: int | None = Field(None, ge=1, description="工作类型ID，空表示未分类")
 
 
 class TodoUpdate(BaseModel):
@@ -60,6 +93,8 @@ class TodoUpdate(BaseModel):
     hidden: bool | None = Field(None, description="是否隐藏")
     status: str | None = Field(None, pattern="^(pending|active)$", description="任务状态")
     priority: int | None = Field(None, ge=1, description="优先级")
+    work_type_id: int | None = Field(None, ge=1, description="工作类型ID，空表示未分类")
+    expected_version: int | None = Field(None, ge=1, description="客户端持有的版本号，用于乐观锁校验")
 
 
 class TodoResponse(BaseModel):
@@ -73,9 +108,22 @@ class TodoResponse(BaseModel):
     status: str
     started_at: datetime | None
     priority: int
+    # 新增字段：部门归属、创建人、乐观锁版本号、负责人
+    version: int = 1
+    org_id: int | None = None
+    created_by: int | None = None
+    creator: UserBrief | None = None
+    assignees: list[UserBrief] = []
+    work_type_id: int | None = None
+    work_type: WorkTypeResponse | None = None
     progress_logs: list[ProgressLogResponse] = []
 
     model_config = {"from_attributes": True}
+
+
+class TodoRestoreResponse(BaseModel):
+    success: bool
+    message: str
 
 
 # ===== Reorder Schema =====

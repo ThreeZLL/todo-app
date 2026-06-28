@@ -1,13 +1,43 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useTodoStore } from '@/stores/todo'
+import { usePermissionStore } from '@/stores/permission'
 import { getAttachmentUrl, reorderAttachments } from '@/api/todo'
-import type { Todo } from '@/types/todo'
+import type { Todo, UserBrief } from '@/types/todo'
 import AttachmentPreview from '@/components/AttachmentPreview.vue'
+import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import { showToast } from '@/composables/useToast'
 
 const store = useTodoStore()
+const permissionStore = usePermissionStore()
+const canManageAssignees = computed(() =>
+  permissionStore.isAdmin ||
+  permissionStore.hasPermission('todo:view_dept') ||
+  permissionStore.hasPermission('todo:manage_assignees'),
+)
+const canReturnTasks = computed(() =>
+  permissionStore.isAdmin || permissionStore.hasPermission('todo:view_dept'),
+)
+const canAdjustWorkType = computed(() =>
+  permissionStore.isAdmin || permissionStore.hasPermission('todo:view_dept'),
+)
 
+/** 安全提取错误消息，避免 [object Object] */
+function errMsg(e: unknown): string {
+  if (e instanceof Error) return e.message
+  if (typeof e === 'string') return e
+  return JSON.stringify(e)
+}
+
+async function updateWorkType(task: Todo, rawValue: string): Promise<void> {
+  const nextValue = rawValue === '' ? null : Number(rawValue)
+  if (nextValue === task.work_type_id) return
+  try {
+    await store.assignWorkType(task.id, nextValue)
+  } catch (e) {
+    showToast('更新工作类型失败：' + errMsg(e))
+  }
+}
 // ===== 拖拽（事件委托到 <ul>，用 closest 找目标 <li>，避免子元素干扰）=====
 // 仅通过拖拽手柄触发拖拽，避免在卡片文字区域选择文字时误触发移动
 const dragSrcId = ref<number | null>(null)
@@ -148,6 +178,37 @@ const progressFiles = ref<File[]>([])        // 新增日志时选择的多个�
 const editingLogId = ref<number | null>(null)
 const editingLogText = ref('')
 const editingLogFiles = ref<File[]>([])       // 编辑时新增附件
+const expandedProgressTaskIds = ref<number[]>([])
+
+function sortedProgressLogs(task: Todo) {
+  return [...task.progress_logs].sort(
+    (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+  )
+}
+
+function visibleProgressLogs(task: Todo) {
+  const logs = sortedProgressLogs(task)
+  return expandedProgressTaskIds.value.includes(task.id) ? logs : logs.slice(0, 3)
+}
+
+function toggleProgressLogs(taskId: number) {
+  expandedProgressTaskIds.value = expandedProgressTaskIds.value.includes(taskId)
+    ? expandedProgressTaskIds.value.filter((id) => id !== taskId)
+    : [...expandedProgressTaskIds.value, taskId]
+}
+
+const expandedOperationTaskIds = ref<number[]>([])
+function visibleOperationLogs(task: Todo) {
+  const logs = [...(task.operation_logs || [])].sort(
+    (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+  )
+  return expandedOperationTaskIds.value.includes(task.id) ? logs : logs.slice(0, 3)
+}
+function toggleOperationLogs(taskId: number) {
+  expandedOperationTaskIds.value = expandedOperationTaskIds.value.includes(taskId)
+    ? expandedOperationTaskIds.value.filter((id) => id !== taskId)
+    : [...expandedOperationTaskIds.value, taskId]
+}
 
 // 预览弹框
 const previewVisible = ref(false)
@@ -255,6 +316,30 @@ function closePreview() {
   previewUrl.value = ''
 }
 
+/** 下载附件（带认证头，避免 <a target=_blank> 不带 token 导致 401） */
+async function downloadAttachment(todoId: number, logId: number, attachmentId: number, fileName: string) {
+  const url = getAttachmentUrl(todoId, logId, attachmentId, false)
+  const token = localStorage.getItem('access_token')
+  try {
+    const resp = await fetch(url, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    })
+    if (!resp.ok) throw new Error(`下载失败 ${resp.status}`)
+    const blob = await resp.blob()
+    const blobUrl = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = blobUrl
+    a.download = fileName || '附件'
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    // 释放 blob URL
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 1000)
+  } catch (e) {
+    showToast('下载失败：' + errMsg(e))
+  }
+}
+
 /** 编辑日志弹框出现时，等 Vue 渲染后自动撑高 */
 watch(editingLogId, (newId) => {
   if (newId !== null) {
@@ -280,7 +365,7 @@ async function saveEditLog(todoId: number, logId: number) {
     await store.updateProgressLog(todoId, logId, content, files)
     editingLogId.value = null
   } catch (e) {
-    alert('保存失败：' + (e as Error).message)
+    alert('保存失败：' + errMsg(e))
   }
 }
 
@@ -306,7 +391,7 @@ async function saveProgress(id: number) {
     await store.addProgressLog(id, content, files)
     addingProgressId.value = null
   } catch (e) {
-    alert('保存失败：' + (e as Error).message)
+    alert('保存失败：' + errMsg(e))
   }
 }
 
@@ -384,7 +469,94 @@ async function removeAttachment(todoId: number, logId: number, attachmentId: num
   try {
     await store.deleteAttachment(todoId, logId, attachmentId)
   } catch (e) {
-    alert('删除附件失败：' + (e as Error).message)
+    alert('删除附件失败：' + errMsg(e))
+  }
+}
+
+const deleteConfirmTask = ref<Todo | null>(null)
+
+function openDeleteConfirm(task: Todo) {
+  deleteConfirmTask.value = task
+}
+
+function cancelDeleteTask() {
+  deleteConfirmTask.value = null
+}
+
+async function confirmDeleteTask() {
+  if (!deleteConfirmTask.value) return
+  const taskId = deleteConfirmTask.value.id
+  deleteConfirmTask.value = null
+  try {
+    await store.removeTask(taskId)
+    showToast('任务已删除')
+  } catch (e) {
+    showToast('删除失败：' + errMsg(e))
+  }
+}
+
+// ===== 负责人管理 =====
+const assigningTaskId = ref<number | null>(null)
+const departmentMembers = ref<UserBrief[]>([])
+const selectedAssigneeIds = ref<number[]>([])
+const loadingMembers = ref(false)
+const savingAssignees = ref(false)
+
+async function openAssigneeEditor(task: Todo) {
+  if (assigningTaskId.value === task.id) {
+    assigningTaskId.value = null
+    return
+  }
+  assigningTaskId.value = task.id
+  selectedAssigneeIds.value = task.assignees.map((user) => user.id)
+  loadingMembers.value = true
+  try {
+    departmentMembers.value = await store.loadDepartmentMembers(task.id)
+  } catch (e) {
+    assigningTaskId.value = null
+    showToast('加载部门成员失败：' + errMsg(e))
+  } finally {
+    loadingMembers.value = false
+  }
+}
+
+function toggleAssignee(userId: number, checked: boolean) {
+  selectedAssigneeIds.value = checked
+    ? Array.from(new Set([...selectedAssigneeIds.value, userId]))
+    : selectedAssigneeIds.value.filter((id) => id !== userId)
+}
+
+async function saveAssignees(taskId: number) {
+  savingAssignees.value = true
+  try {
+    await store.setAssignees(taskId, selectedAssigneeIds.value)
+    assigningTaskId.value = null
+  } catch (e) {
+    showToast('保存负责人失败：' + errMsg(e))
+  } finally {
+    savingAssignees.value = false
+  }
+}
+
+const returnConfirmTask = ref<Todo | null>(null)
+
+function openReturnConfirm(task: Todo) {
+  returnConfirmTask.value = task
+}
+
+function cancelReturnTask() {
+  returnConfirmTask.value = null
+}
+
+async function confirmReturnTask() {
+  if (!returnConfirmTask.value) return
+  const taskId = returnConfirmTask.value.id
+  returnConfirmTask.value = null
+  try {
+    await store.returnTaskToPending(taskId)
+    showToast('任务已退回待实施')
+  } catch (e) {
+    showToast('退回失败：' + errMsg(e))
   }
 }
 
@@ -452,6 +624,19 @@ function calcDuration(startStr: string | null, endStr: string | null): string | 
               v-focus
             />
             <span v-else class="task-text">{{ task.text }}</span>
+            <span v-if="task.creator" class="task-creator" :title="task.creator.username">
+              创建人：{{ task.creator.real_name || task.creator.username }}
+            </span>
+            <select
+              v-if="canAdjustWorkType"
+              class="task-work-type-select"
+              :value="task.work_type_id ?? ''"
+              @change="updateWorkType(task, ($event.target as HTMLSelectElement).value)"
+            >
+              <option value="">未分类</option>
+              <option v-for="type in store.workTypes" :key="type.id" :value="type.id">{{ type.name }}</option>
+            </select>
+            <span v-else class="task-work-type-tag">{{ task.work_type?.name || '未分类' }}</span>
 
             <button
               class="edit-btn inline"
@@ -474,6 +659,58 @@ function calcDuration(startStr: string | null, endStr: string | null): string | 
             </select>
           </div>
 
+          <!-- 负责人显示与编辑区域 -->
+          <div v-if="task.assignees.length > 0 || canManageAssignees" class="task-assignees">
+            <span class="assignees-label">负责人：</span>
+            <span
+              v-for="user in task.assignees"
+              :key="user.id"
+              class="assignee-tag"
+              :title="user.username"
+            >{{ user.real_name || user.username }}</span>
+            <span v-if="task.assignees.length === 0" class="assignee-empty">未指定</span>
+            <button
+              v-if="canManageAssignees"
+              class="assignee-edit-btn"
+              type="button"
+              @click="openAssigneeEditor(task)"
+            >{{ assigningTaskId === task.id ? '收起' : '调整负责人' }}</button>
+          </div>
+
+          <div v-if="task.operation_logs?.length" class="operation-log-panel">
+            <button class="operation-log-title" type="button" @click="toggleOperationLogs(task.id)">
+              操作记录
+              <span>{{ expandedOperationTaskIds.includes(task.id) ? '收起' : '展开' }}</span>
+            </button>
+            <div v-for="log in visibleOperationLogs(task)" :key="log.id" class="operation-log-item">
+              <span class="operation-log-time">{{ log.created_at }}</span>
+              <span class="operation-log-action">{{ log.action_label }}</span>
+              <span class="operation-log-user">{{ log.operator?.real_name || log.operator?.username || '系统' }}</span>
+              <span v-if="log.before_text || log.after_text" class="operation-log-change">
+                {{ log.before_text || '-' }} → {{ log.after_text || '-' }}
+              </span>
+            </div>
+          </div>
+
+          <div v-if="assigningTaskId === task.id" class="assignee-editor">
+            <span v-if="loadingMembers" class="assignee-loading">正在加载部门成员…</span>
+            <template v-else>
+              <label v-for="member in departmentMembers" :key="member.id" class="assignee-option">
+                <input
+                  type="checkbox"
+                  :checked="selectedAssigneeIds.includes(member.id)"
+                  @change="toggleAssignee(member.id, ($event.target as HTMLInputElement).checked)"
+                />
+                <span>{{ member.real_name || member.username }}</span>
+              </label>
+              <span v-if="departmentMembers.length === 0" class="assignee-empty">本部门暂无可选成员</span>
+              <div class="assignee-editor-actions">
+                <button type="button" class="assignee-save-btn" :disabled="savingAssignees" @click="saveAssignees(task.id)">保存</button>
+                <button type="button" class="assignee-cancel-btn" @click="assigningTaskId = null">取消</button>
+              </div>
+            </template>
+          </div>
+
           <!-- 进行中：开始时间 -->
           <span v-if="store.currentFilter === 'active' && task.started_at" class="task-started-at">
             开始执行于 {{ task.started_at }}
@@ -483,7 +720,7 @@ function calcDuration(startStr: string | null, endStr: string | null): string | 
           <template v-if="store.currentFilter === 'active'">
             <div v-if="task.progress_logs.length > 0" class="progress-log-list">
               <div
-                v-for="(log, li) in [...task.progress_logs].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime())"
+                v-for="(log, li) in visibleProgressLogs(task)"
                 :key="log.id"
                 class="progress-log-item"
               >
@@ -525,7 +762,7 @@ function calcDuration(startStr: string | null, endStr: string | null): string | 
                             type="button"
                             @click="openPreview(task.id, log.id, att.id, att.file_name, att.file_type)"
                           >预览</button>
-                          <a class="attachment-action-btn" :href="getAttachmentUrl(task.id, log.id, att.id)" target="_blank">下载</a>
+                          <button class="attachment-action-btn" type="button" @click="downloadAttachment(task.id, log.id, att.id, att.file_name)">下载</button>
                           <button class="attachment-action-btn attachment-del-btn" type="button" @click="removeAttachment(task.id, log.id, att.id)">删除</button>
                         </div>
                       </div>
@@ -570,7 +807,7 @@ function calcDuration(startStr: string | null, endStr: string | null): string | 
                         <span class="attachment-filename">{{ att.file_name }}</span>
                         <div class="attachment-actions">
                           <button v-if="canInlinePreview(att.file_type)" class="attachment-action-btn" type="button" @click="openPreview(task.id, log.id, att.id, att.file_name, att.file_type)">预览</button>
-                          <a class="attachment-action-btn" :href="getAttachmentUrl(task.id, log.id, att.id)" target="_blank">下载</a>
+                          <button class="attachment-action-btn" type="button" @click="downloadAttachment(task.id, log.id, att.id, att.file_name)">下载</button>
                           <button class="attachment-action-btn attachment-del-btn" type="button" @click="removeAttachment(task.id, log.id, att.id)">删除</button>
                         </div>
                       </div>
@@ -578,6 +815,17 @@ function calcDuration(startStr: string | null, endStr: string | null): string | 
                   </div>
                 </template>
               </div>
+              <button
+                v-if="task.progress_logs.length > 3"
+                class="progress-log-toggle"
+                type="button"
+                :title="expandedProgressTaskIds.includes(task.id) ? '收起进度日志' : '查看全部进度日志'"
+                :aria-label="expandedProgressTaskIds.includes(task.id) ? '收起进度日志' : '查看全部进度日志'"
+                :aria-expanded="expandedProgressTaskIds.includes(task.id)"
+                @click="toggleProgressLogs(task.id)"
+              >
+                <span :class="{ expanded: expandedProgressTaskIds.includes(task.id) }">▼</span>
+              </button>
             </div>
             <div class="progress-add-row">
               <template v-if="addingProgressId === task.id">
@@ -663,7 +911,7 @@ function calcDuration(startStr: string | null, endStr: string | null): string | 
                         <span class="attachment-filename">{{ att.file_name }}</span>
                         <div class="attachment-actions">
                           <button v-if="canInlinePreview(att.file_type)" class="attachment-action-btn" type="button" @click="openPreview(task.id, log.id, att.id, att.file_name, att.file_type)">预览</button>
-                          <a class="attachment-action-btn" :href="getAttachmentUrl(task.id, log.id, att.id)" target="_blank">下载</a>
+                          <button class="attachment-action-btn" type="button" @click="downloadAttachment(task.id, log.id, att.id, att.file_name)">下载</button>
                           <button class="attachment-action-btn attachment-del-btn" type="button" @click="removeAttachment(task.id, log.id, att.id)">删除</button>
                         </div>
                       </div>
@@ -706,7 +954,7 @@ function calcDuration(startStr: string | null, endStr: string | null): string | 
                         <span :class="['attachment-icon', fileIconClass(att.file_type)]"></span>
                         <span class="attachment-filename">{{ att.file_name }}</span>
                         <button v-if="canInlinePreview(att.file_type)" class="attachment-action-btn" type="button" @click="openPreview(task.id, log.id, att.id, att.file_name, att.file_type)">预览</button>
-                        <a class="attachment-action-btn" :href="getAttachmentUrl(task.id, log.id, att.id)" target="_blank">下载</a>
+                        <button class="attachment-action-btn" type="button" @click="downloadAttachment(task.id, log.id, att.id, att.file_name)">下载</button>
                       </div>
                     </div>
                   </div>
@@ -719,10 +967,17 @@ function calcDuration(startStr: string | null, endStr: string | null): string | 
         <!-- 待办：开始执行 + 删除 -->
         <template v-if="store.currentFilter === 'all'">
           <button class="start-btn" type="button" @click="store.activateTask(task.id)">开始执行</button>
-          <button class="delete-btn" type="button" @click="store.removeTask(task.id)">
+          <button class="delete-btn" type="button" @click="openDeleteConfirm(task)">
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 01-2 2H7a2 2 0 01-2-2V6m3 0V4a2 2 0 012-2h4a2 2 0 012 2v2"></path></svg>
           </button>
         </template>
+
+        <button
+          v-if="store.currentFilter === 'active' && task.progress_logs.length === 0 && canReturnTasks"
+          class="return-btn"
+          type="button"
+          @click="openReturnConfirm(task)"
+        >退回待实施</button>
 
         <!-- 拖拽手柄：绝对定位到卡片右上角，仅在手柄上 mousedown 才激活拖拽 -->
         <span
@@ -762,6 +1017,36 @@ function calcDuration(startStr: string | null, endStr: string | null): string | 
       >{{ p }}</button>
       <button class="page-btn" :disabled="store.currentPage === store.totalPages" @click="store.setPage(store.currentPage + 1)">›</button>
       <button class="page-btn" :disabled="store.currentPage === store.totalPages" @click="store.setPage(store.totalPages)">»</button>
+    </div>
+
+    <!-- 退回待实施确认弹窗：与 AI 周报总结使用相同样式 -->
+    <div v-if="returnConfirmTask" class="history-modal-backdrop" @mousedown.self="cancelReturnTask">
+      <div class="delete-confirm-modal">
+        <div class="delete-confirm-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <p class="delete-confirm-text">确定要将这条任务退回待实施吗？</p>
+        <p class="delete-confirm-hint">退回后可重新开始执行</p>
+        <div class="delete-confirm-actions">
+          <button class="delete-cancel-btn" type="button" @click="cancelReturnTask">取消</button>
+          <button class="delete-confirm-btn" type="button" @click="confirmReturnTask">确认退回</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 删除确认弹窗：与 AI 周报总结使用相同样式 -->
+    <div v-if="deleteConfirmTask" class="history-modal-backdrop" @mousedown.self="cancelDeleteTask">
+      <div class="delete-confirm-modal">
+        <div class="delete-confirm-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <p class="delete-confirm-text">确定要删除这条任务吗？</p>
+        <p class="delete-confirm-hint">删除后会进入回收站，可由管理员或部门负责人恢复</p>
+        <div class="delete-confirm-actions">
+          <button class="delete-cancel-btn" type="button" @click="cancelDeleteTask">取消</button>
+          <button class="delete-confirm-btn" type="button" @click="confirmDeleteTask">确认删除</button>
+        </div>
+      </div>
     </div>
 
     <!-- 附件预览弹框 -->

@@ -11,7 +11,9 @@ from sqlalchemy.orm import selectinload
 from backend.core.database import AsyncSessionLocal
 
 from backend.core.config import settings
-from backend.models.todo import ProgressLog, ProgressLogAttachment, Todo
+from backend.core.exceptions import VersionConflictError
+from backend.models.todo import ProgressLog, ProgressLogAttachment, Todo, TodoAssignee, TodoOperationLog
+from backend.models.user import User
 from backend.schemas.todo import (
     AttachmentReorderItem,
     ProgressLogCreate,
@@ -28,6 +30,37 @@ ALLOWED_EXTENSIONS = {
     "pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx",
     "png", "jpg", "jpeg", "gif", "webp", "txt", "csv",
 }
+
+
+ACTION_LABELS = {
+    "delete": "删除任务",
+    "restore": "恢复任务",
+}
+
+
+def _todo_summary(todo: Todo) -> str:
+    """生成任务操作日志摘要。"""
+    task_no = f"[{todo.task_no}] " if getattr(todo, "task_no", None) else ""
+    return f"{task_no}{todo.text}"
+
+
+def _add_operation_log(
+    db: AsyncSession,
+    todo_id: int,
+    action: str,
+    current_user: User | None = None,
+    before_text: str | None = None,
+    after_text: str | None = None,
+) -> None:
+    """写入任务操作日志。"""
+    db.add(TodoOperationLog(
+        todo_id=todo_id,
+        operator_id=current_user.id if current_user else None,
+        action=action,
+        action_label=ACTION_LABELS.get(action, action),
+        before_text=before_text,
+        after_text=after_text,
+    ))
 
 
 def _ensure_upload_dir() -> Path:
@@ -83,42 +116,139 @@ def delete_attachment_file(attachment_path: str | None) -> None:
 
 # ===== Todo CRUD =====
 
-async def get_all_todos(db: AsyncSession) -> list[Todo]:
-    """查询所有待办事项，含进度日志，按优先级和创建时间升序。
+async def get_all_todos(
+    db: AsyncSession,
+    org_id: int | None = None,
+    todo_ids: list[int] | None = None,
+) -> list[Todo]:
+    """查询待办事项，含进度日志和负责人，按优先级和创建时间升序。
 
     Args:
         db: 异步数据库会话。
+        org_id: 部门 ID 过滤（None=不过滤）。
+        todo_ids: 任务 ID 列表过滤（None=不过滤）。
 
     Returns:
         Todo 列表。
     """
-    result = await db.execute(
+    query = (
         select(Todo)
-        .options(selectinload(Todo.progress_logs).selectinload(ProgressLog.attachments))
+        .options(
+            selectinload(Todo.progress_logs).selectinload(ProgressLog.attachments),
+            selectinload(Todo.assignees),
+            selectinload(Todo.creator),
+            selectinload(Todo.work_type),
+        )
+    )
+    if org_id is not None:
+        query = query.where(Todo.org_id == org_id)
+    if todo_ids is not None:
+        if not todo_ids:
+            return []  # 空列表直接返回
+        query = query.where(Todo.id.in_(todo_ids))
+    query = query.order_by(Todo.priority.asc(), Todo.created_at.asc())
+    result = await db.execute(query)
+    return list(result.scalars().unique().all())
+
+
+async def get_todos_by_assignee(
+    db: AsyncSession, user_id: int
+) -> list[Todo]:
+    """查询用户作为负责人的所有任务。
+
+    Args:
+        db: 异步数据库会话。
+        user_id: 用户 ID。
+
+    Returns:
+        Todo 列表。
+    """
+    query = (
+        select(Todo)
+        .join(TodoAssignee, Todo.id == TodoAssignee.todo_id)
+        .where(TodoAssignee.user_id == user_id)
+        .options(
+            selectinload(Todo.progress_logs).selectinload(ProgressLog.attachments),
+            selectinload(Todo.assignees),
+            selectinload(Todo.creator),
+            selectinload(Todo.work_type),
+        )
         .order_by(Todo.priority.asc(), Todo.created_at.asc())
     )
-    return list(result.scalars().all())
+    result = await db.execute(query)
+    return list(result.scalars().unique().all())
 
 
-async def create_todo(db: AsyncSession, data: TodoCreate) -> Todo:
+async def get_todo_with_assignees(
+    db: AsyncSession, todo_id: int
+) -> Todo | None:
+    """获取单个 Todo（含负责人关系），用于权限检查。
+
+    Args:
+        db: 异步数据库会话。
+        todo_id: Todo ID。
+
+    Returns:
+        Todo 实例或 None。
+    """
+    result = await db.execute(
+        select(Todo)
+        .where(Todo.id == todo_id)
+        .options(
+            selectinload(Todo.assignees),
+            selectinload(Todo.creator),
+            selectinload(Todo.work_type),
+            selectinload(Todo.progress_logs).selectinload(ProgressLog.attachments),
+        )
+    )
+    return result.scalar_one_or_none()
+
+
+async def create_todo(
+    db: AsyncSession,
+    data: TodoCreate,
+    current_user: User | None = None,
+) -> Todo:
     """创建新待办事项。
+
+    若传入 current_user，则自动绑定部门和创建人，并将创建人设为默认负责人。
 
     Args:
         db: 异步数据库会话。
         data: 创建请求数据。
+        current_user: 当前登录用户（可选，兼容旧调用方式）。
 
     Returns:
         新创建的 Todo 实例。
     """
-    todo = Todo(text=data.text.strip(), status="pending")
+    kwargs: dict = {"text": data.text.strip(), "status": "pending", "work_type_id": data.work_type_id}
+    if current_user is not None:
+        kwargs["org_id"] = current_user.org_id
+        kwargs["created_by"] = current_user.id
+    todo = Todo(**kwargs)
+
+    # 在对象进入持久化状态前初始化负责人关系。若先 flush 再赋值，
+    # SQLAlchemy 会尝试加载旧关系值，并在异步会话中触发 MissingGreenlet。
+    if current_user is not None:
+        todo.assignees = [current_user]
+        todo.creator = current_user
+
     db.add(todo)
     await db.flush()
+
     await db.refresh(todo, ["progress_logs"])
     return todo
 
 
-async def update_todo(db: AsyncSession, todo_id: int, data: TodoUpdate) -> Todo | None:
-    """更新待办事项字段。
+async def update_todo(
+    db: AsyncSession,
+    todo_id: int,
+    data: TodoUpdate,
+) -> Todo | None:
+    """更新待办事项字段（支持乐观锁）。
+
+    若 data.expected_version 不为 None，则执行版本号校验，
+    冲突时抛出 VersionConflictError。
 
     Args:
         db: 异步数据库会话。
@@ -127,16 +257,33 @@ async def update_todo(db: AsyncSession, todo_id: int, data: TodoUpdate) -> Todo 
 
     Returns:
         更新后的 Todo 实例，不存在则返回 None。
+
+    Raises:
+        VersionConflictError: 乐观锁版本冲突。
     """
     result = await db.execute(
         select(Todo).where(Todo.id == todo_id)
-        .options(selectinload(Todo.progress_logs).selectinload(ProgressLog.attachments))
+        .options(
+            selectinload(Todo.assignees),
+            selectinload(Todo.creator),
+            selectinload(Todo.work_type),
+            selectinload(Todo.progress_logs).selectinload(ProgressLog.attachments),
+        )
     )
     todo = result.scalar_one_or_none()
     if todo is None:
         return None
 
+    # 乐观锁校验
+    if data.expected_version is not None and todo.version != data.expected_version:
+        raise VersionConflictError(
+            current=todo,
+            message=f"该任务已被其他用户修改（当前版本 {todo.version}），请刷新后重试",
+        )
+
     update_data = data.model_dump(exclude_none=True)
+    # expected_version 不是数据库字段，不能写入
+    update_data.pop("expected_version", None)
 
     if "completed" in update_data:
         todo.completed = update_data["completed"]
@@ -153,33 +300,65 @@ async def update_todo(db: AsyncSession, todo_id: int, data: TodoUpdate) -> Todo 
 
     if "status" in update_data:
         todo.status = update_data["status"]
-        if update_data["status"] == "active" and todo.started_at is None:
-            todo.started_at = datetime.now()
+        if update_data["status"] == "active":
+            if todo.started_at is None:
+                todo.started_at = datetime.now()
+            # 负责人被清空后开始执行时，自动恢复创建人为默认负责人。
+            if not todo.assignees and todo.creator is not None:
+                todo.assignees = [todo.creator]
 
     if "priority" in update_data:
         todo.priority = update_data["priority"]
+
+    if "work_type_id" in data.model_fields_set:
+        todo.work_type_id = data.work_type_id
+
+    # 版本号自增
+    todo.version += 1
 
     await db.flush()
     return todo
 
 
-async def delete_todo(db: AsyncSession, todo_id: int) -> bool:
-    """删除待办事项（级联删除进度日志）。
-
-    Args:
-        db: 异步数据库会话。
-        todo_id: 要删除的 Todo ID。
-
-    Returns:
-        删除成功返回 True，不存在返回 False。
-    """
+async def delete_todo(db: AsyncSession, todo_id: int, current_user: User | None = None) -> bool:
+    """软删除待办事项。"""
     result = await db.execute(select(Todo).where(Todo.id == todo_id))
     todo = result.scalar_one_or_none()
     if todo is None:
         return False
-    await db.delete(todo)
+    todo.hidden = True
+    todo.deleted_at = datetime.now()
+    todo.deleted_by = current_user.id if current_user else None
+    todo.version += 1
+    _add_operation_log(db, todo.id, "delete", current_user, before_text=_todo_summary(todo))
     await db.flush()
     return True
+
+
+async def restore_todo(db: AsyncSession, todo_id: int, current_user: User | None = None) -> Todo | None:
+    """恢复软删除任务。"""
+    result = await db.execute(
+        select(Todo)
+        .where(Todo.id == todo_id)
+        .options(
+            selectinload(Todo.assignees),
+            selectinload(Todo.creator),
+            selectinload(Todo.work_type),
+            selectinload(Todo.org),
+            selectinload(Todo.operation_logs).selectinload(TodoOperationLog.operator),
+            selectinload(Todo.progress_logs).selectinload(ProgressLog.attachments),
+        )
+    )
+    todo = result.scalar_one_or_none()
+    if todo is None:
+        return None
+    todo.hidden = False
+    todo.deleted_at = None
+    todo.deleted_by = None
+    todo.version += 1
+    _add_operation_log(db, todo.id, "restore", current_user, after_text=_todo_summary(todo))
+    await db.flush()
+    return todo
 
 
 async def reorder_todos(db: AsyncSession, items: list[ReorderItem]) -> None:
@@ -202,6 +381,92 @@ async def reorder_todos(db: AsyncSession, items: list[ReorderItem]) -> None:
         )
     )
     await db.flush()
+
+
+async def set_assignees(
+    db: AsyncSession,
+    todo_id: int,
+    user_ids: list[int],
+    org_id: int | None = None,
+) -> Todo | None:
+    """设置任务的负责人列表（全量替换）。
+
+    Args:
+        db: 异步数据库会话。
+        todo_id: Todo ID。
+        user_ids: 负责人用户 ID 列表。
+        org_id: 部门 ID，用于校验用户是否属于该部门（None=不校验）。
+
+    Returns:
+        更新后的 Todo 实例，不存在返回 None。
+
+    Raises:
+        ValueError: 部分用户不属于本部门。
+    """
+    result = await db.execute(
+        select(Todo)
+        .where(Todo.id == todo_id)
+        .options(
+            selectinload(Todo.assignees),
+            selectinload(Todo.creator),
+            selectinload(Todo.work_type),
+            selectinload(Todo.progress_logs).selectinload(ProgressLog.attachments),
+        )
+    )
+    todo = result.scalar_one_or_none()
+    if todo is None:
+        return None
+
+    if not user_ids:
+        todo.assignees = []
+    else:
+        query = select(User).where(User.id.in_(user_ids), User.is_active == True)  # noqa: E712
+        if org_id is not None:
+            query = query.where(User.org_id == org_id)
+        users_result = await db.execute(query)
+        found = list(users_result.scalars().all())
+        if len(found) != len(user_ids):
+            raise ValueError("部分用户不属于本部门")
+        todo.assignees = found
+
+    todo.version += 1
+    await db.flush()
+    return todo
+
+
+async def return_todo_to_pending(db: AsyncSession, todo: Todo, current_user: User | None = None) -> Todo:
+    """将没有进度日志的进行中任务退回待实施状态。"""
+    if todo.progress_logs:
+        raise ValueError("已有进度日志的任务不能退回待实施")
+
+    todo.status = "pending"
+    todo.week_day = None
+    todo.started_at = None
+    todo.completed = False
+    todo.completed_at = None
+    todo.version += 1
+    await db.flush()
+    return todo
+
+
+async def get_department_members(
+    db: AsyncSession, org_id: int
+) -> list[User]:
+    """获取部门所有活跃成员。
+
+    Args:
+        db: 异步数据库会话。
+        org_id: 部门 ID。
+
+    Returns:
+        用户列表。
+    """
+    result = await db.execute(
+        select(User)
+        .where(User.org_id == org_id, User.is_active == True)  # noqa: E712
+        .order_by(User.id)
+    )
+    return list(result.scalars().all())
 
 
 # ===== ProgressLog CRUD =====

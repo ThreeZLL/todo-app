@@ -1,13 +1,121 @@
 <script setup lang="ts">
 import { ref, computed, watch, nextTick } from 'vue'
 import { useTodoStore } from '@/stores/todo'
-import type { WeeklyTodoItem } from '@/types/todo'
+import { saveAISummary, fetchAISummaries, getAISummaryDetail, deleteAISummary } from '@/api/todo'
+import type { WeeklyTodoItem, AIWeeklySummaryBrief, AIWeeklySummaryResponse } from '@/types/todo'
 
 const store = useTodoStore()
+
+/** 安全提取错误消息，避免 [object Object] */
+function errMsg(e: unknown): string {
+  if (e instanceof Error) return e.message
+  if (typeof e === 'string') return e
+  return JSON.stringify(e)
+}
+
 const summaryText = ref('')
 const generating = ref(false)
 const copied = ref(false)
-const activeSubTab = ref<'detail' | 'prompt' | 'summary'>('detail')
+const activeSubTab = ref<'detail' | 'prompt' | 'summary' | 'history'>('detail')
+
+// ===== AI 周报历史 =====
+const historyLoading = ref(false)
+const historyError = ref('')
+const historyList = ref<AIWeeklySummaryBrief[]>([])
+const historyPage = ref(1)
+const historyTotalPages = ref(0)
+const historyTotal = ref(0)
+const historyPageSize = 20
+const deleteConfirmId = ref<number | null>(null)
+const historyLoaded = ref(false)
+
+/** 详情弹窗 */
+const detailVisible = ref(false)
+const detailLoading = ref(false)
+const detailData = ref<AIWeeklySummaryResponse | null>(null)
+const detailCopied = ref(false)
+
+/** 加载历史列表 */
+async function loadHistory() {
+  historyLoading.value = true
+  historyError.value = ''
+  try {
+    const res = await fetchAISummaries(historyPage.value, historyPageSize)
+    historyList.value = res.items
+    historyTotal.value = res.total
+    historyTotalPages.value = res.pages
+    historyLoaded.value = true
+  } catch (e) {
+    historyError.value = errMsg(e)
+  } finally {
+    historyLoading.value = false
+  }
+}
+
+/** 查看详情 */
+async function viewDetail(id: number) {
+  detailVisible.value = true
+  detailLoading.value = true
+  detailData.value = null
+  try {
+    detailData.value = await getAISummaryDetail(id)
+  } catch (e) {
+    alert('加载失败：' + errMsg(e))
+    detailVisible.value = false
+  } finally {
+    detailLoading.value = false
+  }
+}
+
+/** 删除 - 打开确认弹窗 */
+function handleDeleteHistory(id: number) {
+  deleteConfirmId.value = id
+}
+
+/** 确认删除 */
+async function confirmDelete() {
+  if (!deleteConfirmId.value) return
+  const id = deleteConfirmId.value
+  deleteConfirmId.value = null
+  try {
+    await deleteAISummary(id)
+    await loadHistory()
+  } catch (e) {
+    alert('删除失败：' + errMsg(e))
+  }
+}
+
+/** 取消删除 */
+function cancelDelete() {
+  deleteConfirmId.value = null
+}
+
+/** 复制详情内容 */
+async function copyDetail() {
+  if (!detailData.value) return
+  await navigator.clipboard.writeText(detailData.value.summary)
+  detailCopied.value = true
+  setTimeout(() => { detailCopied.value = false }, 2000)
+}
+
+/** 翻页 */
+function changeHistoryPage(page: number) {
+  if (page < 1 || page > historyTotalPages.value) return
+  historyPage.value = page
+  loadHistory()
+}
+
+/** 格式化日期时间 */
+function formatDateTime(dt: string): string {
+  return dt.replace('T', ' ').slice(0, 19)
+}
+
+/** 切换到历史 Tab 时加载列表（已加载过则刷新） */
+watch(activeSubTab, (val) => {
+  if (val === 'history') {
+    loadHistory()
+  }
+})
 
 /** 默认 AI 提示词 */
 const DEFAULT_PROMPT = `以下是本周的工作任务情况，请帮我生成一份专业的周工作总结报告。
@@ -157,9 +265,25 @@ async function generateSummary() {
   activeSubTab.value = 'summary'
   try {
     summaryText.value = await store.generateSummary(reportText, customPrompt.value || undefined)
+    // 生成成功后自动保存（每次都新增一条记录）
+    if (summaryText.value && store.weeklyData) {
+      const d = store.weeklyData
+      try {
+        await saveAISummary({
+          week_start: d.week_start,
+          week_end: d.week_end,
+          title: `AI周报总结（${d.week_start} 至 ${d.week_end}）`,
+          summary: summaryText.value,
+        })
+        // 刷新历史列表（后台静默刷新）
+        loadHistory()
+      } catch {
+        // 自动保存失败不阻断流程，用户仍可复制
+      }
+    }
   } catch (e) {
     activeSubTab.value = 'detail'
-    alert('生成失败：' + (e as Error).message)
+    alert('生成失败：' + errMsg(e))
   } finally {
     generating.value = false
   }
@@ -170,6 +294,8 @@ async function copySummary() {
   copied.value = true
   setTimeout(() => { copied.value = false }, 2000)
 }
+
+
 
 function renderTodoItem(t: WeeklyTodoItem, index: number, showCompleted: boolean): string {
   let html = `<div class="weekly-task-item">`
@@ -232,6 +358,12 @@ function renderTodoItem(t: WeeklyTodoItem, index: number, showCompleted: boolean
           AI 总结
           <span v-if="summaryText" class="weekly-sub-tab-dot"></span>
         </button>
+        <button
+          class="weekly-sub-tab"
+          :class="{ active: activeSubTab === 'history' }"
+          type="button"
+          @click="activeSubTab = 'history'"
+        >AI周报历史</button>
       </div>
 
       <!-- 本周详情 -->
@@ -351,15 +483,138 @@ function renderTodoItem(t: WeeklyTodoItem, index: number, showCompleted: boolean
         <template v-else-if="summaryText">
           <div class="summary-title">AI 周工作总结</div>
           <div class="summary-text">{{ summaryText }}</div>
-          <button class="copy-btn" type="button" @click="copySummary">
-            {{ copied ? '已复制！' : '复制总结' }}
-          </button>
+          <div class="summary-actions">
+            <button class="copy-btn" type="button" @click="copySummary">
+              {{ copied ? '已复制！' : '复制总结' }}
+            </button>
+          </div>
         </template>
         <div v-else class="summary-empty">
           <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 6v6l4 2"/></svg>
           <p>点击上方「✨ AI 生成总结」按钮，自动生成本周工作总结</p>
         </div>
       </div>
+
+      <!-- AI周报历史 Tab -->
+      <div v-show="activeSubTab === 'history'" class="history-area">
+        <!-- 加载中 -->
+        <div v-if="historyLoading" class="history-loading">
+          <svg class="history-spinner" xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+          <span>加载中...</span>
+        </div>
+
+        <!-- 错误 -->
+        <div v-else-if="historyError" class="history-error">
+          <svg xmlns="http://www.w3.org/2000/svg" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          <p>加载失败：{{ historyError }}</p>
+        </div>
+
+        <!-- 空列表 -->
+        <div v-else-if="historyList.length === 0" class="history-empty">
+          <div class="history-empty-icon">
+            <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          </div>
+          <p class="history-empty-title">暂无保存的 AI 周报总结</p>
+          <p class="history-empty-hint">在「AI 总结」Tab 生成总结后将自动保存</p>
+        </div>
+
+        <!-- 列表 -->
+        <template v-else>
+          <div class="history-list">
+            <div
+              v-for="item in historyList"
+              :key="item.id"
+              class="history-card"
+            >
+              <div class="history-card-accent"></div>
+              <div class="history-card-body">
+                <div class="history-card-header">
+                  <div class="history-card-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 6v6l4 2"/></svg>
+                  </div>
+                  <span class="history-card-title">{{ item.title }}</span>
+                  <span class="history-card-date">{{ formatDateTime(item.created_at) }}</span>
+                </div>
+                <div class="history-card-actions">
+                  <button class="history-btn view" @click="viewDetail(item.id)">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    查看
+                  </button>
+                  <button class="history-btn delete" @click="handleDeleteHistory(item.id)">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    删除
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 分页 -->
+          <div v-if="historyTotalPages > 1" class="history-pagination">
+            <button class="page-btn" :disabled="historyPage <= 1" @click="changeHistoryPage(historyPage - 1)">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+              上一页
+            </button>
+            <span class="page-info">第 {{ historyPage }} / {{ historyTotalPages }} 页 · 共 {{ historyTotal }} 条</span>
+            <button class="page-btn" :disabled="historyPage >= historyTotalPages" @click="changeHistoryPage(historyPage + 1)">
+              下一页
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
+          </div>
+        </template>
+      </div>
     </template>
+
+    <!-- 详情弹窗 -->
+    <div v-if="detailVisible" class="history-modal-backdrop" @mousedown.self="detailVisible = false">
+      <div class="history-detail-modal">
+        <!-- 弹窗头部 -->
+        <div class="history-detail-header">
+          <div class="history-detail-header-left">
+            <div class="history-detail-icon">
+              <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 6v6l4 2"/></svg>
+            </div>
+            <h3>{{ detailData?.title || '加载中...' }}</h3>
+          </div>
+          <button class="history-detail-close" @click="detailVisible = false">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+
+        <!-- 加载中 -->
+        <div v-if="detailLoading" class="history-detail-loading">
+          <svg class="history-spinner" xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+          <span>加载中...</span>
+        </div>
+
+        <template v-else-if="detailData">
+          <!-- 总结内容 -->
+          <div class="history-detail-summary">{{ detailData.summary }}</div>
+
+          <!-- 操作栏 -->
+          <div class="history-detail-actions">
+            <button class="history-detail-copy" @click="copyDetail">
+              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              {{ detailCopied ? '已复制！' : '复制内容' }}
+            </button>
+          </div>
+        </template>
+      </div>
+    </div>
+
+    <!-- 删除确认弹窗 -->
+    <div v-if="deleteConfirmId" class="history-modal-backdrop" @mousedown.self="cancelDelete">
+      <div class="delete-confirm-modal">
+        <div class="delete-confirm-icon">
+          <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+        </div>
+        <p class="delete-confirm-text">确定要删除这条 AI 周报总结吗？</p>
+        <p class="delete-confirm-hint">删除后不可恢复</p>
+        <div class="delete-confirm-actions">
+          <button class="delete-cancel-btn" @click="cancelDelete">取消</button>
+          <button class="delete-confirm-btn" @click="confirmDelete">确认删除</button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>

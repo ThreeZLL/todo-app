@@ -41,3 +41,6 @@ logs/
 
 # 用户上传文件（不入仓库）
 uploads/
+
+# Node dependencies
+node_modules/

@@ -9,17 +9,24 @@ from typing import Annotated
 from urllib.parse import quote
 
 import httpx
-from fastapi import APIRouter, Depends, Form, HTTPException, UploadFile, status
+from fastapi import APIRouter, Depends, Form, HTTPException, Query, UploadFile, status
 from fastapi.responses import FileResponse, HTMLResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from backend.core.access import check_todo_access
 from backend.core.config import settings
 from backend.core.database import get_db
+from backend.core.deps import get_current_user
+from backend.core.exceptions import VersionConflictError
+from backend.crud import permission as permission_crud
 from backend.crud import todo as crud
-from backend.models.todo import ProgressLog
+from backend.crud import work_type as work_type_crud
+from backend.models.todo import ProgressLog, Todo
+from backend.models.user import User
 from backend.schemas.todo import (
     APIResponse,
+    AssigneeUpdate,
     AttachmentReorderItem,
     AttachmentResponse,
     ProgressLogCreate,
@@ -29,15 +36,36 @@ from backend.schemas.todo import (
     TodoCreate,
     TodoResponse,
     TodoUpdate,
+    UserBrief,
     WeeklyReportResponse,
     WeeklySummaryRequest,
     WeeklySummaryResponse,
 )
 
-router = APIRouter(prefix="/api/v1/todos", tags=["待办事项"])
+router = APIRouter(
+    prefix="/api/v1/todos",
+    tags=["待办事项"],
+    dependencies=[Depends(get_current_user)],
+)
 
 DbDep = Annotated[AsyncSession, Depends(get_db)]
 
+
+async def _can_manage_work_type(db: AsyncSession, todo: Todo, current_user: User) -> bool:
+    """管理员或本部门负责人可调整任务工作类型。"""
+    if current_user.is_admin:
+        return True
+    is_dept_mgr = await permission_crud.user_has_permission(db, current_user.id, "todo:view_dept")
+    return bool(is_dept_mgr and todo.org_id == current_user.org_id)
+
+
+async def _ensure_active_work_type(db: AsyncSession, work_type_id: int | None) -> None:
+    """校验工作类型存在且启用；空值表示未分类。"""
+    if work_type_id is None:
+        return
+    work_type = await work_type_crud.get_work_type(db, work_type_id)
+    if work_type is None or not work_type.is_active:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="工作类型不存在或已停用")
 
 async def _ensure_log(db: AsyncSession, todo_id: int, log_id: int) -> None:
     """校验进度日志存在且属于指定任务。
@@ -66,12 +94,32 @@ async def _ensure_log(db: AsyncSession, todo_id: int, log_id: int) -> None:
 @router.get(
     "",
     response_model=list[TodoResponse],
-    summary="获取所有待办事项",
-    description="返回所有待办事项列表，含进度日志，按优先级和创建时间排序。",
+    summary="获取待办事项",
+    description="根据当前用户角色返回可见的待办事项列表，含进度日志，按优先级和创建时间排序。",
 )
-async def get_todos(db: DbDep) -> list[TodoResponse]:
-    """查询所有待办事项。"""
-    todos = await crud.get_all_todos(db)
+async def get_todos(
+    db: DbDep,
+    current_user: User = Depends(get_current_user),
+) -> list[TodoResponse]:
+    """根据权限查询待办事项。
+
+    - 管理员：全部任务
+    - 部门管理者：本部门所有任务
+    - 负责人：仅自己负责的任务
+    """
+    if current_user.is_admin:
+        # 管理员看全部
+        todos = await crud.get_all_todos(db)
+    else:
+        is_dept_mgr = await permission_crud.user_has_permission(
+            db, current_user.id, "todo:view_dept"
+        )
+        if is_dept_mgr:
+            # 部门管理者：本部门所有任务
+            todos = await crud.get_all_todos(db, org_id=current_user.org_id)
+        else:
+            # 普通成员：仅自己负责的任务
+            todos = await crud.get_todos_by_assignee(db, current_user.id)
     return todos
 
 
@@ -80,29 +128,95 @@ async def get_todos(db: DbDep) -> list[TodoResponse]:
     response_model=TodoResponse,
     status_code=status.HTTP_201_CREATED,
     summary="创建待办事项",
-    description="创建新的待办事项，初始状态为 pending。",
+    description="创建新的待办事项，初始状态为 pending。自动将当前用户设为创建人和负责人。",
 )
-async def create_todo(data: TodoCreate, db: DbDep) -> TodoResponse:
+async def create_todo(
+    data: TodoCreate,
+    db: DbDep,
+    current_user: User = Depends(get_current_user),
+) -> TodoResponse:
     """创建新待办事项。"""
-    return await crud.create_todo(db, data)
+    if data.work_type_id is not None:
+        if not current_user.is_admin:
+            is_dept_mgr = await permission_crud.user_has_permission(db, current_user.id, "todo:view_dept")
+            if not is_dept_mgr:
+                raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="您没有权限设置工作类型")
+        await _ensure_active_work_type(db, data.work_type_id)
+    return await crud.create_todo(db, data, current_user=current_user)
 
 
 @router.put(
     "/{todo_id}",
     response_model=TodoResponse,
     summary="更新待办事项",
-    description="按字段部分更新待办事项，未传字段保持不变。",
-    responses={404: {"model": APIResponse}},
+    description="按字段部分更新待办事项，未传字段保持不变。支持乐观锁（传入 expected_version）。",
+    responses={
+        403: {"model": APIResponse},
+        404: {"model": APIResponse},
+        409: {"model": APIResponse},
+    },
 )
-async def update_todo(todo_id: int, data: TodoUpdate, db: DbDep) -> TodoResponse:
+async def update_todo(
+    todo_id: int,
+    data: TodoUpdate,
+    db: DbDep,
+    current_user: User = Depends(get_current_user),
+) -> TodoResponse:
     """更新指定待办事项，返回更新后的完整对象。"""
-    todo = await crud.update_todo(db, todo_id, data)
+    # 权限检查
+    todo = await crud.get_todo_with_assignees(db, todo_id)
     if todo is None:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"待办事项 {todo_id} 不存在",
         )
-    return todo
+
+    if "work_type_id" in data.model_fields_set:
+        if not await _can_manage_work_type(db, todo, current_user):
+            raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="您没有权限调整工作类型")
+        await _ensure_active_work_type(db, data.work_type_id)
+
+    # 修改任务名称需要更高权限
+    if data.text is not None:
+        has_perm = await permission_crud.user_has_permission(
+            db, current_user.id, "todo:edit_text"
+        )
+        if not has_perm and not current_user.is_admin:
+            # 即使是部门管理者也需要单独检查，因为 check_todo_access 对 dept_mgr 返回 True
+            # 但 text 修改需要 todo:edit_text 权限
+            is_dept_mgr = await permission_crud.user_has_permission(
+                db, current_user.id, "todo:view_dept"
+            )
+            if not (is_dept_mgr and todo.org_id == current_user.org_id):
+                raise HTTPException(
+                    status_code=status.HTTP_403_FORBIDDEN,
+                    detail="您没有修改任务名称的权限，仅管理员和部门负责人可修改",
+                )
+    else:
+        # 非名称字段，检查普通编辑权限
+        if not await check_todo_access(db, todo, current_user, "edit_other"):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="您没有权限执行此操作",
+            )
+
+    try:
+        updated = await crud.update_todo(db, todo_id, data)
+    except VersionConflictError as e:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail={
+                "message": e.message,
+                "current_data": TodoResponse.model_validate(e.current).model_dump(mode="json"),
+            },
+        ) from e
+
+    if updated is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"待办事项 {todo_id} 不存在",
+        )
+    return updated
 
 
 @router.delete(
@@ -112,8 +226,23 @@ async def update_todo(todo_id: int, data: TodoUpdate, db: DbDep) -> TodoResponse
     description="删除指定待办事项及其所有进度日志。",
     responses={404: {"model": APIResponse}},
 )
-async def delete_todo(todo_id: int, db: DbDep) -> None:
-    """删除指定待办事项。"""
+async def delete_todo(
+    todo_id: int,
+    db: DbDep,
+    current_user: User = Depends(get_current_user),
+) -> None:
+    """删除指定待办事项。仅管理员和部门管理者可操作。"""
+    todo = await crud.get_todo_with_assignees(db, todo_id)
+    if todo is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"待办事项 {todo_id} 不存在",
+        )
+    if not await check_todo_access(db, todo, current_user, "delete"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="您没有权限删除此任务",
+        )
     deleted = await crud.delete_todo(db, todo_id)
     if not deleted:
         raise HTTPException(
@@ -134,6 +263,108 @@ async def reorder_todos(items: list[ReorderItem], db: DbDep) -> APIResponse:
     return APIResponse(success=True, message="排序已保存")
 
 
+@router.put(
+    "/{todo_id}/assignees",
+    response_model=TodoResponse,
+    summary="设置任务负责人",
+    description="设置指定任务的负责人列表（全量替换）。仅管理员和部门负责人可操作。",
+    responses={403: {"model": APIResponse}, 404: {"model": APIResponse}},
+)
+async def set_assignees(
+    todo_id: int,
+    data: AssigneeUpdate,
+    db: DbDep,
+    current_user: User = Depends(get_current_user),
+) -> TodoResponse:
+    """设置任务的负责人列表，候选人严格限制在任务所属部门。"""
+    todo = await crud.get_todo_with_assignees(db, todo_id)
+    if todo is None:
+        raise HTTPException(status_code=404, detail=f"待办事项 {todo_id} 不存在")
+
+    if not current_user.is_admin:
+        can_manage = (
+            await permission_crud.user_has_permission(db, current_user.id, "todo:view_dept")
+            or await permission_crud.user_has_permission(
+                db, current_user.id, "todo:manage_assignees"
+            )
+        )
+        if not can_manage or todo.org_id != current_user.org_id:
+            raise HTTPException(status_code=403, detail="您没有权限修改任务负责人")
+
+    if todo.org_id is None and data.user_ids:
+        raise HTTPException(status_code=400, detail="任务未归属部门，无法选择负责人")
+
+    try:
+        updated = await crud.set_assignees(
+            db, todo_id, data.user_ids, org_id=todo.org_id
+        )
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
+
+    if updated is None:
+        raise HTTPException(status_code=404, detail=f"待办事项 {todo_id} 不存在")
+    return updated
+
+
+@router.get(
+    "/{todo_id}/department-members",
+    response_model=list[UserBrief],
+    summary="获取任务所属部门成员",
+    description="返回任务所属部门的活跃成员，用于多选负责人。",
+)
+async def get_department_members(
+    todo_id: int,
+    db: DbDep,
+    current_user: User = Depends(get_current_user),
+) -> list[UserBrief]:
+    todo = await crud.get_todo_with_assignees(db, todo_id)
+    if todo is None:
+        raise HTTPException(status_code=404, detail=f"待办事项 {todo_id} 不存在")
+
+    if not current_user.is_admin:
+        can_manage = (
+            await permission_crud.user_has_permission(db, current_user.id, "todo:view_dept")
+            or await permission_crud.user_has_permission(
+                db, current_user.id, "todo:manage_assignees"
+            )
+        )
+        if not can_manage or todo.org_id != current_user.org_id:
+            raise HTTPException(status_code=403, detail="您没有权限选择任务负责人")
+
+    if todo.org_id is None:
+        return []
+    return await crud.get_department_members(db, todo.org_id)
+
+
+@router.put(
+    "/{todo_id}/return-to-pending",
+    response_model=TodoResponse,
+    summary="退回待实施",
+    description="管理员或部门负责人可将未填写进度日志的任务退回待实施。",
+)
+async def return_to_pending(
+    todo_id: int,
+    db: DbDep,
+    current_user: User = Depends(get_current_user),
+) -> TodoResponse:
+    todo = await crud.get_todo_with_assignees(db, todo_id)
+    if todo is None:
+        raise HTTPException(status_code=404, detail=f"待办事项 {todo_id} 不存在")
+
+    if not current_user.is_admin:
+        is_dept_mgr = await permission_crud.user_has_permission(
+            db, current_user.id, "todo:view_dept"
+        )
+        if not is_dept_mgr or todo.org_id != current_user.org_id:
+            raise HTTPException(status_code=403, detail="您没有权限退回该任务")
+
+    if todo.status != "active":
+        raise HTTPException(status_code=400, detail="只有进行中的任务可以退回")
+    try:
+        return await crud.return_todo_to_pending(db, todo)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e)) from e
+
 @router.post(
     "/{todo_id}/progress",
     response_model=ProgressLogResponse,
@@ -145,10 +376,24 @@ async def reorder_todos(items: list[ReorderItem], db: DbDep) -> APIResponse:
 async def add_progress(
     todo_id: int,
     db: DbDep,
+    current_user: User = Depends(get_current_user),
     content: str = Form(..., description="进度内容"),
     files: list[UploadFile] = [],
 ) -> ProgressLogResponse:
     """为指定 Todo 添加进度日志，可附上传多个文件。"""
+    # 权限检查：继承任务访问权限
+    todo = await crud.get_todo_with_assignees(db, todo_id)
+    if todo is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"待办事项 {todo_id} 不存在",
+        )
+    if not await check_todo_access(db, todo, current_user, "edit_progress"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="您没有权限为此任务记录进展",
+        )
+
     file_list: list[tuple[bytes, str]] = []
     for f in files:
         if f and f.filename:
@@ -179,10 +424,24 @@ async def update_progress(
     todo_id: int,
     log_id: int,
     db: DbDep,
+    current_user: User = Depends(get_current_user),
     content: str = Form(..., description="进度内容"),
     files: list[UploadFile] = [],
 ) -> ProgressLogResponse:
     """更新指定进度日志，可追加多个新附件。"""
+    # 权限检查：继承任务访问权限
+    todo = await crud.get_todo_with_assignees(db, todo_id)
+    if todo is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"待办事项 {todo_id} 不存在",
+        )
+    if not await check_todo_access(db, todo, current_user, "edit_progress"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="您没有权限编辑此任务的进度日志",
+        )
+
     file_list: list[tuple[bytes, str]] = []
     for f in files:
         if f and f.filename:
@@ -210,9 +469,29 @@ async def update_progress(
     responses={404: {"model": APIResponse}},
 )
 async def delete_attachment(
-    todo_id: int, log_id: int, attachment_id: int, db: DbDep
+    todo_id: int, log_id: int, attachment_id: int, db: DbDep,
+    current_user: User = Depends(get_current_user),
 ) -> APIResponse:
     """删除单个附件。"""
+    # 权限检查：继承任务访问权限
+    todo = await crud.get_todo_with_assignees(db, todo_id)
+    if todo is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"待办事项 {todo_id} 不存在",
+        )
+    if not await check_todo_access(db, todo, current_user, "edit_other"):
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="您没有权限删除此附件",
+        )
+    att = await crud.get_attachment(db, attachment_id)
+    if att is None or att.log_id != log_id:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"附件 {attachment_id} 不存在",
+        )
+    await _ensure_log(db, todo_id, log_id)
     deleted = await crud.delete_progress_log_attachment(db, attachment_id)
     if not deleted:
         raise HTTPException(
@@ -229,9 +508,18 @@ async def delete_attachment(
     description="批量更新同一进度日志内附件的 sort_order 字段。",
 )
 async def reorder_attachments(
-    todo_id: int, log_id: int, items: list[AttachmentReorderItem], db: DbDep
+    todo_id: int,
+    log_id: int,
+    items: list[AttachmentReorderItem],
+    db: DbDep,
+    current_user: User = Depends(get_current_user),
 ) -> APIResponse:
     """批量更新附件排序。"""
+    todo = await crud.get_todo_with_assignees(db, todo_id)
+    if todo is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="任务不存在")
+    if not await check_todo_access(db, todo, current_user, "edit_other"):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="无权调整附件排序")
     await _ensure_log(db, todo_id, log_id)
     await crud.reorder_attachments(db, log_id, items)
     return APIResponse(success=True, message="附件排序已保存")
@@ -248,9 +536,17 @@ async def get_attachment(
     log_id: int,
     attachment_id: int,
     db: DbDep,
+    current_user: User = Depends(get_current_user),
     inline: bool = False,
 ) -> FileResponse:
     """返回附件文件，inline=True 时尝试浏览器内联预览。"""
+    # 权限检查：继承任务访问权限
+    todo = await crud.get_todo_with_assignees(db, todo_id)
+    if todo is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="任务不存在")
+    if not await check_todo_access(db, todo, current_user, "view"):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="无权访问此附件")
+
     att = await crud.get_attachment(db, attachment_id)
     if att is None or att.log_id != log_id:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="附件不存在")
@@ -363,8 +659,14 @@ async def preview_doc_as_html(
     log_id: int,
     attachment_id: int,
     db: DbDep,
+    current_user: User = Depends(get_current_user),
 ) -> HTMLResponse:
     """将 .doc 文件转换为 HTML 返回。"""
+    todo = await crud.get_todo_with_assignees(db, todo_id)
+    if todo is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="任务不存在")
+    if not await check_todo_access(db, todo, current_user, "view"):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="无权访问此附件")
     att = await crud.get_attachment(db, attachment_id)
     if att is None or att.log_id != log_id:
         raise HTTPException(
@@ -638,8 +940,14 @@ async def get_excel_images(
     log_id: int,
     attachment_id: int,
     db: DbDep,
+    current_user: User = Depends(get_current_user),
 ) -> dict:
     """提取 xlsx 内嵌图片，返回 base64 dataUrl 列表。"""
+    todo = await crud.get_todo_with_assignees(db, todo_id)
+    if todo is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="任务不存在")
+    if not await check_todo_access(db, todo, current_user, "view"):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="无权访问此附件")
     att = await crud.get_attachment(db, attachment_id)
     if att is None or att.log_id != log_id:
         raise HTTPException(
@@ -662,7 +970,11 @@ async def get_excel_images(
 
 # ===== 周报路由（独立前缀）=====
 
-weekly_router = APIRouter(prefix="/api/v1", tags=["周报"])
+weekly_router = APIRouter(
+    prefix="/api/v1",
+    tags=["周报"],
+    dependencies=[Depends(get_current_user)],
+)
 
 
 @weekly_router.get(

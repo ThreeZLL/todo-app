@@ -20,6 +20,7 @@ from backend.core.database import get_db
 from backend.core.deps import get_current_user
 from backend.core.permissions import require_permission
 from backend.core.uploads import read_validated_upload, ensure_upload_path
+from backend.services.spreadsheet_preview import preview_spreadsheet
 from backend.crud import digital_project as project_crud
 from backend.models.user import User
 from backend.schemas.digital_project import (
@@ -630,3 +631,29 @@ async def get_project_excel_images(
 
 
 
+
+@router.get("/{project_id}/attachments/{attachment_id}/excel-preview", summary="Excel 安全预览")
+async def preview_excel_attachment(project_id: int, attachment_id: int, db: DbDep, _current_user: User = Depends(require_permission("digital_project:view"))) -> dict:
+    attachment = await project_crud.get_project_attachment(db, attachment_id)
+    if attachment is None or attachment.project_id != project_id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="附件不存在")
+    extension = (attachment.file_type or "").lower()
+    if extension not in {"xlsx", "xls", "csv"}:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="仅支持 Excel 或 CSV 预览")
+    file_path = ensure_upload_path(attachment.file_path)
+    if not file_path.is_file():
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="附件文件不存在")
+    try:
+        result = await preview_spreadsheet(file_path, extension)
+        if extension == "xlsx":
+            result.update(await asyncio.to_thread(_extract_excel_images, str(file_path)))
+        else:
+            result.update({"sheetImages": {}, "unplaced": []})
+        return result
+    except TimeoutError as exc:
+        raise HTTPException(status_code=status.HTTP_408_REQUEST_TIMEOUT, detail="预览处理超时") from exc
+    except (ValueError, OSError) as exc:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="文件无法解析") from exc
+    except Exception as exc:
+        logger.exception("Spreadsheet preview failed")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="预览处理失败") from exc

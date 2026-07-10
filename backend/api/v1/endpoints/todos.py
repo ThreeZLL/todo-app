@@ -20,6 +20,7 @@ from backend.core.config import settings
 from backend.core.database import get_db
 from backend.core.deps import get_current_user
 from backend.core.uploads import read_validated_uploads, ensure_upload_path
+from backend.services.spreadsheet_preview import preview_spreadsheet
 from backend.core.exceptions import VersionConflictError
 from backend.crud import permission as permission_crud
 from backend.crud import todo as crud
@@ -1049,3 +1050,29 @@ async def generate_weekly_summary(body: WeeklySummaryRequest) -> WeeklySummaryRe
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail="内部处理失败",
         ) from e
+
+@router.get("/{todo_id}/attachments/{attachment_id}/excel-preview", summary="Excel 安全预览")
+async def preview_excel_attachment(todo_id: int, attachment_id: int, db: DbDep, _current_user: User = Depends(get_current_user)) -> dict:
+    attachment = await crud.get_attachment(db, attachment_id)
+    if attachment is None or attachment.todo_id != todo_id:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="附件不存在")
+    extension = (attachment.file_type or "").lower()
+    if extension not in {"xlsx", "xls", "csv"}:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="仅支持 Excel 或 CSV 预览")
+    file_path = ensure_upload_path(attachment.file_path)
+    if not file_path.is_file():
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="附件文件不存在")
+    try:
+        result = await preview_spreadsheet(file_path, extension)
+        if extension == "xlsx":
+            result.update(await asyncio.to_thread(_extract_excel_images, str(file_path)))
+        else:
+            result.update({"sheetImages": {}, "unplaced": []})
+        return result
+    except TimeoutError as exc:
+        raise HTTPException(status_code=status.HTTP_408_REQUEST_TIMEOUT, detail="预览处理超时") from exc
+    except (ValueError, OSError) as exc:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="文件无法解析") from exc
+    except Exception as exc:
+        logger.exception("Spreadsheet preview failed")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="预览处理失败") from exc

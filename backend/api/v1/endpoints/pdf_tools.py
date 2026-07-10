@@ -15,6 +15,7 @@ from fastapi.responses import FileResponse
 from backend.core.config import settings
 from backend.core.deps import get_current_user
 from backend.core.uploads import read_validated_upload
+from backend.services.spreadsheet_preview import preview_spreadsheet
 from backend.services.pdf_converter import SUPPORTED_EXTENSIONS, PDF_TO_WORD_EXTENSIONS, convert_to_pdf, convert_pdf_to_word
 
 logger = logging.getLogger(__name__)
@@ -223,3 +224,34 @@ async def pdf_to_word(
             )
         },
     )
+
+@router.post("/excel-preview", summary="上传 Excel 安全预览")
+async def preview_uploaded_excel(file: UploadFile) -> dict:
+    if not file.filename:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="文件名不能为空")
+    try:
+        content, filename, extension = await read_validated_upload(
+            file, allowed_extensions={"xlsx", "xls", "csv"}
+        )
+        suffix = "." + extension
+        temp_path = None
+        try:
+            with tempfile.NamedTemporaryFile(suffix=suffix, delete=False) as temp_file:
+                temp_file.write(content)
+                temp_path = temp_file.name
+            return await preview_spreadsheet(temp_path, extension)
+        finally:
+            if temp_path:
+                try:
+                    os.unlink(temp_path)
+                except OSError:
+                    logger.warning("Unable to remove spreadsheet preview temp file")
+    except TimeoutError as exc:
+        raise HTTPException(status_code=status.HTTP_408_REQUEST_TIMEOUT, detail="预览处理超时") from exc
+    except (ValueError, OSError) as exc:
+        raise HTTPException(status_code=status.HTTP_422_UNPROCESSABLE_ENTITY, detail="文件无法解析") from exc
+    except HTTPException:
+        raise
+    except Exception as exc:
+        logger.exception("Uploaded spreadsheet preview failed")
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="预览处理失败") from exc

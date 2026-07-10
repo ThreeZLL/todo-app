@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { showToast } from '@/composables/useToast'
+import http from '@/api/http'
 
 type Side = 'left' | 'right'
 type CellValue = string | number | boolean | null
@@ -140,60 +141,21 @@ function setLoading(side: Side, value: boolean) {
 async function readWorkbook(file: File, side: Side) {
   const extension = '.' + (file.name.split('.').pop() ?? '').toLowerCase()
   if (!['.xlsx', '.xls', '.csv'].includes(extension)) {
-    showToast('浠呮敮鎸?.xlsx銆?xls 鎴?.csv 鏂囦欢')
+    showToast('仅支持 .xlsx、.xls 或 .csv 文件')
     return
   }
-
   setLoading(side, true)
   try {
-    const XLSX = await import('xlsx')
-    const workbook = XLSX.read(await file.arrayBuffer(), {
-      type: 'array',
-      cellDates: true,
-      cellFormula: true,
-    })
-    const sheets: Record<string, CellValue[][]> = {}
-    let truncated = false
-
-    for (const sheetName of workbook.SheetNames) {
-      const sheet = workbook.Sheets[sheetName]
-      if (!sheet) continue
-      const range = sheet['!ref'] ? XLSX.utils.decode_range(sheet['!ref']) : null
-      if (!range) {
-        sheets[sheetName] = []
-        continue
-      }
-
-      const lastRow = Math.min(range.e.r, 1999)
-      const lastColumn = Math.min(range.e.c, 99)
-      if (range.e.r > lastRow || range.e.c > lastColumn) truncated = true
-      const rows: CellValue[][] = []
-
-      for (let row = range.s.r; row <= lastRow; row += 1) {
-        const values: CellValue[] = []
-        for (let column = range.s.c; column <= lastColumn; column += 1) {
-          const cell = sheet[XLSX.utils.encode_cell({ r: row, c: column })]
-          if (!cell) {
-            values.push('')
-          } else if (cell.f) {
-            values.push('=' + cell.f)
-          } else {
-            values.push(XLSX.utils.format_cell(cell))
-          }
-        }
-        while (values.length > 0 && cellText(values[values.length - 1]) === '') values.pop()
-        rows.push(values)
-      }
-      while (rows.length > 0 && rows[rows.length - 1]?.length === 0) rows.pop()
-      sheets[sheetName] = rows
-    }
-
+    const form = new FormData()
+    form.append('file', file)
+    const response = await http.post('/pdf/excel-preview', form)
+    const data = response.data as { sheets?: { name: string; rows: string[][] }[]; truncated?: boolean }
+    const sheets = data.sheets ?? []
     const loaded: LoadedWorkbook = {
       fileName: file.name,
-      sheetNames: workbook.SheetNames,
-      sheets,
+      sheetNames: sheets.map((sheet) => sheet.name),
+      sheets: Object.fromEntries(sheets.map((sheet) => [sheet.name, sheet.rows])),
     }
-
     if (side === 'left') {
       leftWorkbook.value = loaded
       leftSheet.value = loaded.sheetNames[0] ?? ''
@@ -201,19 +163,16 @@ async function readWorkbook(file: File, side: Side) {
     } else {
       rightWorkbook.value = loaded
       rightSheet.value = leftSheet.value && loaded.sheetNames.includes(leftSheet.value)
-        ? leftSheet.value
-        : (loaded.sheetNames[0] ?? '')
+        ? leftSheet.value : (loaded.sheetNames[0] ?? '')
     }
-    if (truncated) showToast('表格较大，当前最多比对前 2000 行、100 列', 1200)
+    if (data.truncated) showToast('表格较大，已按安全限制截断', 1200)
     else showToast(file.name + ' 读取成功', 800)
   } catch (error) {
     showToast('Excel 读取失败：' + (error instanceof Error ? error.message : String(error)))
   } finally {
     setLoading(side, false)
   }
-}
-
-function onFileSelect(event: Event, side: Side) {
+}function onFileSelect(event: Event, side: Side) {
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
   if (file) void readWorkbook(file, side)

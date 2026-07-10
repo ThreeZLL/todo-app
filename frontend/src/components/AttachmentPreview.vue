@@ -344,41 +344,30 @@ async function loadExcel(url: string, ext: string) {
   lightboxUrl.value = ''
   activeSheet.value = 0
   try {
-    const buf = await fetchBuffer(url)
-    const XLSX = await import('xlsx')
-    let workbook: ReturnType<typeof XLSX.read>
-    if (ext === 'csv') {
-      const text = new TextDecoder('utf-8').decode(buf)
-      workbook = XLSX.read(text, { type: 'string' })
-    } else {
-      workbook = XLSX.read(new Uint8Array(buf), { type: 'array' })
+    const previewUrl = url.replace(/\?inline=true$/, '') + '/excel-preview'
+    const resp = await authFetch(previewUrl)
+    if (!resp.ok) throw new Error(`Preview failed: ${resp.status}`)
+    const data = await resp.json() as {
+      sheets?: { name: string; rows: string[][]; startRow: number; startCol: number }[]
+      sheetImages?: Record<string, { name: string; dataUrl: string; row: number; col: number }[]>
+      unplaced?: { name: string; dataUrl: string }[]
     }
-    const sheets = workbook.SheetNames.map((name) => {
-      const ws = workbook.Sheets[name]!
-      const rows: string[][] = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' }) as string[][]
-      let startRow = 0
-      let startCol = 0
-      if (ws['!ref']) {
-        const range = XLSX.utils.decode_range(ws['!ref'])
-        startRow = range.s.r
-        startCol = range.s.c
-      }
-      return { name, rows, startRow, startCol }
-    })
+    const sheets = data.sheets ?? []
     excelSheets.value = sheets
     excelColumnWidths.value = Object.fromEntries(sheets.map((sheet, idx) => [idx, buildExcelColumnWidths(sheet.rows)]))
-    nextTick(updateExcelViewportWidth)
-    if (ext === 'xlsx') {
-      extractExcelImages(url)
+    const map: Record<string, { name: string; url: string }> = {}
+    for (const [sheetIdx, imgs] of Object.entries(data.sheetImages ?? {})) {
+      for (const img of imgs) map[`${sheetIdx}_${img.row}_${img.col}`] = { name: img.name, url: img.dataUrl }
     }
+    excelImageMap.value = map
+    excelUnplacedImages.value = (data.unplaced ?? []).map((img) => ({ name: img.name, url: img.dataUrl }))
+    nextTick(updateExcelViewportWidth)
   } catch (e) {
     errorMsg.value = '表格解析失败：' + (e as Error).message
   } finally {
     loading.value = false
   }
-}
-
-/** 浠庡悗绔彁鍙?xlsx 鍐呭祵鍥剧墖锛堝惈浣嶇疆淇℃伅 + EMF/WMF 杞?PNG锛?*/
+}/** 浠庡悗绔彁鍙?xlsx 鍐呭祵鍥剧墖锛堝惈浣嶇疆淇℃伅 + EMF/WMF 杞?PNG锛?*/
 async function extractExcelImages(url: string) {
   try {
     const imgUrl = url.replace(/\?inline=true$/, '') + '/excel-images'

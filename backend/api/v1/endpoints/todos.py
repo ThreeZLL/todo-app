@@ -18,6 +18,7 @@ from backend.core.access import check_todo_access
 from backend.core.config import settings
 from backend.core.database import get_db
 from backend.core.deps import get_current_user
+from backend.core.uploads import read_validated_uploads
 from backend.core.exceptions import VersionConflictError
 from backend.crud import permission as permission_crud
 from backend.crud import todo as crud
@@ -49,6 +50,7 @@ router = APIRouter(
 )
 
 DbDep = Annotated[AsyncSession, Depends(get_db)]
+_DOC_CONVERSION_SEMAPHORE = asyncio.Semaphore(settings.max_conversion_concurrency)
 
 
 async def _can_manage_work_type(db: AsyncSession, todo: Todo, current_user: User) -> bool:
@@ -394,10 +396,7 @@ async def add_progress(
             detail="您没有权限为此任务记录进展",
         )
 
-    file_list: list[tuple[bytes, str]] = []
-    for f in files:
-        if f and f.filename:
-            file_list.append((await f.read(), f.filename))
+    file_list = await read_validated_uploads(files)
     try:
         log = await crud.add_progress_log(
             db, todo_id, ProgressLogCreate(content=content),
@@ -442,10 +441,7 @@ async def update_progress(
             detail="您没有权限编辑此任务的进度日志",
         )
 
-    file_list: list[tuple[bytes, str]] = []
-    for f in files:
-        if f and f.filename:
-            file_list.append((await f.read(), f.filename))
+    file_list = await read_validated_uploads(files)
     try:
         log = await crud.update_progress_log(
             db, log_id, ProgressLogUpdate(content=content),
@@ -682,7 +678,8 @@ async def preview_doc_as_html(
             status_code=status.HTTP_400_BAD_REQUEST, detail="仅支持 .doc 格式"
         )
     try:
-        html = await asyncio.to_thread(_convert_doc_to_html, str(file_path))
+        async with _DOC_CONVERSION_SEMAPHORE:
+            html = await asyncio.to_thread(_convert_doc_to_html, str(file_path))
         return HTMLResponse(content=html)
     except Exception as e:
         raise HTTPException(
@@ -1019,7 +1016,7 @@ async def generate_weekly_summary(body: WeeklySummaryRequest) -> WeeklySummaryRe
 {body.report_text}"""
 
     payload = {
-        "model": "deepseek-chat",
+        "model": "deepseek-v4-pro",
         "messages": [{"role": "user", "content": prompt}],
         "temperature": 0.7,
         "max_tokens": 2000,

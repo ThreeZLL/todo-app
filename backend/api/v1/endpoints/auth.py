@@ -2,9 +2,10 @@
 
 import time
 
-from fastapi import APIRouter, Depends, HTTPException, Request, status
+from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from backend.core.config import settings
 from backend.core.database import get_db
 from backend.core.deps import get_current_user
 from backend.core.security import (
@@ -68,6 +69,22 @@ router = APIRouter(prefix="/api/v1/auth", tags=["认证"])
 _RATE_BUCKETS: dict[str, list[float]] = {}
 
 
+def _set_refresh_cookie(response: Response, refresh_token: str) -> None:
+    response.set_cookie(
+        key=settings.refresh_cookie_name,
+        value=refresh_token,
+        max_age=settings.refresh_token_expire_days * 24 * 60 * 60,
+        httponly=True,
+        secure=settings.auth_cookie_secure or not settings.debug,
+        samesite="lax",
+        path="/api/v1/auth",
+    )
+
+
+def _clear_refresh_cookie(response: Response) -> None:
+    response.delete_cookie(key=settings.refresh_cookie_name, path="/api/v1/auth")
+
+
 def _client_key(request: Request, scope: str) -> str:
     host = request.client.host if request.client else "unknown"
     return f"{scope}:{host}"
@@ -101,6 +118,7 @@ async def get_captcha(request: Request) -> CaptchaResponse:
 async def login(
     login_data: LoginRequest,
     request: Request,
+    response: Response,
     db: AsyncSession = Depends(get_db),
 ) -> TokenResponse:
     """用户登录，校验验证码和密码后返回 JWT 令牌。
@@ -141,13 +159,14 @@ async def login(
     # 3. 生成令牌
     access_token = create_access_token(user.id, user.username)
     refresh_token = create_refresh_token(user.id, user.username)
+    _set_refresh_cookie(response, refresh_token)
 
     # 4. 构建包含权限的用户响应
     user_response, permissions = await _build_user_response(db, user)
 
     return TokenResponse(
         access_token=access_token,
-        refresh_token=refresh_token,
+        refresh_token="",
         user=user_response,
         permissions=permissions,
     )
@@ -155,53 +174,47 @@ async def login(
 
 @router.post("/refresh", response_model=TokenResponse, summary="刷新令牌")
 async def refresh_token(
-    refresh_data: RefreshRequest,
+    response: Response,
+    refresh_data: RefreshRequest | None = None,
+    refresh_cookie: str | None = Cookie(default=None, alias=settings.refresh_cookie_name),
     db: AsyncSession = Depends(get_db),
 ) -> TokenResponse:
-    """使用 refresh_token 获取新的 access_token。
+    """使用 HttpOnly refresh cookie 或兼容旧请求体刷新 access token。"""
+    token = refresh_data.refresh_token if refresh_data else None
+    token = token or refresh_cookie
+    if not token:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="刷新令牌缺失")
 
-    Args:
-        refresh_data: 包含 refresh_token 的请求。
-        db: 异步数据库会话。
-
-    Returns:
-        新的令牌对和用户信息。
-
-    Raises:
-        HTTPException: 401 刷新令牌无效。
-    """
-    payload = decode_token(refresh_data.refresh_token)
+    payload = decode_token(token)
     if payload is None or payload.get("type") != "refresh":
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="刷新令牌无效或已过期",
-        )
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="刷新令牌无效或已过期")
 
     user_id_str = payload.get("sub")
     if not user_id_str:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="刷新令牌载荷无效",
-        )
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="刷新令牌载荷无效")
 
     user = await user_crud.get_user_by_id(db, int(user_id_str))
     if user is None or not user.is_active:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="用户不存在或已禁用",
-        )
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="用户不存在或已禁用")
 
     new_access_token = create_access_token(user.id, user.username)
     new_refresh_token = create_refresh_token(user.id, user.username)
+    _set_refresh_cookie(response, new_refresh_token)
 
     user_response, permissions = await _build_user_response(db, user)
-
     return TokenResponse(
         access_token=new_access_token,
-        refresh_token=new_refresh_token,
+        refresh_token="",
         user=user_response,
         permissions=permissions,
     )
+
+
+@router.post("/logout", summary="退出登录")
+async def logout(response: Response) -> dict:
+    """清理 HttpOnly refresh cookie。"""
+    _clear_refresh_cookie(response)
+    return {"success": True}
 
 
 @router.get("/me", response_model=UserResponse, summary="获取当前用户信息")

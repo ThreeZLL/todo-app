@@ -24,7 +24,7 @@ export const useTodoStore = defineStore('todo', () => {
 
   const PAGE_SIZE = 12
   const PAGE_SIZE_ONGOING = 18
-  const WEEK_DAYS = ['', '周一', '周二', '周三', '周四', '周五', '周六', '周日', '持续跟进']
+  const WEEK_DAYS = ['', '周一', '周二', '周三', '周四', '周五', '周六', '周日', '持续跟进', '偶尔关注']
 
   const pendingCount = computed(() => tasks.value.filter((t) => !t.hidden && t.status === 'pending' && !t.completed).length)
   const activeCount = computed(() => tasks.value.filter((t) => !t.hidden && t.status === 'active' && !t.completed).length)
@@ -236,6 +236,7 @@ export const useTodoStore = defineStore('todo', () => {
 
   function setWeek(week: number): void {
     currentWeek.value = week
+    advancedFilters.value.keyword = ''
     currentPage.value = 1
   }
 

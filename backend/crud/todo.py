@@ -11,6 +11,7 @@ from sqlalchemy.orm import selectinload
 from backend.core.database import AsyncSessionLocal
 
 from backend.core.config import settings
+from backend.core.uploads import get_upload_dir
 from backend.core.exceptions import VersionConflictError
 from backend.models.todo import ProgressLog, ProgressLogAttachment, Todo, TodoAssignee, TodoOperationLog
 from backend.models.user import User
@@ -23,7 +24,7 @@ from backend.schemas.todo import (
     TodoUpdate,
 )
 
-WEEK_DAYS = ["", "周一", "周二", "周三", "周四", "周五", "周六", "周日", "持续跟进"]
+WEEK_DAYS = ["", "周一", "周二", "周三", "周四", "周五", "周六", "周日", "持续跟进", "偶尔关注"]
 
 # 允许上传的文件扩展名
 ALLOWED_EXTENSIONS = {
@@ -65,9 +66,7 @@ def _add_operation_log(
 
 def _ensure_upload_dir() -> Path:
     """确保附件存储目录存在，返回目录 Path 对象。"""
-    upload_path = Path(settings.upload_dir)
-    upload_path.mkdir(parents=True, exist_ok=True)
-    return upload_path
+    return get_upload_dir()
 
 
 def _save_upload_file(file_bytes: bytes, original_name: str) -> tuple[str, str, str]:
@@ -236,7 +235,7 @@ async def create_todo(
     db.add(todo)
     await db.flush()
 
-    await db.refresh(todo, ["progress_logs"])
+    await db.refresh(todo, ["progress_logs", "work_type"])
     return todo
 
 
@@ -678,7 +677,10 @@ async def get_weekly_report_data(db: AsyncSession) -> dict:
     active_result = await db.execute(
         select(Todo)
         .where(Todo.status == "active", Todo.completed == False)  # noqa: E712
-        .options(selectinload(Todo.progress_logs).selectinload(ProgressLog.attachments))
+        .options(
+            selectinload(Todo.progress_logs).selectinload(ProgressLog.attachments),
+            selectinload(Todo.work_type),
+        )
     )
     active_todos = list(active_result.scalars().all())
 
@@ -690,7 +692,10 @@ async def get_weekly_report_data(db: AsyncSession) -> dict:
             Todo.completed_at >= datetime.combine(week_start, datetime.min.time()),
             Todo.completed_at <= datetime.combine(week_end, datetime.max.time()),
         )
-        .options(selectinload(Todo.progress_logs).selectinload(ProgressLog.attachments))
+        .options(
+            selectinload(Todo.progress_logs).selectinload(ProgressLog.attachments),
+            selectinload(Todo.work_type),
+        )
     )
     completed_todos = list(completed_result.scalars().all())
 
@@ -701,6 +706,7 @@ async def get_weekly_report_data(db: AsyncSession) -> dict:
             "text": t.text,
             "week_day": t.week_day,
             "week_day_label": WEEK_DAYS[t.week_day] if t.week_day else "持续跟进",
+            "work_type_name": t.work_type.name if t.work_type else None,
             "started_at": t.started_at,
             "progress_logs": [
                 {"id": l.id, "todo_id": l.todo_id, "content": l.content, "created_at": l.created_at}

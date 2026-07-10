@@ -22,7 +22,7 @@ router = APIRouter(prefix="/api/v1/roles", tags=["角色管理"])
 @router.get("/", summary="获取角色列表", response_model=list[RoleResponse])
 async def get_roles(
     db: AsyncSession = Depends(get_db),
-    _current_user: User = Depends(get_current_user),
+    _current_user: User = Depends(require_permission("role:manage")),
 ) -> list[RoleResponse]:
     """获取所有角色列表。"""
     roles = await role_crud.get_all_roles(db)
@@ -156,7 +156,7 @@ async def delete_role(
 async def get_role_permissions(
     role_id: int,
     db: AsyncSession = Depends(get_db),
-    _current_user: User = Depends(get_current_user),
+    _current_user: User = Depends(require_permission("role:manage")),
 ) -> list[int]:
     """获取角色已分配的权限 ID 列表。"""
     role = await role_crud.get_role_by_id(db, role_id)

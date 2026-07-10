@@ -1,4 +1,4 @@
-"""FastAPI 应用工厂模块，集中注册路由、中间件和异常处理器。"""
+﻿"""FastAPI application factory."""
 
 import asyncio
 import logging
@@ -8,12 +8,19 @@ from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from backend.api.v1.endpoints.ai_weekly_summary import router as ai_summary_router
 from backend.api.v1.endpoints.auth import router as auth_router
+from backend.api.v1.endpoints.digital_project_outcomes import router as digital_project_outcomes_router
+from backend.api.v1.endpoints.digital_projects import progress_router as project_progress_types_router
+from backend.api.v1.endpoints.digital_projects import router as digital_projects_router
+from backend.api.v1.endpoints.digital_projects import type_router as project_types_router
+from backend.api.v1.endpoints.digital_projects import unit_router as construction_units_router
 from backend.api.v1.endpoints.organizations import router as organizations_router
 from backend.api.v1.endpoints.pdf_tools import router as pdf_router
 from backend.api.v1.endpoints.permissions import router as permissions_router
+from backend.api.v1.endpoints.python_learning import router as python_learning_router
 from backend.api.v1.endpoints.quick_links import router as quick_links_router
 from backend.api.v1.endpoints.roles import router as roles_router
 from backend.api.v1.endpoints.todos import router as todos_router
@@ -32,21 +39,17 @@ LEGACY_INDEX = PROJECT_ROOT / "index.html"
 
 
 def _frontend_index_path() -> Path:
-    """优先返回构建后的前端入口，兼容旧版根目录 index.html。"""
+    """Return the built frontend index, falling back to the legacy root index."""
     if FRONTEND_INDEX.exists():
         return FRONTEND_INDEX
     return LEGACY_INDEX
 
 
 def create_app() -> FastAPI:
-    """创建并配置 FastAPI 应用实例。
-
-    Returns:
-        配置完成的 FastAPI 应用。
-    """
+    """Create and configure the FastAPI application."""
     app = FastAPI(
         title="Todo App API",
-        description="待办事项管理系统 API，支持任务管理、进度跟踪和 AI 周报生成。",
+        description="Todo management API with task tracking, weekly reports, tools, and learning modules.",
         version="2.0.0",
         docs_url="/api/docs" if (settings.debug or settings.enable_api_docs) else None,
         redoc_url="/api/redoc" if (settings.debug or settings.enable_api_docs) else None,
@@ -54,15 +57,15 @@ def create_app() -> FastAPI:
 
     @app.on_event("startup")
     async def run_startup_migrations() -> None:
-        """执行轻量迁移，但不阻塞验证码、登录等基础页面启动。"""
+        """Run lightweight idempotent startup migrations."""
         if not settings.debug and settings.uses_default_secret:
             raise RuntimeError("SECRET_KEY must be changed to a strong random value before production startup")
         try:
             await asyncio.wait_for(ensure_task_management_schema(), timeout=8)
-        except Exception as exc:  # pragma: no cover - 启动环境问题只记录，不阻断应用
-            logger.warning("启动迁移未完成，应用继续启动：%s", exc)
+        except Exception as exc:  # pragma: no cover - startup environment issues are logged only
+            logger.warning("Startup migration did not complete; application will continue: %s", exc)
 
-    # ===== 中间件注册（外到内） =====
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.trusted_hosts)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=["*"] if settings.debug else settings.cors_origins,
@@ -93,15 +96,17 @@ def create_app() -> FastAPI:
         )
         return response
 
-    # ===== 路由注册 =====
-    # 认证路由（无需鉴权）
     app.include_router(auth_router)
-    # 业务路由（需鉴权）
     app.include_router(todos_router)
     app.include_router(weekly_router)
     app.include_router(pdf_router)
+    app.include_router(python_learning_router)
     app.include_router(quick_links_router)
-    # RBAC 管理路由（需鉴权 + 权限校验）
+    app.include_router(digital_projects_router)
+    app.include_router(digital_project_outcomes_router)
+    app.include_router(construction_units_router)
+    app.include_router(project_progress_types_router)
+    app.include_router(project_types_router)
     app.include_router(organizations_router)
     app.include_router(roles_router)
     app.include_router(permissions_router)
@@ -109,26 +114,23 @@ def create_app() -> FastAPI:
     app.include_router(ai_summary_router)
     app.include_router(work_types_router)
 
-    # ===== 全局异常处理 =====
     @app.exception_handler(Exception)
     async def global_exception_handler(request: Request, exc: Exception) -> JSONResponse:
-        """捕获未处理异常，返回统一格式错误响应。"""
+        """Return a stable response for unhandled exceptions."""
         return JSONResponse(
             status_code=500,
             content={
                 "success": False,
-                "message": "服务器内部错误",
+                "message": "Internal server error",
                 "error": str(exc) if settings.debug else "INTERNAL_ERROR",
             },
         )
 
-    # ===== 健康检查 =====
-    @app.get("/health", tags=["系统"], summary="健康检查")
+    @app.get("/health", tags=["system"], summary="Health check")
     async def health_check() -> dict:
-        """返回服务健康状态。"""
+        """Return application health."""
         return {"status": "healthy", "version": "2.0.0"}
 
-    # ===== 静态文件 & 前端入口 =====
     images_dir = PROJECT_ROOT / "images"
     if images_dir.exists():
         app.mount("/images", StaticFiles(directory=images_dir), name="images")
@@ -137,12 +139,12 @@ def create_app() -> FastAPI:
 
     @app.get("/", include_in_schema=False)
     async def serve_frontend() -> FileResponse:
-        """服务前端入口页面。"""
+        """Serve the frontend entry page."""
         return FileResponse(_frontend_index_path())
 
     @app.get("/{full_path:path}", include_in_schema=False)
     async def serve_static(full_path: str) -> FileResponse:
-        """服务前端静态文件，支持前端路由刷新。"""
+        """Serve built frontend files and support client-side routing refreshes."""
         if full_path.startswith("api"):
             return JSONResponse(status_code=404, content={"detail": "Not Found"})
 

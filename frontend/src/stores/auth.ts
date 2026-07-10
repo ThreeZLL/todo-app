@@ -4,20 +4,16 @@ import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import * as authApi from '@/api/auth'
 import type { UserInfo } from '@/api/auth'
+import { setAccessToken } from '@/api/session'
 import { usePermissionStore } from '@/stores/permission'
 
 export const useAuthStore = defineStore('auth', () => {
-  // ===== State =====
-  const accessToken = ref<string | null>(localStorage.getItem('access_token'))
-  const refreshJwt = ref<string | null>(localStorage.getItem('refresh_token'))
+  const accessToken = ref<string | null>(null)
   const user = ref<UserInfo | null>(null)
   const initialized = ref(false)
   let initializing: Promise<void> | null = null
 
-  // ===== Getters =====
   const isAuthenticated = computed(() => !!accessToken.value)
-
-  // ===== Actions =====
 
   function syncPermissions(currentUser: UserInfo, permissions?: string[]): void {
     const permStore = usePermissionStore()
@@ -28,7 +24,14 @@ export const useAuthStore = defineStore('auth', () => {
     permStore.setPermissions(perms)
   }
 
-  /** 用户登录 */
+  function clearLocalAuth(): void {
+    accessToken.value = null
+    setAccessToken(null)
+    user.value = null
+    const permStore = usePermissionStore()
+    permStore.clear()
+  }
+
   async function login(
     username: string,
     password: string,
@@ -37,33 +40,27 @@ export const useAuthStore = defineStore('auth', () => {
   ): Promise<void> {
     const tokenData = await authApi.login(username, password, captchaId, captchaText)
     accessToken.value = tokenData.access_token
-    refreshJwt.value = tokenData.refresh_token
+    setAccessToken(tokenData.access_token)
     user.value = tokenData.user
     initialized.value = true
-    localStorage.setItem('access_token', tokenData.access_token)
-    localStorage.setItem('refresh_token', tokenData.refresh_token)
     syncPermissions(tokenData.user, tokenData.permissions)
   }
 
-  /** 刷新 access_token，成功返回 true */
   async function refreshAccessToken(): Promise<boolean> {
-    if (!refreshJwt.value) return false
     try {
-      const tokenData = await authApi.refreshToken(refreshJwt.value)
+      const tokenData = await authApi.refreshToken()
       accessToken.value = tokenData.access_token
-      refreshJwt.value = tokenData.refresh_token
+      setAccessToken(tokenData.access_token)
       user.value = tokenData.user
       initialized.value = true
-      localStorage.setItem('access_token', tokenData.access_token)
-      localStorage.setItem('refresh_token', tokenData.refresh_token)
       syncPermissions(tokenData.user, tokenData.permissions)
       return true
     } catch {
+      clearLocalAuth()
       return false
     }
   }
 
-  /** 获取当前用户信息（用于页面刷新后恢复） */
   async function fetchCurrentUser(): Promise<void> {
     if (!accessToken.value) return
     try {
@@ -74,7 +71,6 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  /** 初始化登录态，确保页面渲染前用户和权限已恢复 */
   async function initializeAuth(): Promise<void> {
     if (initialized.value) return
     if (initializing) {
@@ -84,10 +80,11 @@ export const useAuthStore = defineStore('auth', () => {
 
     initializing = (async () => {
       if (!accessToken.value) {
-        const permStore = usePermissionStore()
-        permStore.clear()
-        initialized.value = true
-        return
+        const refreshed = await refreshAccessToken()
+        if (!refreshed) {
+          initialized.value = true
+          return
+        }
       }
 
       await fetchCurrentUser()
@@ -101,21 +98,14 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
-  /** 退出登录 */
   function logout(): void {
-    accessToken.value = null
-    refreshJwt.value = null
-    user.value = null
+    clearLocalAuth()
     initialized.value = true
-    localStorage.removeItem('access_token')
-    localStorage.removeItem('refresh_token')
-    const permStore = usePermissionStore()
-    permStore.clear()
+    void authApi.logout().catch(() => undefined)
   }
 
   return {
     accessToken,
-    refreshJwt,
     user,
     initialized,
     isAuthenticated,

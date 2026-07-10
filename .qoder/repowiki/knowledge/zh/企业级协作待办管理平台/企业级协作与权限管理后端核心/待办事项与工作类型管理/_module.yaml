@@ -1,0 +1,17 @@
+schema_version: 1
+module_path: backend/todos_work_types
+title: 待办事项与工作类型管理
+scope:
+    - backend/api/v1/endpoints/todos.py
+    - backend/api/v1/endpoints/work_types.py
+    - backend/crud/todo.py
+    - backend/crud/work_type.py
+    - backend/models/todo.py
+    - backend/models/work_type.py
+    - backend/schemas/todo.py
+    - backend/schemas/work_type.py
+source_files: []
+depends_on: []
+related_to:
+    - path: backend/organizations_roles_permissions
+    - path: frontend/todo_worktype

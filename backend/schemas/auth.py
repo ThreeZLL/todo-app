@@ -43,7 +43,7 @@ class TokenResponse(BaseModel):
     """登录成功返回的 Token 响应。"""
 
     access_token: str = Field(..., description="访问令牌")
-    refresh_token: str = Field(..., description="刷新令牌")
+    refresh_token: str | None = Field(default=None, description="刷新令牌")
     token_type: str = Field(default="bearer", description="令牌类型")
     user: UserResponse = Field(..., description="用户信息")
     permissions: list[str] = Field(default_factory=list, description="权限编码列表")
@@ -52,7 +52,7 @@ class TokenResponse(BaseModel):
 class RefreshRequest(BaseModel):
     """刷新令牌请求。"""
 
-    refresh_token: str = Field(..., description="刷新令牌")
+    refresh_token: str | None = Field(default=None, description="刷新令牌")
 
 
 class CaptchaResponse(BaseModel):

@@ -1,0 +1,16 @@
+schema_version: 1
+module_path: frontend/todo_worktype
+title: 工作类型与任务协作管理
+scope:
+    - frontend/src/views/WorkTypeManagementView.vue
+    - frontend/src/api/todo.ts
+    - frontend/src/stores/todo.ts
+    - frontend/src/types/todo.ts
+    - frontend/src/components/TodoApp.vue
+    - frontend/src/components/TaskList.vue
+source_files: []
+depends_on: []
+related_to:
+    - path: backend/ai_quicklinks_pdf
+    - path: backend/todos_work_types
+    - path: frontend/shared_infra

@@ -1,7 +1,8 @@
-<script setup lang="ts">
+﻿<script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { diffWordsWithSpace } from 'diff'
 import { showToast } from '@/composables/useToast'
+import * as mammoth from 'mammoth'
 
 type Side = 'left' | 'right'
 type SegmentType = 'same' | 'added' | 'removed'
@@ -83,7 +84,6 @@ async function readFile(file: File, side: Side) {
   try {
     let text: string
     if (ext === '.docx') {
-      const mammoth = await import('mammoth')
       const result = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() })
       text = result.value
     } else {
@@ -164,8 +164,7 @@ function lineSimilarity(left: string, right: string) {
 }
 
 /**
- * 以左侧基准行顺序为主，通过文本相似度做全局对齐。
- * 新增和删除行会生成空位，避免后续内容整体错行。
+ * 以左侧基准行顺序为主，通过文本相似度做全局对齐。新增和删除行会生成空位，避免后续内容整体错行。
  */
 function alignChangedLines(leftLines: string[], rightLines: string[]): AlignedLine[] {
   const leftCount = leftLines.length
@@ -300,7 +299,7 @@ function resetAll() {
     <div class="compare-intro">
       <div>
         <h3>Word 文档比对</h3>
-        <p>左侧为主版本（基准），对应内容将在同一横行显示。</p>
+        <p>左侧为主版本（基准），对应内容将会在同一横行显示。</p>
       </div>
       <div class="compare-legend">
         <span><i class="legend-dot removed"></i>删除</span>
@@ -330,8 +329,8 @@ function resetAll() {
         </header>
         <input ref="leftInput" type="file" hidden accept=".docx,.doc,.txt" @change="onFileSelect($event, 'left')" />
         <div v-if="leftFileName" class="file-chip">{{ leftFileName }}</div>
-        <div v-if="leftLoading" class="pane-loading">正在读取文档…</div>
-        <textarea v-else v-model="leftText" placeholder="拖入 .docx 文件，或在此粘贴主版本文字…" spellcheck="false"></textarea>
+        <div v-if="leftLoading" class="pane-loading">正在读取文档...</div>
+        <textarea v-else v-model="leftText" placeholder="拖入 .docx 文件，或在此粘贴主版本文字" spellcheck="false"></textarea>
         <div v-if="leftDragging" class="drop-mask">松开以读取文档</div>
       </article>
 
@@ -352,8 +351,8 @@ function resetAll() {
         </header>
         <input ref="rightInput" type="file" hidden accept=".docx,.doc,.txt" @change="onFileSelect($event, 'right')" />
         <div v-if="rightFileName" class="file-chip">{{ rightFileName }}</div>
-        <div v-if="rightLoading" class="pane-loading">正在读取文档…</div>
-        <textarea v-else v-model="rightText" placeholder="拖入 .docx 文件，或在此粘贴需要对比的文字…" spellcheck="false"></textarea>
+        <div v-if="rightLoading" class="pane-loading">正在读取文档...</div>
+        <textarea v-else v-model="rightText" placeholder="拖入 .docx 文件，或在此粘贴需要对比的文字" spellcheck="false"></textarea>
         <div v-if="rightDragging" class="drop-mask">松开以读取文档</div>
       </article>
     </div>
@@ -517,3 +516,4 @@ function resetAll() {
   .compare-btn { flex: 1; }
 }
 </style>
+

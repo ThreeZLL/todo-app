@@ -89,7 +89,7 @@ class TodoUpdate(BaseModel):
     """更新待办事项的请求体（所有字段均可选）。"""
     text: str | None = Field(None, min_length=1, max_length=500, description="任务内容")
     completed: bool | None = Field(None, description="是否完成")
-    week_day: int | None = Field(None, ge=1, le=8, description="分配星期（1=周一，7=周日，8=持续跟进）")
+    week_day: int | None = Field(None, ge=1, le=9, description="分配星期（1=周一，7=周日，8=持续跟进，9=偶尔关注）")
     hidden: bool | None = Field(None, description="是否隐藏")
     status: str | None = Field(None, pattern="^(pending|active)$", description="任务状态")
     priority: int | None = Field(None, ge=1, description="优先级")
@@ -148,6 +148,7 @@ class WeeklyTodoItem(BaseModel):
     text: str
     week_day: int | None
     week_day_label: str
+    work_type_name: str | None = None
     started_at: datetime | None
     completed_at: datetime | None = None
     progress_logs: list[ProgressLogResponse] = []

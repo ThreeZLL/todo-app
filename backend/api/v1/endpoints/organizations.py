@@ -22,7 +22,7 @@ router = APIRouter(prefix="/api/v1/organizations", tags=["机构管理"])
 @router.get("/", summary="获取机构树", response_model=list[OrganizationTreeItem])
 async def get_organization_tree(
     db: AsyncSession = Depends(get_db),
-    _current_user: User = Depends(get_current_user),
+    _current_user: User = Depends(require_permission("org:manage")),
 ) -> list[OrganizationTreeItem]:
     """获取机构树（公司列表，每个公司下挂部门）。"""
     companies = await org_crud.get_organization_tree(db)
@@ -52,7 +52,7 @@ async def get_organization_tree(
 @router.get("/all", summary="获取所有机构（扁平列表）", response_model=list[OrganizationTreeItem])
 async def get_all_organizations(
     db: AsyncSession = Depends(get_db),
-    _current_user: User = Depends(get_current_user),
+    _current_user: User = Depends(require_permission("org:manage")),
 ) -> list[OrganizationTreeItem]:
     """获取所有机构（扁平列表，用于下拉选择）。"""
     orgs = await org_crud.get_all_organizations(db)

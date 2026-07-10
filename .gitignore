@@ -44,3 +44,7 @@ uploads/
 
 # Node dependencies
 node_modules/
+
+# Local tooling caches and working backups
+.npm-cache/
+backups/

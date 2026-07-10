@@ -3,6 +3,7 @@
 // 注意：不走 http.ts 拦截器，需手动注入 Authorization 头
 
 import axios from 'axios'
+import { getAccessToken } from './session'
 
 /** PDF 转换参数 */
 export interface PdfConvertParams {
@@ -14,7 +15,7 @@ export interface PdfConvertParams {
 
 /** 从 localStorage 读取 access_token，拼装 Authorization 头 */
 function buildAuthHeaders(): Record<string, string> {
-  const token = localStorage.getItem('access_token')
+  const token = getAccessToken()
   return token ? { Authorization: `Bearer ${token}` } : {}
 }
 

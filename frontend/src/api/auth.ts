@@ -20,7 +20,7 @@ export interface UserInfo {
 /** 登录响应 Token */
 export interface TokenResponse {
   access_token: string
-  refresh_token: string
+  refresh_token?: string
   token_type: string
   user: UserInfo
   permissions: string[]
@@ -55,11 +55,14 @@ export async function login(
 }
 
 /** 刷新令牌 */
-export async function refreshToken(refreshToken: string): Promise<TokenResponse> {
-  const response = await http.post<TokenResponse>('/auth/refresh', {
-    refresh_token: refreshToken,
-  })
+export async function refreshToken(): Promise<TokenResponse> {
+  const response = await http.post<TokenResponse>('/auth/refresh')
   return response.data
+}
+
+/** 退出登录，清理 HttpOnly refresh cookie */
+export async function logout(): Promise<void> {
+  await http.post('/auth/logout')
 }
 
 /** 获取当前用户信息 */

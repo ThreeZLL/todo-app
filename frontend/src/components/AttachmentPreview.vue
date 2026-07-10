@@ -1,16 +1,17 @@
 <script setup lang="ts">
+import { getAccessToken } from '@/api/session'
 /**
  * 附件在线预览弹框
- * 支持：PDF（iframe）、图片（img）、Word(.docx，mammoth.js）、Excel(.xlsx/.csv，xlsx.js）
- * 不支持的格式提示下载
+ * 支持：PDF、图片、Word、Excel/CSV
  */
 import { ref, computed, watch, onBeforeUnmount, nextTick } from 'vue'
+import * as mammoth from 'mammoth'
 
 interface Props {
   visible: boolean
-  url: string          // 文件请求 URL（inline=true）
+  url: string
   fileName: string
-  fileType: string     // 文件扩展名（小写）
+  fileType: string
 }
 
 const props = defineProps<Props>()
@@ -18,22 +19,21 @@ const emit = defineEmits<{
   (e: 'close'): void
 }>()
 
-// ---- 解析状态 ----
+// ---- 瑙ｆ瀽鐘舵€?----
 const loading = ref(false)
 const errorMsg = ref('')
-const wordHtml = ref('')                          // mammoth 转出的 HTML
-const excelSheets = ref<{ name: string; rows: string[][]; startRow: number; startCol: number }[]>([])  // xlsx 解析的多 sheet
+const wordHtml = ref('')                          // mammoth 杞嚭鐨?HTML
+const excelSheets = ref<{ name: string; rows: string[][]; startRow: number; startCol: number }[]>([])  // xlsx 瑙ｆ瀽鐨勫 sheet
 const activeSheet = ref(0)
 const excelImageMap = ref<Record<string, { name: string; url: string }>>({})  // key: "sheetIdx_row_col"
-const excelUnplacedImages = ref<{ name: string; url: string }[]>([])  // 未定位的图片
+const excelUnplacedImages = ref<{ name: string; url: string }[]>([])  // 鏈畾浣嶇殑鍥剧墖
 const excelColumnWidths = ref<Record<number, number[]>>({})
 const excelFillWidth = ref(true)
 const excelViewportWidth = ref(0)
 const excelScrollRef = ref<HTMLElement | null>(null)
-const lightboxUrl = ref('')  // 大图灯箱
+const lightboxUrl = ref('')  // 澶у浘鐏
 const isFullscreen = ref(false)
 
-// 用于 iframe / img 预览的 blob URL（PDF / 图片需走带认证的 fetch 后转 blob）
 const blobUrl = ref('')
 
 const EXCEL_MIN_COL_WIDTH = 72
@@ -51,7 +51,7 @@ type ExcelResizeState = {
 const excelResizeState = ref<ExcelResizeState | null>(null)
 let excelResizeObserver: ResizeObserver | null = null
 
-/** 释放上一个 blobUrl */
+/** 閲婃斁涓婁竴涓?blobUrl */
 function revokeBlobUrl() {
   if (blobUrl.value) {
     URL.revokeObjectURL(blobUrl.value)
@@ -73,15 +73,15 @@ function toggleExcelFillWidth(): void {
   nextTick(updateExcelViewportWidth)
 }
 
-/** 带认证的 fetch：从 localStorage 读取 access_token 并注入 Authorization 头 */
+/** 甯﹁璇佺殑 fetch锛氫粠 localStorage 璇诲彇 access_token 骞舵敞鍏?Authorization 澶?*/
 async function authFetch(input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> {
-  const token = localStorage.getItem('access_token')
+  const token = getAccessToken()
   const headers = new Headers(init.headers || {})
   if (token) headers.set('Authorization', `Bearer ${token}`)
   return fetch(input, { ...init, headers })
 }
 
-/** 当前 sheet 的最大列数 */
+/** 褰撳墠 sheet 鐨勬渶澶у垪鏁?*/
 const excelColCount = computed(() => {
   const sheet = excelSheets.value[activeSheet.value]
   if (!sheet) return 0
@@ -90,17 +90,17 @@ const excelColCount = computed(() => {
 
 const canToggleFullscreen = computed(() => ['doc', 'docx', 'xlsx', 'xls', 'csv'].includes(props.fileType))
 
-// ---- 单元格选中 ----
+// ---- 鍗曞厓鏍奸€変腑 ----
 const selectedRow = ref(-1)
 const selectedCol = ref(-1)
 
-/** 选中单元格地址（如 A1） */
+/** 閫変腑鍗曞厓鏍煎湴鍧€锛堝 A1锛?*/
 const selectedAddr = computed(() => {
   if (selectedRow.value < 0 || selectedCol.value < 0) return ''
   return colToLetter(selectedCol.value) + (selectedRow.value + 1)
 })
 
-/** 选中单元格内容 */
+/** 閫変腑鍗曞厓鏍煎唴瀹?*/
 const selectedContent = computed(() => {
   if (selectedRow.value < 0 || selectedCol.value < 0) return ''
   const sheet = excelSheets.value[activeSheet.value]
@@ -108,7 +108,7 @@ const selectedContent = computed(() => {
   return row ? String(row[selectedCol.value] ?? '') : ''
 })
 
-/** 切换 sheet 时重置选中 */
+/** 鍒囨崲 sheet 鏃堕噸缃€変腑 */
 function switchSheet(idx: number) {
   activeSheet.value = idx
   selectedRow.value = -1
@@ -204,13 +204,13 @@ function startExcelColumnResize(e: MouseEvent, colIndex: number): void {
   window.addEventListener('mouseup', stopExcelColumnResize)
 }
 
-/** 选中指定单元格 */
+/** 閫変腑鎸囧畾鍗曞厓鏍?*/
 function selectCell(ri: number, ci: number) {
   selectedRow.value = ri
   selectedCol.value = ci
 }
 
-/** 键盘导航（方向键 / Tab / Enter） */
+/** 閿洏瀵艰埅锛堟柟鍚戦敭 / Tab / Enter锛?*/
 function onExcelKeydown(e: KeyboardEvent) {
   if (selectedRow.value < 0) return
   const maxRow = (excelSheets.value[activeSheet.value]?.rows.length ?? 1) - 1
@@ -251,7 +251,7 @@ function onExcelKeydown(e: KeyboardEvent) {
   if (handled) e.preventDefault()
 }
 
-/** 列序号转 Excel 字母（0→A, 25→Z, 26→AA …） */
+/** 鍒楀簭鍙疯浆 Excel 瀛楁瘝锛?鈫扐, 25鈫抁, 26鈫扐A 鈥︼級 */
 function colToLetter(col: number): string {
   let result = ''
   let n = col
@@ -262,8 +262,8 @@ function colToLetter(col: number): string {
   return result
 }
 
-// ---- 工具函数 ----
-/** 判断是否可在线预览 */
+// ---- 宸ュ叿鍑芥暟 ----
+/** 鍒ゆ柇鏄惁鍙湪绾块瑙?*/
 function canPreview(ext: string): boolean {
   return ['pdf', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'doc', 'docx', 'xlsx', 'xls', 'csv'].includes(ext)
 }
@@ -283,32 +283,30 @@ function sanitizeHtml(html: string): string {
   return doc.body.innerHTML
 }
 
-/** 判断单元格值是否为数字（用于右对齐） */
+/** 鍒ゆ柇鍗曞厓鏍煎€兼槸鍚︿负鏁板瓧锛堢敤浜庡彸瀵归綈锛?*/
 function isNumeric(val: unknown): boolean {
   if (val === '' || val === null || val === undefined) return false
   const s = String(val).trim()
   if (s === '') return false
-  // 排除百分比、日期等易误判格式
-  if (/[/%a-zA-Z年月日时分秒]/.test(s)) return false
+  // 鎺掗櫎鐧惧垎姣斻€佹棩鏈熺瓑鏄撹鍒ゆ牸寮?  if (/[/%a-zA-Z骞存湀鏃ユ椂鍒嗙]/.test(s)) return false
   const num = Number(s.replace(/,/g, ''))
   return !isNaN(num) && isFinite(num)
 }
 
-/** 获取文件 ArrayBuffer（带认证） */
+/** 鑾峰彇鏂囦欢 ArrayBuffer锛堝甫璁よ瘉锛?*/
 async function fetchBuffer(url: string): Promise<ArrayBuffer> {
   const resp = await authFetch(url)
-  if (!resp.ok) throw new Error(`请求失败 ${resp.status}`)
+  if (!resp.ok) throw new Error(`璇锋眰澶辫触 ${resp.status}`)
   return resp.arrayBuffer()
 }
 
-// ---- Word 解析 ----
+// ---- Word 瑙ｆ瀽 ----
 async function loadWord(url: string) {
   loading.value = true
   errorMsg.value = ''
   wordHtml.value = ''
   try {
     const buf = await fetchBuffer(url)
-    const mammoth = await import('mammoth')
     const result = await mammoth.convertToHtml({ arrayBuffer: buf })
     wordHtml.value = sanitizeHtml(result.value)
   } catch (e) {
@@ -318,19 +316,19 @@ async function loadWord(url: string) {
   }
 }
 
-// ---- .doc 解析（后端 Word COM 转 HTML）----
+// ---- .doc 瑙ｆ瀽锛堝悗绔?Word COM 杞?HTML锛?---
 async function loadDoc(url: string) {
   loading.value = true
   errorMsg.value = ''
   wordHtml.value = ''
   try {
-    // url 形如 /api/v1/.../attachments/{id}?inline=true
-    // 改为 /api/v1/.../attachments/{id}/doc-html
+    // url 褰㈠ /api/v1/.../attachments/{id}?inline=true
+    // 鏀逛负 /api/v1/.../attachments/{id}/doc-html
     const docHtmlUrl = url.replace(/\?inline=true$/, '') + '/doc-html'
     const resp = await authFetch(docHtmlUrl)
     if (!resp.ok) {
       const err = await resp.json().catch(() => ({ detail: resp.statusText }))
-      throw new Error(err.detail || `请求失败 ${resp.status}`)
+      throw new Error(err.detail || `璇锋眰澶辫触 ${resp.status}`)
     }
     wordHtml.value = sanitizeHtml(await resp.text())
   } catch (e) {
@@ -340,7 +338,7 @@ async function loadDoc(url: string) {
   }
 }
 
-// ---- Excel / CSV 解析 ----
+// ---- Excel / CSV 瑙ｆ瀽 ----
 async function loadExcel(url: string, ext: string) {
   loading.value = true
   errorMsg.value = ''
@@ -363,7 +361,6 @@ async function loadExcel(url: string, ext: string) {
     const sheets = workbook.SheetNames.map((name) => {
       const ws = workbook.Sheets[name]!
       const rows: string[][] = XLSX.utils.sheet_to_json(ws, { header: 1, defval: '' }) as string[][]
-      // 计算工作表的起始行列偏移量（xlsx.js 会根据 !ref 裁剪数据）
       let startRow = 0
       let startCol = 0
       if (ws['!ref']) {
@@ -376,7 +373,6 @@ async function loadExcel(url: string, ext: string) {
     excelSheets.value = sheets
     excelColumnWidths.value = Object.fromEntries(sheets.map((sheet, idx) => [idx, buildExcelColumnWidths(sheet.rows)]))
     nextTick(updateExcelViewportWidth)
-    // 提取内嵌图片（后端提取并转换 EMF/WMF）
     if (ext === 'xlsx') {
       extractExcelImages(url)
     }
@@ -387,14 +383,14 @@ async function loadExcel(url: string, ext: string) {
   }
 }
 
-/** 从后端提取 xlsx 内嵌图片（含位置信息 + EMF/WMF 转 PNG） */
+/** 浠庡悗绔彁鍙?xlsx 鍐呭祵鍥剧墖锛堝惈浣嶇疆淇℃伅 + EMF/WMF 杞?PNG锛?*/
 async function extractExcelImages(url: string) {
   try {
     const imgUrl = url.replace(/\?inline=true$/, '') + '/excel-images'
     const resp = await authFetch(imgUrl)
     if (!resp.ok) return
     const data = await resp.json()
-    // 有位置的图片：构建 map
+    // 鏈変綅缃殑鍥剧墖锛氭瀯寤?map
     const map: Record<string, { name: string; url: string }> = {}
     for (const [sheetIdx, imgs] of Object.entries(data.sheetImages ?? {})) {
       for (const img of imgs as { name: string; dataUrl: string; row: number; col: number }[]) {
@@ -402,7 +398,7 @@ async function extractExcelImages(url: string) {
       }
     }
     excelImageMap.value = map
-    // 未定位的图片
+    // 鏈畾浣嶇殑鍥剧墖
     excelUnplacedImages.value = (data.unplaced ?? []).map((img: { name: string; dataUrl: string }) => ({
       name: img.name,
       url: img.dataUrl,
@@ -412,23 +408,23 @@ async function extractExcelImages(url: string) {
   }
 }
 
-/** 获取单元格图片 */
+/** 鑾峰彇鍗曞厓鏍煎浘鐗?*/
 function getCellImage(ri: number, ci: number): { name: string; url: string } | null {
   const sheet = excelSheets.value[activeSheet.value]
   if (!sheet) return null
-  // xlsx.js 的 sheet_to_json 会根据 !ref 裁剪数据，需加上起始偏移量
+  // sheet_to_json 会根据 !ref 裁剪数据，需要加上起始偏移
   const actualRow = sheet.startRow + ri
   const actualCol = sheet.startCol + ci
   const key = `${activeSheet.value}_${actualRow}_${actualCol}`
   return excelImageMap.value[key] ?? null
 }
 
-/** 打开大图灯箱 */
+/** 鎵撳紑澶у浘鐏 */
 function openLightbox(url: string) {
   lightboxUrl.value = url
 }
 
-// ---- 监听 visible 变化，按类型加载 ----
+// ---- 鐩戝惉 visible 鍙樺寲锛屾寜绫诲瀷鍔犺浇 ----
 watch(
   excelScrollRef,
   (el) => {
@@ -446,8 +442,7 @@ watch(
   () => [props.visible, props.url, props.fileType] as [boolean, string, string],
   async ([vis, url, ext]) => {
     if (!vis) {
-      // 关闭时重置
-      wordHtml.value = ''
+      // 鍏抽棴鏃堕噸缃?      wordHtml.value = ''
       excelSheets.value = []
       excelImageMap.value = {}
       excelUnplacedImages.value = []
@@ -471,14 +466,14 @@ watch(
     } else if (['xlsx', 'xls', 'csv'].includes(ext)) {
       loadExcel(url, ext)
     } else if (['pdf', 'png', 'jpg', 'jpeg', 'gif', 'webp'].includes(ext)) {
-      // PDF / 图片：走带认证的 fetch 拉 blob，再转 blob URL 给 iframe / img
+      // PDF / 鍥剧墖锛氳蛋甯﹁璇佺殑 fetch 鎷?blob锛屽啀杞?blob URL 缁?iframe / img
       revokeBlobUrl()
       loading.value = true
       errorMsg.value = ''
       try {
         const resp = await authFetch(url)
         if (!resp.ok) {
-          throw new Error(`请求失败 ${resp.status}`)
+          throw new Error(`璇锋眰澶辫触 ${resp.status}`)
         }
         const blob = await resp.blob()
         blobUrl.value = URL.createObjectURL(blob)
@@ -504,7 +499,7 @@ onBeforeUnmount(() => {
 <template>
   <div v-if="visible" class="attachment-preview-overlay" @click.self="emit('close')">
     <div class="attachment-preview-modal" :class="{ fullscreen: isFullscreen }">
-      <!-- 标题栏 -->
+      <!-- 鏍囬鏍?-->
       <div class="attachment-preview-header">
         <span class="attachment-preview-title">{{ fileName }}</span>
         <div class="attachment-preview-actions">
@@ -523,15 +518,15 @@ onBeforeUnmount(() => {
         </div>
       </div>
 
-      <!-- 内容区 -->
+      <!-- 鍐呭鍖?-->
       <div class="attachment-preview-body">
-        <!-- 加载中 -->
+        <!-- 鍔犺浇涓?-->
         <div v-if="loading" class="preview-loading">
           <div class="preview-spinner"></div>
-          <span>正在解析文档，请稍候…</span>
+          <span>正在解析文件，请稍候...</span>
         </div>
 
-        <!-- 错误 -->
+        <!-- 閿欒 -->
         <div v-else-if="errorMsg" class="preview-error">
           <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24"
             fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
@@ -548,15 +543,15 @@ onBeforeUnmount(() => {
           frameborder="0"
         ></iframe>
 
-        <!-- 图片 -->
+        <!-- 鍥剧墖 -->
         <img
           v-else-if="['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(fileType) && blobUrl"
           :src="blobUrl"
           class="attachment-preview-img"
-          alt="附件预览"
+          alt="闄勪欢棰勮"
         />
 
-        <!-- Word（doc / docx） -->
+        <!-- Word锛坉oc / docx锛?-->
         <div
           v-else-if="['doc', 'docx'].includes(fileType) && wordHtml"
           class="preview-word-body"
@@ -565,7 +560,7 @@ onBeforeUnmount(() => {
 
         <!-- Excel / CSV -->
         <div v-else-if="['xlsx', 'xls', 'csv'].includes(fileType) && excelSheets.length > 0" class="preview-excel-body">
-          <!-- 多 Sheet 切换 tab（单 sheet 不显示） -->
+          <!-- 澶?Sheet 鍒囨崲 tab锛堝崟 sheet 涓嶆樉绀猴級 -->
           <div v-if="excelSheets.length > 1" class="preview-excel-tabs">
             <button
               v-for="(sheet, idx) in excelSheets"
@@ -576,7 +571,7 @@ onBeforeUnmount(() => {
               @click="switchSheet(idx)"
             >{{ sheet.name }}</button>
           </div>
-          <!-- 公式栏 -->
+          <!-- 鍏紡鏍?-->
           <div class="excel-formula-bar">
             <button
               class="excel-fill-toggle"
@@ -585,7 +580,7 @@ onBeforeUnmount(() => {
               title="Fit width"
               @click="toggleExcelFillWidth"
             >{{ excelFillWidth ? 'Fit' : 'Auto' }}</button>
-            <span class="excel-formula-addr">{{ selectedAddr || '—' }}</span>
+            <span class="excel-formula-addr">{{ selectedAddr || '-' }}</span>
             <span class="excel-formula-sep"></span>
             <span class="excel-formula-content">{{ selectedContent }}</span>
           </div>
@@ -650,7 +645,7 @@ onBeforeUnmount(() => {
               </tbody>
             </table>
           </div>
-          <!-- 未定位的内嵌图片 -->
+          <!-- 鏈畾浣嶇殑鍐呭祵鍥剧墖 -->
           <div v-if="excelUnplacedImages.length > 0" class="excel-images-section">
             <div class="excel-images-title">其他内嵌图片（{{ excelUnplacedImages.length }}）</div>
             <div class="excel-images-grid">
@@ -660,7 +655,7 @@ onBeforeUnmount(() => {
             </div>
           </div>
         </div>
-        <!-- 大图灯箱 -->
+        <!-- 澶у浘鐏 -->
         <div v-if="lightboxUrl" class="excel-lightbox" @click="lightboxUrl = ''">
           <img :src="lightboxUrl" class="excel-lightbox-img" alt="大图预览" />
           <button class="excel-lightbox-close" type="button" @click.stop="lightboxUrl = ''">×</button>
@@ -678,3 +673,5 @@ onBeforeUnmount(() => {
     </div>
   </div>
 </template>
+
+

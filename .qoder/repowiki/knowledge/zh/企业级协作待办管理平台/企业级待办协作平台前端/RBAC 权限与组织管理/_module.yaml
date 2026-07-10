@@ -1,0 +1,20 @@
+schema_version: 1
+module_path: frontend/rbac_management
+title: RBAC 权限与组织管理
+scope:
+    - frontend/src/views/UserManagementView.vue
+    - frontend/src/views/OrgManagementView.vue
+    - frontend/src/views/RoleManagementView.vue
+    - frontend/src/api/userManage.ts
+    - frontend/src/api/organization.ts
+    - frontend/src/api/role.ts
+    - frontend/src/api/permission.ts
+    - frontend/src/stores/permission.ts
+    - frontend/src/directives/permission.ts
+    - frontend/src/types/rbac.ts
+source_files: []
+depends_on: []
+related_to:
+    - path: backend/auth_users
+    - path: backend/organizations_roles_permissions
+    - path: frontend/shared_infra

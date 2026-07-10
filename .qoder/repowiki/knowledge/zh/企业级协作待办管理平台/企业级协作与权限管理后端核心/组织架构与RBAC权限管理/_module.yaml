@@ -1,0 +1,22 @@
+schema_version: 1
+module_path: backend/organizations_roles_permissions
+title: 组织架构与RBAC权限管理
+scope:
+    - backend/api/v1/endpoints/organizations.py
+    - backend/api/v1/endpoints/roles.py
+    - backend/api/v1/endpoints/permissions.py
+    - backend/crud/organization.py
+    - backend/crud/role.py
+    - backend/crud/permission.py
+    - backend/models/organization.py
+    - backend/models/role.py
+    - backend/models/permission.py
+    - backend/schemas/organization.py
+    - backend/schemas/role.py
+    - backend/schemas/permission.py
+source_files: []
+depends_on: []
+related_to:
+    - path: backend/auth_users
+    - path: backend/todos_work_types
+    - path: frontend/rbac_management

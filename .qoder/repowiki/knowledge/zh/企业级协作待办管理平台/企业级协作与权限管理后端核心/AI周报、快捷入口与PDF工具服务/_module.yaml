@@ -1,0 +1,19 @@
+schema_version: 1
+module_path: backend/ai_quicklinks_pdf
+title: AI周报、快捷入口与PDF工具服务
+scope:
+    - backend/api/v1/endpoints/ai_weekly_summary.py
+    - backend/api/v1/endpoints/quick_links.py
+    - backend/api/v1/endpoints/pdf_tools.py
+    - backend/crud/ai_weekly_summary.py
+    - backend/crud/quick_link.py
+    - backend/models/ai_weekly_summary.py
+    - backend/models/quick_link.py
+    - backend/schemas/ai_weekly_summary.py
+    - backend/schemas/quick_link.py
+    - backend/services/captcha.py
+    - backend/services/pdf_converter.py
+source_files: []
+depends_on: []
+related_to:
+    - path: frontend/todo_worktype

@@ -1,0 +1,15 @@
+schema_version: 1
+module_path: build_system
+title: 构建与部署体系
+scope: []
+source_files:
+    - requirements.txt
+    - main.py
+    - frontend/package.json
+    - frontend/vite.config.ts
+    - backend/core/config.py
+    - scripts/init_rbac.py
+    - scripts/migrate_add_updated_at.py
+    - backend/migrations/001_multi_user_collaboration.sql
+depends_on: []
+related_to: []

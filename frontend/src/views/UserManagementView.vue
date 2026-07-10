@@ -401,12 +401,13 @@ watch(keyword, () => {
           <input
             v-model="editForm.username"
             type="text"
+            autocomplete="off"
             placeholder="请输入用户名"
           />
         </div>
         <div v-if="editMode === 'create'" class="form-group">
           <label>密码</label>
-          <input v-model="editForm.password" type="password" placeholder="至少 6 位" />
+          <input v-model="editForm.password" type="password" autocomplete="new-password" placeholder="至少 6 位" />
         </div>
         <div class="form-group">
           <label>姓名</label>
@@ -456,11 +457,11 @@ watch(keyword, () => {
         <p class="modal-hint">正在为用户 <strong>{{ resetTarget?.username }}</strong> 重置密码</p>
         <div class="form-group">
           <label>新密码</label>
-          <input v-model="resetPassword" type="password" placeholder="至少 6 位" />
+          <input v-model="resetPassword" type="password" autocomplete="new-password" placeholder="至少 6 位" />
         </div>
         <div class="form-group">
           <label>确认密码</label>
-          <input v-model="resetPasswordConfirm" type="password" placeholder="再次输入新密码" />
+          <input v-model="resetPasswordConfirm" type="password" autocomplete="new-password" placeholder="再次输入新密码" />
         </div>
         <div class="modal-actions">
           <button class="btn-secondary" @click="showResetModal = false">取消</button>
@@ -753,7 +754,7 @@ watch(keyword, () => {
   right: 0;
   bottom: 0;
   background: rgba(0, 0, 0, 0.3);
-  backdrop-filter: blur(4px);
+ 
   display: flex;
   align-items: center;
   justify-content: center;

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { getAccessToken } from '@/api/session'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { useTodoStore } from '@/stores/todo'
 import { usePermissionStore } from '@/stores/permission'
 import { getAttachmentUrl, reorderAttachments } from '@/api/todo'
@@ -71,7 +72,31 @@ function onDragStart(e: DragEvent, taskId: number) {
   })
 }
 
+function clearTaskDragState(scope: ParentNode = document) {
+  scope.querySelectorAll('li.task-item').forEach((el) => {
+    el.classList.remove('dragging', 'drag-over')
+    // 拖拽结束后移除 draggable，恢复文字可选中状态
+    el.removeAttribute('draggable')
+  })
+  dragSrcId.value = null
+  dragSnapshot.value = []
+}
+
+function clearAllTransientDragState() {
+  clearTaskDragState()
+  document.querySelectorAll('.attachment-badge.att-dragging, .attachment-badge.att-drag-over').forEach((el) => {
+    el.classList.remove('att-dragging', 'att-drag-over')
+  })
+  document.querySelectorAll('.file-drop-active').forEach((el) => {
+    el.classList.remove('file-drop-active')
+  })
+  attDragId.value = null
+  attDragLogId.value = null
+  attDragTodoId.value = null
+}
+
 function onUlDragOver(e: DragEvent) {
+  if (dragSrcId.value === null) return
   e.preventDefault()
   e.dataTransfer!.dropEffect = 'move'
   const li = getLi(e)
@@ -87,6 +112,7 @@ function onUlDragOver(e: DragEvent) {
 }
 
 function onUlDragLeave(e: DragEvent) {
+  if (dragSrcId.value === null) return
   // 只在真正离开 ul 时清除（relatedTarget 不在 ul 内部）
   const ul = e.currentTarget as HTMLElement
   if (!ul.contains(e.relatedTarget as Node)) {
@@ -95,40 +121,54 @@ function onUlDragLeave(e: DragEvent) {
 }
 
 function onUlDrop(e: DragEvent) {
+  if (dragSrcId.value === null) return
   e.preventDefault()
   const ul = e.currentTarget as HTMLElement
   ul.querySelectorAll('li.task-item').forEach((el) => el.classList.remove('drag-over', 'dragging'))
 
-  if (dragSrcId.value === null) return
   const li = getLi(e)
-  if (!li || !li.dataset.id) return
+  if (!li || !li.dataset.id) {
+    clearTaskDragState(ul)
+    return
+  }
   const targetId = parseInt(li.dataset.id)
-  if (targetId === dragSrcId.value) return
+  if (targetId === dragSrcId.value) {
+    clearTaskDragState(ul)
+    return
+  }
 
   const srcIdx = dragSnapshot.value.indexOf(dragSrcId.value)
   const dstIdx = dragSnapshot.value.indexOf(targetId)
-  if (srcIdx === -1 || dstIdx === -1) return
+  if (srcIdx === -1 || dstIdx === -1) {
+    clearTaskDragState(ul)
+    return
+  }
 
   const newOrder = [...dragSnapshot.value]
   newOrder.splice(srcIdx, 1)
   newOrder.splice(dstIdx, 0, dragSrcId.value)
 
   store.reorderTasksLocally(newOrder, store.currentWeek * 1000)
-  dragSrcId.value = null
-  dragSnapshot.value = []
+  clearTaskDragState(ul)
 }
 
 function onUlDragEnd(e: DragEvent) {
-  const ul = e.currentTarget as HTMLElement
-  ul.querySelectorAll('li.task-item').forEach((el) => {
-    el.classList.remove('dragging', 'drag-over')
-    // 拖拽结束后移除 draggable，恢复文字可选中状态
-    el.removeAttribute('draggable')
-  })
-  dragSrcId.value = null
-  dragSnapshot.value = []
+  clearTaskDragState(e.currentTarget as HTMLElement)
 }
 
+onMounted(() => {
+  window.addEventListener('dragend', clearAllTransientDragState)
+  window.addEventListener('drop', clearAllTransientDragState)
+  window.addEventListener('blur', clearAllTransientDragState)
+  document.addEventListener('visibilitychange', clearAllTransientDragState)
+})
+
+onUnmounted(() => {
+  window.removeEventListener('dragend', clearAllTransientDragState)
+  window.removeEventListener('drop', clearAllTransientDragState)
+  window.removeEventListener('blur', clearAllTransientDragState)
+  document.removeEventListener('visibilitychange', clearAllTransientDragState)
+})
 // ===== 编辑任务文本 =====
 const editingId = ref<number | null>(null)
 const editingText = ref('')
@@ -275,13 +315,8 @@ async function onAttDrop(e: DragEvent, log: { id: number; attachments: { id: num
   }
 }
 
-function onAttDragEnd(e: DragEvent) {
-  document.querySelectorAll('.attachment-badge.att-dragging, .attachment-badge.att-drag-over').forEach((el) => {
-    el.classList.remove('att-dragging', 'att-drag-over')
-  })
-  attDragId.value = null
-  attDragLogId.value = null
-  attDragTodoId.value = null
+function onAttDragEnd() {
+  clearAllTransientDragState()
 }
 
 /** 文件扩展名到图标 class 的映射 */
@@ -319,7 +354,7 @@ function closePreview() {
 /** 下载附件（带认证头，避免 <a target=_blank> 不带 token 导致 401） */
 async function downloadAttachment(todoId: number, logId: number, attachmentId: number, fileName: string) {
   const url = getAttachmentUrl(todoId, logId, attachmentId, false)
-  const token = localStorage.getItem('access_token')
+  const token = getAccessToken()
   try {
     const resp = await fetch(url, {
       headers: token ? { Authorization: `Bearer ${token}` } : {},
@@ -410,17 +445,17 @@ function triggerFileInput(e: MouseEvent) {
 
 /** 处理新增日志时选择多个文件 */
 function onProgressFileChange(e: Event) {
-  const files = Array.from((e.target as HTMLInputElement).files ?? [])
-  progressFiles.value.push(...files)
+  const input = e.target as HTMLInputElement
+  appendProgressFiles(Array.from(input.files ?? []), 'progress')
   // 清空 input 以支持重复选择
-  ;(e.target as HTMLInputElement).value = ''
+  input.value = ''
 }
 
 /** 处理编辑日志时选择多个文件 */
 function onEditLogFileChange(e: Event) {
-  const files = Array.from((e.target as HTMLInputElement).files ?? [])
-  editingLogFiles.value.push(...files)
-  ;(e.target as HTMLInputElement).value = ''
+  const input = e.target as HTMLInputElement
+  appendProgressFiles(Array.from(input.files ?? []), 'edit')
+  input.value = ''
 }
 
 // ===== 拖拽上传文件 =====
@@ -429,15 +464,90 @@ const ALLOWED_EXTS = [
   '.png', '.jpg', '.jpeg', '.gif', '.webp', '.txt', '.csv',
 ]
 
+const MIME_EXT_MAP: Record<string, string> = {
+  'application/pdf': '.pdf',
+  'application/msword': '.doc',
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document': '.docx',
+  'application/vnd.ms-excel': '.xls',
+  'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': '.xlsx',
+  'application/vnd.ms-powerpoint': '.ppt',
+  'application/vnd.openxmlformats-officedocument.presentationml.presentation': '.pptx',
+  'image/png': '.png',
+  'image/jpeg': '.jpg',
+  'image/gif': '.gif',
+  'image/webp': '.webp',
+  'text/plain': '.txt',
+  'text/csv': '.csv',
+}
+
+function getFileExt(fileName: string): string {
+  const dotIndex = fileName.lastIndexOf('.')
+  if (dotIndex < 0) return ''
+  return fileName.slice(dotIndex).toLowerCase()
+}
+
+function withMimeExt(file: File): File | null {
+  const ext = MIME_EXT_MAP[file.type]
+  if (!ext || !ALLOWED_EXTS.includes(ext)) return null
+
+  const baseName = file.name.trim().replace(/\.[^/.]+$/, '') || 'wechat-upload'
+  return new File([file], `${baseName}${ext}`, {
+    type: file.type,
+    lastModified: file.lastModified || Date.now(),
+  })
+}
+
+function normalizeUploadFile(file: File): File | null {
+  const ext = getFileExt(file.name)
+  if (ALLOWED_EXTS.includes(ext)) return file
+  return withMimeExt(file)
+}
+
+function appendProgressFiles(files: File[], target: 'progress' | 'edit') {
+  const validFiles = files.map(normalizeUploadFile).filter((file): file is File => Boolean(file))
+  if (validFiles.length < files.length) {
+    showToast(`已忽略 ${files.length - validFiles.length} 个不支持的文件`)
+  }
+  if (validFiles.length === 0) return
+
+  if (target === 'progress') {
+    progressFiles.value.push(...validFiles)
+  } else {
+    editingLogFiles.value.push(...validFiles)
+  }
+}
+
+function extractDroppedFiles(dataTransfer: DataTransfer | null): File[] {
+  if (!dataTransfer) return []
+
+  const files = Array.from(dataTransfer.files ?? [])
+  for (const item of Array.from(dataTransfer.items ?? [])) {
+    const itemFile = item.kind === 'file' ? item.getAsFile() : null
+    if (!itemFile) continue
+
+    const exists = files.some((file) =>
+      file.name === itemFile.name &&
+      file.size === itemFile.size &&
+      file.lastModified === itemFile.lastModified,
+    )
+    if (!exists) files.push(itemFile)
+  }
+  return files
+}
+
+function getFileDropElement(e: DragEvent): HTMLElement {
+  const el = e.currentTarget as HTMLElement
+  return el.closest<HTMLElement>('.progress-input-wrap, .attachment-select-row') ?? el
+}
+
 /** 拖拽进入：添加高亮样式 */
 function onFileDragEnter(e: DragEvent) {
-  const el = e.currentTarget as HTMLElement
-  el.classList.add('file-drop-active')
+  getFileDropElement(e).classList.add('file-drop-active')
 }
 
 /** 拖拽离开：移除高亮样式（仅当真正离开容器时） */
 function onFileDragLeave(e: DragEvent) {
-  const el = e.currentTarget as HTMLElement
+  const el = getFileDropElement(e)
   if (!el.contains(e.relatedTarget as Node)) {
     el.classList.remove('file-drop-active')
   }
@@ -445,23 +555,8 @@ function onFileDragLeave(e: DragEvent) {
 
 /** 处理文件拖放上传 */
 function onFileDrop(e: DragEvent, target: 'progress' | 'edit') {
-  const el = e.currentTarget as HTMLElement
-  el.classList.remove('file-drop-active')
-  const droppedFiles = Array.from(e.dataTransfer?.files ?? [])
-  // 按扩展名过滤不支持的文件
-  const validFiles = droppedFiles.filter((f) => {
-    const ext = '.' + (f.name.split('.').pop() ?? '').toLowerCase()
-    return ALLOWED_EXTS.includes(ext)
-  })
-  if (validFiles.length < droppedFiles.length) {
-    showToast(`已忽略 ${droppedFiles.length - validFiles.length} 个不支持的文件`)
-  }
-  if (validFiles.length === 0) return
-  if (target === 'progress') {
-    progressFiles.value.push(...validFiles)
-  } else {
-    editingLogFiles.value.push(...validFiles)
-  }
+  getFileDropElement(e).classList.remove('file-drop-active')
+  appendProgressFiles(extractDroppedFiles(e.dataTransfer), target)
 }
 
 /** 删除单个附件 */
@@ -656,6 +751,7 @@ function calcDuration(startStr: string | null, endStr: string | null): string | 
             >
               <option value="">持续跟进</option>
               <option v-for="d in 7" :key="d" :value="d">{{ store.WEEK_DAYS[d] }}</option>
+              <option :value="9">偶尔关注</option>
             </select>
           </div>
 
@@ -735,6 +831,10 @@ function calcDuration(startStr: string | null, endStr: string | null): string | 
                     <textarea
                       v-model="editingLogText"
                       class="progress-textarea"
+                      @dragover.prevent.stop
+                      @dragenter.prevent.stop="onFileDragEnter"
+                      @dragleave.stop="onFileDragLeave"
+                      @drop.prevent.stop="onFileDrop($event, 'edit')"
                       @input="onTextareaInput"
                       @keydown.ctrl.enter="saveEditLog(task.id, log.id)"
                       @keydown.escape="cancelEditLog"
@@ -768,7 +868,12 @@ function calcDuration(startStr: string | null, endStr: string | null): string | 
                       </div>
                     </div>
                     <!-- 编辑时上传附件 -->
-                    <div class="attachment-select-row">
+                    <div class="attachment-select-row"
+                      @dragover.prevent.stop
+                      @dragenter.prevent.stop="onFileDragEnter"
+                      @dragleave.stop="onFileDragLeave"
+                      @drop.prevent.stop="onFileDrop($event, 'edit')"
+                    >
                       <input type="file" multiple class="attachment-file-input"
                         accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg,.gif,.webp,.txt,.csv"
                         @change="onEditLogFileChange" />
@@ -838,6 +943,10 @@ function calcDuration(startStr: string | null, endStr: string | null): string | 
                   <textarea
                     v-model="progressInput"
                     class="progress-textarea"
+                    @dragover.prevent.stop
+                    @dragenter.prevent.stop="onFileDragEnter"
+                    @dragleave.stop="onFileDragLeave"
+                    @drop.prevent.stop="onFileDrop($event, 'progress')"
                     @input="onTextareaInput"
                     placeholder="请输入当前阶段完成情况（Ctrl+Enter 保存）..."
                     @keydown.ctrl.enter="saveProgress(task.id)"
@@ -845,7 +954,12 @@ function calcDuration(startStr: string | null, endStr: string | null): string | 
                     v-focus
                   ></textarea>
                   <!-- 附件选择行 -->
-                  <div class="attachment-select-row">
+                  <div class="attachment-select-row"
+                    @dragover.prevent.stop
+                    @dragenter.prevent.stop="onFileDragEnter"
+                    @dragleave.stop="onFileDragLeave"
+                    @drop.prevent.stop="onFileDrop($event, 'progress')"
+                  >
                     <input type="file" multiple class="attachment-file-input"
                       accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg,.gif,.webp,.txt,.csv"
                       @change="onProgressFileChange" />
@@ -899,6 +1013,10 @@ function calcDuration(startStr: string | null, endStr: string | null): string | 
                     <textarea
                       v-model="editingLogText"
                       class="progress-textarea"
+                      @dragover.prevent.stop
+                      @dragenter.prevent.stop="onFileDragEnter"
+                      @dragleave.stop="onFileDragLeave"
+                      @drop.prevent.stop="onFileDrop($event, 'edit')"
                       @input="onTextareaInput"
                       @keydown.ctrl.enter="saveEditLog(task.id, log.id)"
                       @keydown.escape="cancelEditLog"
@@ -916,7 +1034,12 @@ function calcDuration(startStr: string | null, endStr: string | null): string | 
                         </div>
                       </div>
                     </div>
-                    <div class="attachment-select-row">
+                    <div class="attachment-select-row"
+                      @dragover.prevent.stop
+                      @dragenter.prevent.stop="onFileDragEnter"
+                      @dragleave.stop="onFileDragLeave"
+                      @drop.prevent.stop="onFileDrop($event, 'edit')"
+                    >
                       <input type="file" multiple class="attachment-file-input"
                         accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg,.gif,.webp,.txt,.csv"
                         @change="onEditLogFileChange" />

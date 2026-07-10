@@ -2,33 +2,277 @@
 schema_version: 1
 locale: zh-CN
 branch: refactor/fastapi-vue
-exported_at: "2026-06-18T08:24:44Z"
+nodes_managed: true
+exported_at: "2026-06-28T02:50:00Z"
 modules:
     "":
-        dir_name: 待办事项全栈应用
-        title: 待办事项全栈应用
+        dir_name: 企业级协作待办管理平台
+        title: 企业级协作待办管理平台
+        scope: []
+        source_files: []
+        children:
+            - backend
+            - frontend
+        depends_on: []
+        related_to: []
+    backend:
+        dir_name: 企业级协作与权限管理后端核心
+        title: 企业级协作与权限管理后端核心
+        scope:
+            - backend/
+        source_files: []
+        children:
+            - backend/ai_quicklinks_pdf
+            - backend/auth_users
+            - backend/organizations_roles_permissions
+            - backend/todos_work_types
+        depends_on: []
+        related_to: []
+    backend/ai_quicklinks_pdf:
+        dir_name: AI周报、快捷入口与PDF工具服务
+        title: AI周报、快捷入口与PDF工具服务
+        scope:
+            - backend/api/v1/endpoints/ai_weekly_summary.py
+            - backend/api/v1/endpoints/quick_links.py
+            - backend/api/v1/endpoints/pdf_tools.py
+            - backend/crud/ai_weekly_summary.py
+            - backend/crud/quick_link.py
+            - backend/models/ai_weekly_summary.py
+            - backend/models/quick_link.py
+            - backend/schemas/ai_weekly_summary.py
+            - backend/schemas/quick_link.py
+            - backend/services/captcha.py
+            - backend/services/pdf_converter.py
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: frontend/todo_worktype
+    backend/auth_users:
+        dir_name: 用户认证与权限管理
+        title: 用户认证与权限管理
+        scope:
+            - backend/api/v1/endpoints/auth.py
+            - backend/api/v1/endpoints/users.py
+            - backend/crud/user.py
+            - backend/crud/user_manage.py
+            - backend/models/user.py
+            - backend/schemas/auth.py
+            - backend/schemas/user_manage.py
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: backend/organizations_roles_permissions
+            - path: frontend/auth
+            - path: frontend/rbac_management
+    backend/organizations_roles_permissions:
+        dir_name: 组织架构与RBAC权限管理
+        title: 组织架构与RBAC权限管理
+        scope:
+            - backend/api/v1/endpoints/organizations.py
+            - backend/api/v1/endpoints/roles.py
+            - backend/api/v1/endpoints/permissions.py
+            - backend/crud/organization.py
+            - backend/crud/role.py
+            - backend/crud/permission.py
+            - backend/models/organization.py
+            - backend/models/role.py
+            - backend/models/permission.py
+            - backend/schemas/organization.py
+            - backend/schemas/role.py
+            - backend/schemas/permission.py
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: backend/auth_users
+            - path: backend/todos_work_types
+            - path: frontend/rbac_management
+    backend/todos_work_types:
+        dir_name: 待办事项与工作类型管理
+        title: 待办事项与工作类型管理
+        scope:
+            - backend/api/v1/endpoints/todos.py
+            - backend/api/v1/endpoints/work_types.py
+            - backend/crud/todo.py
+            - backend/crud/work_type.py
+            - backend/models/todo.py
+            - backend/models/work_type.py
+            - backend/schemas/todo.py
+            - backend/schemas/work_type.py
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: backend/organizations_roles_permissions
+            - path: frontend/todo_worktype
+    build_system:
+        dir_name: 构建与部署体系
+        title: 构建与部署体系
+        scope: []
+        source_files:
+            - requirements.txt
+            - main.py
+            - frontend/package.json
+            - frontend/vite.config.ts
+            - backend/core/config.py
+            - scripts/init_rbac.py
+            - scripts/migrate_add_updated_at.py
+            - backend/migrations/001_multi_user_collaboration.sql
+        children: []
+        depends_on: []
+        related_to: []
+    configuration_system:
+        dir_name: 基于 Pydantic Settings 与 Vite 代理的前后端配置体系
+        title: 基于 Pydantic Settings 与 Vite 代理的前后端配置体系
+        scope: []
+        source_files:
+            - backend/core/config.py
+            - .env.example
+            - main.py
+            - backend/core/app.py
+            - frontend/vite.config.ts
+            - frontend/src/api/http.ts
+        children: []
+        depends_on: []
+        related_to: []
+    dependency_management:
+        dir_name: 前后端依赖管理与版本控制策略
+        title: 前后端依赖管理与版本控制策略
+        scope: []
+        source_files:
+            - requirements.txt
+            - frontend/package.json
+            - frontend/package-lock.json
+            - frontend/vite.config.ts
+            - frontend/eslint.config.ts
+            - frontend/.oxlintrc.json
+            - frontend/tsconfig.app.json
+        children: []
+        depends_on: []
+        related_to: []
+    error_handling:
+        dir_name: 全栈错误处理与异常传播机制
+        title: 全栈错误处理与异常传播机制
+        scope: []
+        source_files:
+            - backend/core/exceptions.py
+            - backend/core/app.py
+            - backend/core/deps.py
+            - frontend/src/api/http.ts
+            - frontend/src/composables/useToast.ts
+            - backend/api/v1/endpoints/todos.py
+            - backend/api/v1/endpoints/auth.py
+        children: []
+        depends_on: []
+        related_to: []
+    frontend:
+        dir_name: 企业级待办协作平台前端
+        title: 企业级待办协作平台前端
+        scope:
+            - frontend/
+        source_files: []
+        children:
+            - frontend/auth
+            - frontend/rbac_management
+            - frontend/shared_infra
+            - frontend/todo_worktype
+        depends_on: []
+        related_to: []
+    frontend/auth:
+        dir_name: 前端认证与会话管理
+        title: 前端认证与会话管理
+        scope:
+            - frontend/src/views/LoginView.vue
+            - frontend/src/api/auth.ts
+            - frontend/src/stores/auth.ts
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: backend/auth_users
+            - path: frontend/shared_infra
+    frontend/rbac_management:
+        dir_name: RBAC 权限与组织管理
+        title: RBAC 权限与组织管理
+        scope:
+            - frontend/src/views/UserManagementView.vue
+            - frontend/src/views/OrgManagementView.vue
+            - frontend/src/views/RoleManagementView.vue
+            - frontend/src/api/userManage.ts
+            - frontend/src/api/organization.ts
+            - frontend/src/api/role.ts
+            - frontend/src/api/permission.ts
+            - frontend/src/stores/permission.ts
+            - frontend/src/directives/permission.ts
+            - frontend/src/types/rbac.ts
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: backend/auth_users
+            - path: backend/organizations_roles_permissions
+            - path: frontend/shared_infra
+    frontend/shared_infra:
+        dir_name: 前端共享基础设施与通用组件
+        title: 前端共享基础设施与通用组件
+        scope:
+            - frontend/src/api/http.ts
+            - frontend/src/router/index.ts
+            - frontend/src/composables/useToast.ts
+            - frontend/src/types/quickLink.ts
+            - frontend/src/components/QuickLinks.vue
+            - frontend/src/components/ConfirmDialog.vue
+            - frontend/src/components/AttachmentPreview.vue
+            - frontend/src/components/PdfConverter.vue
+            - frontend/src/components/ExcelCompare.vue
+            - frontend/src/components/WordCompare.vue
+            - frontend/src/App.vue
+            - frontend/src/main.ts
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: frontend/auth
+            - path: frontend/rbac_management
+            - path: frontend/todo_worktype
+    frontend/todo_worktype:
+        dir_name: 工作类型与任务协作管理
+        title: 工作类型与任务协作管理
+        scope:
+            - frontend/src/views/WorkTypeManagementView.vue
+            - frontend/src/api/todo.ts
+            - frontend/src/stores/todo.ts
+            - frontend/src/types/todo.ts
+            - frontend/src/components/TodoApp.vue
+            - frontend/src/components/TaskList.vue
+        source_files: []
+        children: []
+        depends_on: []
+        related_to:
+            - path: backend/ai_quicklinks_pdf
+            - path: backend/todos_work_types
+            - path: frontend/shared_infra
+    frontend_style:
+        dir_name: 前端视觉风格与设计系统
+        title: 前端视觉风格与设计系统
+        scope: []
+        source_files:
+            - frontend/src/assets/styles.css
+            - frontend/src/main.ts
+            - frontend/src/App.vue
+            - frontend/src/components/TodoApp.vue
+            - frontend/src/views/LoginView.vue
+            - frontend/src/views/UserManagementView.vue
+        children: []
+        depends_on: []
+        related_to: []
+    logging_system:
+        dir_name: 日志系统现状与规范
+        title: 日志系统现状与规范
         scope: []
         source_files: []
         children: []
         depends_on: []
         related_to: []
-    backend:
-        dir_name: 待办事项与周报管理后端
-        title: 待办事项与周报管理后端
-        scope:
-            - backend/
-        source_files: []
-        children: []
-        depends_on: []
-        related_to:
-            - path: frontend
-    frontend:
-        dir_name: 待办事项前端应用
-        title: 待办事项前端应用
-        scope:
-            - frontend/
-        source_files: []
-        children: []
-        depends_on: []
-        related_to:
-            - path: backend

@@ -14,83 +14,6 @@ const captchaId = ref('')
 const captchaImage = ref('')
 const loading = ref(false)
 const errorMsg = ref('')
-const rememberPassword = ref(false)
-
-const REMEMBER_KEY = 'remember_credentials'
-const REMEMBER_KEY_MATERIAL = 'remember_credentials_key'
-const REMEMBER_VERSION = 1
-
-function bytesToBase64(bytes: Uint8Array): string {
-  return btoa(String.fromCharCode(...bytes))
-}
-
-function base64ToBytes(value: string): ArrayBuffer {
-  const bytes = Uint8Array.from(atob(value), (char) => char.charCodeAt(0))
-  const buffer = new ArrayBuffer(bytes.length)
-  new Uint8Array(buffer).set(bytes)
-  return buffer
-}
-
-async function getRememberKey(): Promise<CryptoKey> {
-  const saved = localStorage.getItem(REMEMBER_KEY_MATERIAL)
-  if (saved) {
-    return crypto.subtle.importKey(
-      'jwk',
-      JSON.parse(saved),
-      { name: 'AES-GCM' },
-      true,
-      ['encrypt', 'decrypt'],
-    )
-  }
-
-  const key = await crypto.subtle.generateKey({ name: 'AES-GCM', length: 256 }, true, ['encrypt', 'decrypt'])
-  const jwk = await crypto.subtle.exportKey('jwk', key)
-  localStorage.setItem(REMEMBER_KEY_MATERIAL, JSON.stringify(jwk))
-  return key
-}
-
-async function saveRememberedCredentials(savedUsername: string, savedPassword: string): Promise<void> {
-  const key = await getRememberKey()
-  const iv = crypto.getRandomValues(new Uint8Array(12))
-  const payload = new TextEncoder().encode(JSON.stringify({ username: savedUsername, password: savedPassword }))
-  const encrypted = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, payload)
-  localStorage.setItem(
-    REMEMBER_KEY,
-    JSON.stringify({
-      v: REMEMBER_VERSION,
-      iv: bytesToBase64(iv),
-      data: bytesToBase64(new Uint8Array(encrypted)),
-    }),
-  )
-}
-
-async function loadRememberedCredentials(): Promise<{ username: string; password: string } | null> {
-  const saved = localStorage.getItem(REMEMBER_KEY)
-  if (!saved) return null
-
-  try {
-    const parsed = JSON.parse(saved)
-    if (parsed.v !== REMEMBER_VERSION || !parsed.iv || !parsed.data) {
-      clearRememberedCredentials()
-      return null
-    }
-    const key = await getRememberKey()
-    const decrypted = await crypto.subtle.decrypt(
-      { name: 'AES-GCM', iv: base64ToBytes(parsed.iv) },
-      key,
-      base64ToBytes(parsed.data),
-    )
-    return JSON.parse(new TextDecoder().decode(decrypted))
-  } catch {
-    localStorage.removeItem(REMEMBER_KEY)
-    return null
-  }
-}
-
-function clearRememberedCredentials(): void {
-  localStorage.removeItem(REMEMBER_KEY)
-  localStorage.removeItem(REMEMBER_KEY_MATERIAL)
-}
 
 async function refreshCaptcha(): Promise<void> {
   try {
@@ -116,11 +39,6 @@ async function handleLogin(): Promise<void> {
 
   try {
     await authStore.login(username.value, password.value, captchaId.value, captchaText.value)
-    if (rememberPassword.value) {
-      await saveRememberedCredentials(username.value, password.value)
-    } else {
-      clearRememberedCredentials()
-    }
     router.push('/')
   } catch (error) {
     errorMsg.value = error instanceof Error ? error.message : '登录失败'
@@ -135,13 +53,7 @@ function handleEnter(event: KeyboardEvent): void {
   if (event.key === 'Enter') void handleLogin()
 }
 
-onMounted(async () => {
-  const saved = await loadRememberedCredentials()
-  if (saved) {
-    username.value = saved.username || ''
-    password.value = saved.password || ''
-    rememberPassword.value = true
-  }
+onMounted(() => {
   void refreshCaptcha()
 })
 </script>
@@ -179,11 +91,6 @@ onMounted(async () => {
           </div>
         </div>
 
-        <label class="remember-row">
-          <input v-model="rememberPassword" type="checkbox" class="remember-checkbox" />
-          <span>记住密码</span>
-        </label>
-
         <button class="login-button" :disabled="loading" @click="handleLogin">
           <span v-if="loading" class="spinner" />
           {{ loading ? '登录中...' : '登录' }}
@@ -204,14 +111,15 @@ onMounted(async () => {
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: #f5f7fb;
   padding: 20px;
 }
 
 .login-card {
   background: #fff;
-  border-radius: 16px;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--gray-100);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-xl);
   padding: 40px;
   width: 100%;
   max-width: 420px;
@@ -224,13 +132,13 @@ onMounted(async () => {
 
 .login-header h1 {
   font-size: 24px;
-  color: #333;
+  color: var(--gray-800);
   margin: 0 0 8px;
 }
 
 .login-header p {
   font-size: 14px;
-  color: #999;
+  color: var(--gray-500);
   margin: 0;
 }
 
@@ -275,13 +183,13 @@ onMounted(async () => {
 
 .form-group label {
   font-size: 14px;
-  color: #555;
+  color: var(--gray-600);
   font-weight: 500;
 }
 
 .form-group input {
   padding: 10px 14px;
-  border: 1px solid #d9d9d9;
+  border: 1px solid var(--gray-200);
   border-radius: 8px;
   font-size: 15px;
   transition: border-color 0.2s, box-shadow 0.2s;
@@ -289,8 +197,8 @@ onMounted(async () => {
 }
 
 .form-group input:focus {
-  border-color: #667eea;
-  box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+  border-color: var(--primary-400);
+  box-shadow: 0 0 0 3px rgba(47, 125, 246, 0.12);
 }
 
 .form-group input:disabled {
@@ -314,7 +222,7 @@ onMounted(async () => {
   width: 120px;
   border-radius: 8px;
   cursor: pointer;
-  border: 1px solid #d9d9d9;
+  border: 1px solid var(--gray-200);
   object-fit: cover;
 }
 
@@ -327,39 +235,23 @@ onMounted(async () => {
   background: #f0f0f0;
   border-radius: 8px;
   cursor: pointer;
-  color: #999;
+  color: var(--gray-500);
   font-size: 13px;
-  border: 1px solid #d9d9d9;
+  border: 1px solid var(--gray-200);
 }
 
-.remember-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 14px;
-  color: #555;
-  cursor: pointer;
-  user-select: none;
-}
-
-.remember-checkbox {
-  width: 16px;
-  height: 16px;
-  accent-color: #667eea;
-  cursor: pointer;
-}
 
 .login-button {
   width: 100%;
   padding: 12px;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: var(--primary-600);
   color: #fff;
   border: none;
   border-radius: 8px;
   font-size: 16px;
   font-weight: 600;
   cursor: pointer;
-  transition: opacity 0.2s, transform 0.1s;
+  transition: var(--transition-fast);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -368,7 +260,7 @@ onMounted(async () => {
 }
 
 .login-button:hover:not(:disabled) {
-  opacity: 0.9;
+  background: var(--primary-700);
 }
 
 .login-button:active:not(:disabled) {

@@ -165,7 +165,7 @@ class ProgressLogAttachment(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     log_id: Mapped[int] = mapped_column(
-        Integer, ForeignKey("progress_logs.id", ondelete="CASCADE"), nullable=False
+        BigInteger, ForeignKey("progress_logs.id", ondelete="CASCADE"), nullable=False
     )
     file_name: Mapped[str] = mapped_column(String(255), nullable=False, comment="原始文件名")
     file_path: Mapped[str] = mapped_column(String(500), nullable=False, comment="存储路径")

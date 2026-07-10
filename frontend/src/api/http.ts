@@ -2,6 +2,7 @@
 
 import axios from 'axios'
 import type { AxiosError, InternalAxiosRequestConfig } from 'axios'
+import { getAccessToken } from './session'
 
 interface RetryableRequestConfig extends InternalAxiosRequestConfig {
   _retry?: boolean
@@ -16,6 +17,7 @@ type PendingRequest = {
 const http = axios.create({
   baseURL: '/api/v1',
   timeout: 30000,
+  withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -23,7 +25,7 @@ const http = axios.create({
 
 // 请求拦截器：自动注入 Authorization 头 + FormData 自动切换 Content-Type
 http.interceptors.request.use((config) => {
-  const token = localStorage.getItem('access_token')
+  const token = getAccessToken()
   if (token) {
     config.headers.Authorization = `Bearer ${token}`
   }

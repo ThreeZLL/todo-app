@@ -97,6 +97,7 @@ export interface WeeklyTodoItem {
   text: string
   week_day: number | null
   week_day_label: string
+  work_type_name: string | null
   started_at: string | null
   completed_at: string | null
   progress_logs: ProgressLog[]

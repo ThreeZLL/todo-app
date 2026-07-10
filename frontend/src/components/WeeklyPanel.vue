@@ -181,13 +181,13 @@ watch(isEditingPrompt, (val) => {
   }
 })
 
-/** 进行中工作按周一～周日排序，持续跟进（null/8）排最后 */
+/** 进行中工作按周一～周日排序，持续跟进（null/8）和偶尔关注（9）排最后 */
 const sortedActive = computed<WeeklyTodoItem[]>(() => {
   if (!store.weeklyData) return []
   return [...store.weeklyData.active].sort((a, b) => {
-    // null 和 8 都当作持续跟进，排到最后
-    const da = (!a.week_day || a.week_day === 8) ? 9 : a.week_day
-    const db = (!b.week_day || b.week_day === 8) ? 9 : b.week_day
+    // null、8 和 9 都按非具体星期处理，排到最后
+    const da = (!a.week_day || a.week_day === 8 || a.week_day === 9) ? 10 : a.week_day
+    const db = (!b.week_day || b.week_day === 8 || b.week_day === 9) ? 10 : b.week_day
     return da - db
   })
 })
@@ -217,13 +217,20 @@ function buildReportText(): string {
     return logs.filter(isLogInWeek)
   }
 
+  function taskMetaText(t: WeeklyTodoItem): string {
+    const parts: string[] = []
+    if (t.week_day_label) parts.push(t.week_day_label)
+    parts.push(`工作类型：${t.work_type_name || '未分类'}`)
+    return parts.length > 0 ? `（${parts.join('，')}）` : ''
+  }
+
   let txt = `【本周时间范围】${d.week_start} 至 ${d.week_end}\n\n【已完成工作】\n`
   if (d.completed.length === 0) {
     txt += '（无）\n'
   } else {
     d.completed.forEach((t, i) => {
       const weekLogs = filterWeekLogs(t.progress_logs)
-      txt += `${i + 1}. ${t.text}${t.week_day_label ? '（' + t.week_day_label + '）' : ''}`
+      txt += `${i + 1}. ${t.text}${taskMetaText(t)}`
       if (t.started_at) txt += `  开始：${t.started_at}`
       if (t.completed_at) txt += `  完成：${t.completed_at}`
       txt += '\n'
@@ -240,7 +247,7 @@ function buildReportText(): string {
     sortedActive.value.forEach((t, i) => {
       const weekLogs = filterWeekLogs(t.progress_logs)
       // 只输出本周有进度记录，或本周完成的任务
-      txt += `${i + 1}. ${t.text}${t.week_day_label ? '（' + t.week_day_label + '）' : ''}`
+      txt += `${i + 1}. ${t.text}${taskMetaText(t)}`
       if (t.started_at) txt += `  开始：${t.started_at}`
       txt += '\n'
       if (weekLogs.length > 0) {

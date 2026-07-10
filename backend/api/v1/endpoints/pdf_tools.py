@@ -13,7 +13,10 @@ from fastapi.responses import FileResponse
 
 from backend.core.config import settings
 from backend.core.deps import get_current_user
+from backend.core.uploads import read_validated_upload
 from backend.services.pdf_converter import SUPPORTED_EXTENSIONS, PDF_TO_WORD_EXTENSIONS, convert_to_pdf, convert_pdf_to_word
+
+_CONVERSION_SEMAPHORE = asyncio.Semaphore(settings.max_conversion_concurrency)
 
 router = APIRouter(
     prefix="/api/v1/pdf",
@@ -57,16 +60,11 @@ async def convert_pdf(
     支持 Word(.doc/.docx)、Excel(.xls/.xlsx)、PDF 格式。
     加密和禁止复制可独立或组合使用。
     """
-    if not file.filename:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="文件名不能为空")
-
-    safe_filename = Path(file.filename).name
-    suffix = Path(safe_filename).suffix.lower()
-    if suffix not in SUPPORTED_EXTENSIONS:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"不支持的文件类型：{suffix}，仅支持 {', '.join(sorted(SUPPORTED_EXTENSIONS))}",
-        )
+    content, safe_filename, suffix_no_dot = await read_validated_upload(
+        file,
+        allowed_extensions={item.lstrip(".") for item in SUPPORTED_EXTENSIONS},
+    )
+    suffix = f".{suffix_no_dot}"
 
     if encrypt and not password:
         raise HTTPException(
@@ -78,13 +76,6 @@ async def convert_pdf(
     upload_tmpdir = tempfile.mkdtemp(prefix="pdf_upload_")
     upload_path = os.path.join(upload_tmpdir, safe_filename)
     try:
-        content = await file.read()
-        max_bytes = settings.max_upload_size_mb * 1024 * 1024
-        if len(content) > max_bytes:
-            raise HTTPException(
-                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-                detail=f"文件大小超过限制（最大 {settings.max_upload_size_mb} MB）",
-            )
         with open(upload_path, "wb") as f:
             f.write(content)
     except Exception as e:
@@ -96,14 +87,15 @@ async def convert_pdf(
 
     # 转换（CPU 密集型，放到线程池）
     try:
-        pdf_path = await asyncio.to_thread(
-            convert_to_pdf,
-            upload_path,
-            safe_filename,
-            encrypt,
-            disallow_copy,
-            password or None,
-        )
+        async with _CONVERSION_SEMAPHORE:
+            pdf_path = await asyncio.to_thread(
+                convert_to_pdf,
+                upload_path,
+                safe_filename,
+                encrypt,
+                disallow_copy,
+                password or None,
+            )
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
     except Exception as e:
@@ -168,28 +160,16 @@ async def pdf_to_word(
 
     仅支持 .pdf 格式。
     """
-    if not file.filename:
-        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="文件名不能为空")
-
-    safe_filename = Path(file.filename).name
-    suffix = Path(safe_filename).suffix.lower()
-    if suffix not in PDF_TO_WORD_EXTENSIONS:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"不支持的文件类型：{suffix}，仅支持 PDF 文件",
-        )
+    content, safe_filename, suffix_no_dot = await read_validated_upload(
+        file,
+        allowed_extensions={item.lstrip(".") for item in PDF_TO_WORD_EXTENSIONS},
+    )
+    suffix = f".{suffix_no_dot}"
 
     # 保存上传文件到临时目录
     upload_tmpdir = tempfile.mkdtemp(prefix="pdf2word_upload_")
     upload_path = os.path.join(upload_tmpdir, safe_filename)
     try:
-        content = await file.read()
-        max_bytes = settings.max_upload_size_mb * 1024 * 1024
-        if len(content) > max_bytes:
-            raise HTTPException(
-                status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE,
-                detail=f"文件大小超过限制（最大 {settings.max_upload_size_mb} MB）",
-            )
         with open(upload_path, "wb") as f:
             f.write(content)
     except Exception as e:
@@ -201,11 +181,12 @@ async def pdf_to_word(
 
     # 转换（CPU 密集型，放到线程池）
     try:
-        docx_path = await asyncio.to_thread(
-            convert_pdf_to_word,
-            upload_path,
-            safe_filename,
-        )
+        async with _CONVERSION_SEMAPHORE:
+            docx_path = await asyncio.to_thread(
+                convert_pdf_to_word,
+                upload_path,
+                safe_filename,
+            )
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
     except Exception as e:

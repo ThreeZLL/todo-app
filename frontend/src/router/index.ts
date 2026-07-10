@@ -1,4 +1,4 @@
-// Vue Router 配置 + 路由守卫
+﻿// Vue Router 閰嶇疆 + 璺敱瀹堝崼
 
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
@@ -18,10 +18,16 @@ const router = createRouter({
       component: () => import('@/components/TodoApp.vue'),
       meta: { requiresAuth: true },
     },
+    {
+      path: '/python-learning',
+      name: 'python-learning',
+      component: () => import('@/components/TodoApp.vue'),
+      meta: { requiresAuth: true },
+    },
   ],
 })
 
-// 全局前置守卫：进入页面前先恢复用户与权限
+// 鍏ㄥ眬鍓嶇疆瀹堝崼锛氳繘鍏ラ〉闈㈠墠鍏堟仮澶嶇敤鎴蜂笌鏉冮檺
 router.beforeEach(async (to) => {
   const authStore = useAuthStore()
   await authStore.initializeAuth()
@@ -38,3 +44,4 @@ router.beforeEach(async (to) => {
 })
 
 export default router
+

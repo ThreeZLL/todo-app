@@ -62,6 +62,10 @@ def create_app() -> FastAPI:
         """Run lightweight idempotent startup migrations."""
         if settings.app_env == "production" and settings.uses_default_secret:
             raise RuntimeError("SECRET_KEY must be changed to a strong random value before production startup")
+        if not settings.debug and ("*" in settings.cors_origins or "*" in settings.trusted_hosts):
+            raise RuntimeError("Production CORS and trusted hosts must use explicit allowlists")
+        if not settings.debug and not settings.auth_cookie_secure:
+            raise RuntimeError("AUTH_COOKIE_SECURE must be enabled in production")
         try:
             await asyncio.wait_for(ensure_task_management_schema(), timeout=8)
         except Exception as exc:  # pragma: no cover - startup environment issues are logged only
@@ -70,10 +74,10 @@ def create_app() -> FastAPI:
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.trusted_hosts)
     app.add_middleware(
         CORSMiddleware,
-        allow_origins=["*"] if settings.debug else settings.cors_origins,
+        allow_origins=settings.cors_origins,
         allow_credentials=True,
-        allow_methods=["*"],
-        allow_headers=["*"],
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+        allow_headers=["Authorization", "Content-Type", "X-Requested-With"],
     )
 
     @app.middleware("http")

@@ -1,4 +1,4 @@
-﻿"""FastAPI application factory."""
+"""FastAPI application factory."""
 
 import asyncio
 import logging
@@ -47,6 +47,8 @@ def _frontend_index_path() -> Path:
 
 def create_app() -> FastAPI:
     """Create and configure the FastAPI application."""
+    settings.validate_security_configuration()
+
     app = FastAPI(
         title="Todo App API",
         description="Todo management API with task tracking, weekly reports, tools, and learning modules.",
@@ -58,7 +60,7 @@ def create_app() -> FastAPI:
     @app.on_event("startup")
     async def run_startup_migrations() -> None:
         """Run lightweight idempotent startup migrations."""
-        if not settings.debug and settings.uses_default_secret:
+        if settings.app_env == "production" and settings.uses_default_secret:
             raise RuntimeError("SECRET_KEY must be changed to a strong random value before production startup")
         try:
             await asyncio.wait_for(ensure_task_management_schema(), timeout=8)

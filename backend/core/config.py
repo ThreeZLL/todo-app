@@ -1,5 +1,7 @@
 """应用配置模块，使用 Pydantic Settings 从环境变量读取配置。"""
 
+from typing import Literal
+
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -21,6 +23,7 @@ class Settings(BaseSettings):
     deepseek_api_url: str = "https://api.deepseek.com/chat/completions"
 
     # 应用配置
+    app_env: Literal["development", "test", "production"] = "development"
     app_host: str = "0.0.0.0"
     app_port: int = 8000
     debug: bool = False
@@ -66,5 +69,25 @@ class Settings(BaseSettings):
         weak_values = {"", "change-me-in-production", "your_secret_key_here"}
         return self.secret_key in weak_values or len(self.secret_key) < 32
 
+    def validate_security_configuration(self) -> None:
+        """Reject unsafe settings when the application runs in production."""
+        if self.app_env != "production":
+            return
+
+        errors: list[str] = []
+        if self.debug:
+            errors.append("DEBUG must be false")
+        if self.enable_api_docs:
+            errors.append("ENABLE_API_DOCS must be false")
+        if self.uses_default_secret:
+            errors.append("SECRET_KEY must be at least 32 characters and non-default")
+        if not self.auth_cookie_secure:
+            errors.append("AUTH_COOKIE_SECURE must be true")
+        if not self.cors_origins or "*" in self.cors_origins:
+            errors.append("ALLOWED_ORIGINS must be a non-empty allowlist without wildcards")
+        if not self.trusted_hosts or "*" in self.trusted_hosts:
+            errors.append("ALLOWED_HOSTS must be a non-empty allowlist without wildcards")
+        if errors:
+            raise RuntimeError("Unsafe production configuration: " + "; ".join(errors))
 
 settings = Settings()

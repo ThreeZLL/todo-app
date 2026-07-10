@@ -1,6 +1,7 @@
 """Todos API 路由，遵循 RESTful 规范，使用 async/await + 依赖注入。"""
 
 import asyncio
+import logging
 import mimetypes
 import os
 import tempfile
@@ -18,7 +19,7 @@ from backend.core.access import check_todo_access
 from backend.core.config import settings
 from backend.core.database import get_db
 from backend.core.deps import get_current_user
-from backend.core.uploads import read_validated_uploads
+from backend.core.uploads import read_validated_uploads, ensure_upload_path
 from backend.core.exceptions import VersionConflictError
 from backend.crud import permission as permission_crud
 from backend.crud import todo as crud
@@ -42,6 +43,8 @@ from backend.schemas.todo import (
     WeeklySummaryRequest,
     WeeklySummaryResponse,
 )
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(
     prefix="/api/v1/todos",
@@ -546,7 +549,7 @@ async def get_attachment(
     att = await crud.get_attachment(db, attachment_id)
     if att is None or att.log_id != log_id:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="附件不存在")
-    file_path = Path(att.file_path)
+    file_path = ensure_upload_path(att.file_path)
     if not file_path.exists():
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="附件文件已丢失")
     mime_type, _ = mimetypes.guess_type(str(file_path))
@@ -668,7 +671,7 @@ async def preview_doc_as_html(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="附件不存在"
         )
-    file_path = Path(att.file_path)
+    file_path = ensure_upload_path(att.file_path)
     if not file_path.exists():
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="附件文件已丢失"
@@ -684,7 +687,7 @@ async def preview_doc_as_html(
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"文档转换失败：{e}",
+            detail="内部处理失败",
         ) from e
 
 
@@ -950,7 +953,7 @@ async def get_excel_images(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="附件不存在"
         )
-    file_path = Path(att.file_path)
+    file_path = ensure_upload_path(att.file_path)
     if not file_path.exists():
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="附件文件已丢失"
@@ -961,7 +964,7 @@ async def get_excel_images(
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"图片提取失败：{e}",
+            detail="内部处理失败",
         ) from e
 
 
@@ -1039,10 +1042,10 @@ async def generate_weekly_summary(body: WeeklySummaryRequest) -> WeeklySummaryRe
     except httpx.HTTPStatusError as e:
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
-            detail=f"AI 服务调用失败：{e}",
+            detail="内部处理失败",
         ) from e
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
-            detail=f"AI 服务调用失败：{e}",
+            detail="内部处理失败",
         ) from e

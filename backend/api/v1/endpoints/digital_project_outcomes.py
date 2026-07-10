@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import mimetypes
 from pathlib import Path
 from typing import Annotated
@@ -14,7 +15,7 @@ from backend.api.v1.endpoints.todos import _convert_doc_to_html, _extract_excel_
 from backend.core.config import settings
 from backend.core.database import get_db
 from backend.core.permissions import require_permission
-from backend.core.uploads import read_validated_upload
+from backend.core.uploads import read_validated_upload, ensure_upload_path
 from backend.crud import digital_project as project_crud
 from backend.crud import digital_project_outcome as outcome_crud
 from backend.models.user import User
@@ -25,6 +26,8 @@ from backend.schemas.digital_project_outcome import (
     DigitalProjectOutcomeResponse,
     DigitalProjectOutcomeUpdate,
 )
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/v1/digital-project-outcomes", tags=["项目建设成效"])
 DbDep = Annotated[AsyncSession, Depends(get_db)]
@@ -149,7 +152,7 @@ async def get_outcome_attachment(
     attachment = await outcome_crud.get_outcome_attachment(db, attachment_id)
     if attachment is None or attachment.outcome_id != outcome_id:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="附件不存在")
-    file_path = Path(attachment.file_path)
+    file_path = ensure_upload_path(attachment.file_path)
     if not file_path.exists() or not file_path.is_file():
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="附件文件已丢失")
 
@@ -201,7 +204,7 @@ async def preview_outcome_doc_as_html(
             html = await asyncio.to_thread(_convert_doc_to_html, attachment.file_path)
         return HTMLResponse(content=html)
     except Exception as exc:
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"文档转换失败：{exc}") from exc
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="内部处理失败") from exc
 
 
 @router.get("/{outcome_id}/attachments/{attachment_id}/excel-images", summary="提取项目建设成效 Excel 附件图片")
@@ -221,4 +224,4 @@ async def get_outcome_excel_images(
     try:
         return await asyncio.to_thread(_extract_excel_images, attachment.file_path)
     except Exception as exc:
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"图片提取失败：{exc}") from exc
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="内部处理失败") from exc

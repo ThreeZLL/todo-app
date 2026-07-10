@@ -6,6 +6,7 @@ import { getAccessToken } from '@/api/session'
  */
 import { ref, computed, watch, onBeforeUnmount, nextTick } from 'vue'
 import * as mammoth from 'mammoth'
+import DOMPurify from 'dompurify'
 
 interface Props {
   visible: boolean
@@ -269,18 +270,12 @@ function canPreview(ext: string): boolean {
 }
 
 function sanitizeHtml(html: string): string {
-  const doc = new DOMParser().parseFromString(html, 'text/html')
-  doc.querySelectorAll('script, style, link, meta, iframe, object, embed').forEach((node) => node.remove())
-  doc.body.querySelectorAll('*').forEach((node) => {
-    for (const attr of Array.from(node.attributes)) {
-      const name = attr.name.toLowerCase()
-      const value = attr.value.trim().toLowerCase()
-      if (name.startsWith('on') || value.startsWith('javascript:') || value.startsWith('data:text/html')) {
-        node.removeAttribute(attr.name)
-      }
-    }
+  return DOMPurify.sanitize(html, {
+    USE_PROFILES: { html: true },
+    FORBID_TAGS: ['script', 'iframe', 'object', 'embed', 'form', 'svg', 'math'],
+    FORBID_ATTR: ['style', 'srcdoc'],
+    ALLOW_DATA_ATTR: false,
   })
-  return doc.body.innerHTML
 }
 
 /** 鍒ゆ柇鍗曞厓鏍煎€兼槸鍚︿负鏁板瓧锛堢敤浜庡彸瀵归綈锛?*/

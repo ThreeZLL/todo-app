@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import logging
 import json
 import mimetypes
 from decimal import Decimal, ROUND_HALF_UP
@@ -18,7 +19,7 @@ from backend.core.config import settings
 from backend.core.database import get_db
 from backend.core.deps import get_current_user
 from backend.core.permissions import require_permission
-from backend.core.uploads import read_validated_upload
+from backend.core.uploads import read_validated_upload, ensure_upload_path
 from backend.crud import digital_project as project_crud
 from backend.models.user import User
 from backend.schemas.digital_project import (
@@ -43,6 +44,8 @@ from backend.schemas.digital_project import (
     ProjectTypeResponse,
     ProjectTypeUpdate,
 )
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/api/v1/digital-projects", tags=["数字化转型工作"])
 unit_router = APIRouter(prefix="/api/v1/construction-units", tags=["建设单位字典"])
@@ -418,9 +421,9 @@ async def generate_project_statistics_summary(
             summary = result["choices"][0]["message"]["content"]
             return DigitalProjectStatisticsSummaryResponse(summary=summary)
     except httpx.HTTPStatusError as exc:
-        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=f"AI 服务调用失败：{exc}") from exc
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="内部处理失败") from exc
     except Exception as exc:
-        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail=f"AI 服务调用失败：{exc}") from exc
+        raise HTTPException(status_code=status.HTTP_502_BAD_GATEWAY, detail="内部处理失败") from exc
 
 @router.get("", summary="获取项目建设情况", response_model=list[DigitalProjectResponse])
 async def list_digital_projects(
@@ -546,7 +549,7 @@ async def get_project_attachment(
     attachment = await project_crud.get_project_attachment(db, attachment_id)
     if attachment is None or attachment.project_id != project_id:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="附件不存在")
-    file_path = Path(attachment.file_path)
+    file_path = ensure_upload_path(attachment.file_path)
     if not file_path.exists() or not file_path.is_file():
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="附件文件已丢失")
 
@@ -600,7 +603,7 @@ async def preview_project_doc_as_html(
             html = await asyncio.to_thread(_convert_doc_to_html, attachment.file_path)
         return HTMLResponse(content=html)
     except Exception as exc:
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"文档转换失败：{exc}") from exc
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="内部处理失败") from exc
 
 
 @router.get("/{project_id}/attachments/{attachment_id}/excel-images", summary="提取项目 Excel 附件图片")
@@ -621,7 +624,7 @@ async def get_project_excel_images(
     try:
         return await asyncio.to_thread(_extract_excel_images, attachment.file_path)
     except Exception as exc:
-        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail=f"图片提取失败：{exc}") from exc
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR, detail="内部处理失败") from exc
 
 
 

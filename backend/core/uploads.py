@@ -76,6 +76,17 @@ _MIME_BY_EXTENSION = {
 }
 
 
+def ensure_upload_path(file_path: str | Path) -> Path:
+    """Resolve an attachment path and reject paths outside the configured upload root."""
+    configured = Path(settings.upload_dir)
+    root = (configured if configured.is_absolute() else PROJECT_ROOT / configured).resolve()
+    candidate = Path(file_path).resolve()
+    try:
+        candidate.relative_to(root)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="附件不存在") from exc
+    return candidate
+
 def get_upload_dir(*parts: str) -> Path:
     """Return a writable upload directory under the project root."""
     configured = Path(settings.upload_dir)

@@ -1,6 +1,7 @@
 """PDF 工具 API 路由，提供文件转 PDF 功能。"""
 
 import asyncio
+import logging
 import os
 import shutil
 import tempfile
@@ -16,7 +17,11 @@ from backend.core.deps import get_current_user
 from backend.core.uploads import read_validated_upload
 from backend.services.pdf_converter import SUPPORTED_EXTENSIONS, PDF_TO_WORD_EXTENSIONS, convert_to_pdf, convert_pdf_to_word
 
+logger = logging.getLogger(__name__)
+
 _CONVERSION_SEMAPHORE = asyncio.Semaphore(settings.max_conversion_concurrency)
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(
     prefix="/api/v1/pdf",
@@ -82,7 +87,7 @@ async def convert_pdf(
         shutil.rmtree(upload_tmpdir, ignore_errors=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"文件保存失败：{e}",
+            detail="内部处理失败",
         ) from e
 
     # 转换（CPU 密集型，放到线程池）
@@ -101,7 +106,7 @@ async def convert_pdf(
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"转换失败：{e}",
+            detail="内部处理失败",
         ) from e
     finally:
         shutil.rmtree(upload_tmpdir, ignore_errors=True)
@@ -176,7 +181,7 @@ async def pdf_to_word(
         shutil.rmtree(upload_tmpdir, ignore_errors=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"文件保存失败：{e}",
+            detail="内部处理失败",
         ) from e
 
     # 转换（CPU 密集型，放到线程池）
@@ -192,7 +197,7 @@ async def pdf_to_word(
     except Exception as e:
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"转换失败：{e}",
+            detail="内部处理失败",
         ) from e
     finally:
         shutil.rmtree(upload_tmpdir, ignore_errors=True)

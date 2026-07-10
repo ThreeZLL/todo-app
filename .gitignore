@@ -48,3 +48,7 @@ node_modules/
 # Local tooling caches and working backups
 .npm-cache/
 backups/
+
+# Local tooling caches and recovery artifacts
+.npm-cache/
+backups/

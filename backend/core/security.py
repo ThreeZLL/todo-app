@@ -69,7 +69,7 @@ def create_access_token(user_id: int, username: str) -> str:
     )
 
 
-def create_refresh_token(user_id: int, username: str) -> str:
+def create_refresh_token(user_id: int, username: str, session_id: str | None = None, family_id: str | None = None) -> str:
     """生成刷新令牌（长期）。
 
     Args:
@@ -79,12 +79,12 @@ def create_refresh_token(user_id: int, username: str) -> str:
     Returns:
         refresh_token 字符串。
     """
-    return _create_token(
-        {"sub": str(user_id), "username": username, "type": "refresh"},
-        timedelta(days=settings.refresh_token_expire_days),
-    )
-
-
+    claims = {"sub": str(user_id), "username": username, "type": "refresh"}
+    if session_id:
+        claims["jti"] = session_id
+    if family_id:
+        claims["family_id"] = family_id
+    return _create_token(claims, timedelta(days=settings.refresh_token_expire_days))
 def decode_token(token: str) -> dict[str, Any] | None:
     """解码并验证 JWT 令牌。
 

@@ -9,7 +9,7 @@ class UserCreate(BaseModel):
     """用户注册请求。"""
 
     username: str = Field(..., min_length=2, max_length=50, description="用户名", examples=["admin"])
-    password: str = Field(..., min_length=6, max_length=100, description="密码", examples=["123456"])
+    password: str = Field(..., min_length=12, max_length=128, description="密码", examples=["123456"])
 
 
 class LoginRequest(BaseModel):
@@ -65,5 +65,5 @@ class CaptchaResponse(BaseModel):
 class ChangePasswordRequest(BaseModel):
     """修改密码请求。"""
 
-    old_password: str = Field(..., min_length=6, description="原密码")
-    new_password: str = Field(..., min_length=6, description="新密码")
+    old_password: str = Field(..., min_length=12, description="原密码")
+    new_password: str = Field(..., min_length=12, description="新密码")

@@ -185,6 +185,9 @@ async def update_user_status(
         )
 
     user = await user_crud.update_user_status(db, user, data.is_active)
+    if not data.is_active:
+        await revoke_user_sessions(db, user.id)
+        await db.commit()
     return _build_user_response(user)
 
 
@@ -201,6 +204,8 @@ async def reset_password(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="用户不存在")
 
     await user_crud.update_user_password(db, user, hash_password(data.new_password))
+    await revoke_user_sessions(db, user.id)
+    await db.commit()
     return {"success": True, "message": "密码重置成功"}
 
 
@@ -249,4 +254,5 @@ async def delete_user(
     if user is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="用户不存在")
 
+    await revoke_user_sessions(db, user_id)
     await user_crud.delete_user(db, user_id)

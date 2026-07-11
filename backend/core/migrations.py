@@ -386,8 +386,22 @@ async def ensure_task_management_schema() -> None:
             "WHERE r.code = 'admin'"
         ))
         await conn.execute(text("UPDATE todos SET task_no = CONCAT('RW-', DATE_FORMAT(COALESCE(created_at, NOW()), '%Y%m'), '-', LPAD(id, 4, '0')) WHERE task_no IS NULL"))
-
-
-
-
-
+        if not await _table_exists(conn, "auth_sessions"):
+            await conn.execute(text(
+                "CREATE TABLE auth_sessions ("
+                "id CHAR(36) NOT NULL PRIMARY KEY,"
+                "family_id CHAR(36) NOT NULL,"
+                "user_id BIGINT NOT NULL,"
+                "token_hash CHAR(64) NOT NULL UNIQUE,"
+                "expires_at DATETIME NOT NULL,"
+                "revoked_at DATETIME NULL,"
+                "rotated_to_id CHAR(36) NULL,"
+                "created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,"
+                "last_used_at DATETIME NULL,"
+                "ip_address VARCHAR(64) NULL,"
+                "user_agent VARCHAR(512) NULL,"
+                "INDEX ix_auth_sessions_family_id (family_id),"
+                "INDEX ix_auth_sessions_user_id (user_id),"
+                "CONSTRAINT fk_auth_sessions_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE"
+                ") DEFAULT CHARSET=utf8mb4"
+            ))

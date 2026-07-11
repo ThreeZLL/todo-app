@@ -1,6 +1,7 @@
 """认证 API 路由，提供登录、验证码、刷新令牌、当前用户信息。"""
 
 import time
+from datetime import datetime, timedelta, timezone
 
 from fastapi import APIRouter, Cookie, Depends, HTTPException, Request, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -16,6 +17,7 @@ from backend.core.security import (
     verify_password,
 )
 from backend.crud import permission as permission_crud
+from backend.crud.auth_session import create_session, get_for_update, hash_refresh_token, new_session_id, revoke_family, revoke_session, revoke_user_sessions
 from backend.crud import user as user_crud
 from backend.models.user import User
 from backend.schemas.auth import (
@@ -102,6 +104,18 @@ def _check_rate_limit(key: str, max_attempts: int, window_seconds: int) -> None:
     _RATE_BUCKETS[key] = attempts
 
 
+
+async def _issue_refresh_token(db: AsyncSession, user: User, request: Request, family_id: str | None = None) -> tuple[str, str]:
+    session_id = new_session_id()
+    family_id = family_id or session_id
+    token = create_refresh_token(user.id, user.username, session_id=session_id, family_id=family_id)
+    expires_at = datetime.now(timezone.utc) + timedelta(days=settings.refresh_token_expire_days)
+    await create_session(db, session_id=session_id, family_id=family_id, user_id=user.id, token=token,
+                         expires_at=expires_at, ip_address=request.client.host if request.client else None,
+                         user_agent=request.headers.get("user-agent"))
+    return token, session_id
+
+
 @router.get("/captcha", response_model=CaptchaResponse, summary="获取验证码")
 async def get_captcha(request: Request) -> CaptchaResponse:
     """生成并返回图片验证码。
@@ -158,8 +172,9 @@ async def login(
 
     # 3. 生成令牌
     access_token = create_access_token(user.id, user.username)
-    refresh_token = create_refresh_token(user.id, user.username)
+    refresh_token, _session_id = await _issue_refresh_token(db, user, request)
     _set_refresh_cookie(response, refresh_token)
+    await db.commit()
 
     # 4. 构建包含权限的用户响应
     user_response, permissions = await _build_user_response(db, user)
@@ -172,47 +187,57 @@ async def login(
     )
 
 
-@router.post("/refresh", response_model=TokenResponse, summary="刷新令牌")
+@router.post("/refresh", response_model=TokenResponse, summary="refresh token")
 async def refresh_token(
+    request: Request,
     response: Response,
-    refresh_data: RefreshRequest | None = None,
     refresh_cookie: str | None = Cookie(default=None, alias=settings.refresh_cookie_name),
     db: AsyncSession = Depends(get_db),
 ) -> TokenResponse:
-    """使用 HttpOnly refresh cookie 或兼容旧请求体刷新 access token。"""
-    token = refresh_data.refresh_token if refresh_data else None
-    token = token or refresh_cookie
+    token = refresh_cookie
     if not token:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="刷新令牌缺失")
-
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="refresh token missing")
     payload = decode_token(token)
-    if payload is None or payload.get("type") != "refresh":
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="刷新令牌无效或已过期")
-
-    user_id_str = payload.get("sub")
-    if not user_id_str:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="刷新令牌载荷无效")
-
-    user = await user_crud.get_user_by_id(db, int(user_id_str))
+    session_id = payload.get("jti") if payload else None
+    family_id = payload.get("family_id") if payload else None
+    if not payload or payload.get("type") != "refresh" or not session_id or not family_id:
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="invalid refresh token")
+    session = await get_for_update(db, session_id)
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    if session is None or session["token_hash"] != hash_refresh_token(token):
+        await revoke_family(db, family_id)
+        await db.commit()
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="invalid refresh token")
+    if session["revoked_at"] is not None or session["expires_at"] <= now:
+        await revoke_family(db, family_id)
+        await db.commit()
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="refresh token revoked")
+    user = await user_crud.get_user_by_id(db, int(payload["sub"]))
     if user is None or not user.is_active:
-        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="用户不存在或已禁用")
-
-    new_access_token = create_access_token(user.id, user.username)
-    new_refresh_token = create_refresh_token(user.id, user.username)
-    _set_refresh_cookie(response, new_refresh_token)
-
+        await revoke_user_sessions(db, int(payload["sub"]))
+        await db.commit()
+        raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="user unavailable")
+    new_refresh, new_session_id_value = await _issue_refresh_token(db, user, request, family_id=family_id)
+    await revoke_session(db, session_id, rotated_to_id=new_session_id_value)
+    _set_refresh_cookie(response, new_refresh)
     user_response, permissions = await _build_user_response(db, user)
-    return TokenResponse(
-        access_token=new_access_token,
-        refresh_token="",
-        user=user_response,
-        permissions=permissions,
-    )
+    await db.commit()
+    return TokenResponse(access_token=create_access_token(user.id, user.username), refresh_token="", user=user_response, permissions=permissions)
 
 
-@router.post("/logout", summary="退出登录")
-async def logout(response: Response) -> dict:
-    """清理 HttpOnly refresh cookie。"""
+@router.post("/logout", summary="logout")
+async def logout(
+    request: Request,
+    response: Response,
+    refresh_cookie: str | None = Cookie(default=None, alias=settings.refresh_cookie_name),
+    db: AsyncSession = Depends(get_db),
+) -> dict:
+    if refresh_cookie:
+        payload = decode_token(refresh_cookie)
+        session_id = payload.get("jti") if payload else None
+        if session_id:
+            await revoke_session(db, session_id)
+            await db.commit()
     _clear_refresh_cookie(response)
     return {"success": True}
 
@@ -300,5 +325,7 @@ async def change_password(
     current_user.password_hash = hash_password(password_data.new_password)
     db.add(current_user)
     await db.flush()
+    await revoke_user_sessions(db, current_user.id)
+    await db.commit()
 
     return {"success": True, "message": "密码修改成功"}

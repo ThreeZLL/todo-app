@@ -12,6 +12,7 @@ build/
 # 虚拟环境
 venv/
 .venv/
+.venv-security/
 env/
 .env/
 
@@ -46,9 +47,5 @@ uploads/
 node_modules/
 
 # Local tooling caches and working backups
-.npm-cache/
-backups/
-
-# Local tooling caches and recovery artifacts
 .npm-cache/
 backups/

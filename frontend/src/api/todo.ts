@@ -19,6 +19,8 @@ import type {
 } from '@/types/todo'
 import http from './http'
 
+const AI_SUMMARY_TIMEOUT_MS = 90_000
+
 /** 获取工作类型列表 */
 export async function fetchWorkTypes(includeInactive = false): Promise<WorkType[]> {
   const { data } = await http.get<WorkType[]>('/work-types', { params: { include_inactive: includeInactive } })
@@ -161,7 +163,9 @@ export async function fetchWeeklyReport(): Promise<WeeklyReport> {
 export async function generateWeeklySummary(reportText: string, customPrompt?: string): Promise<string> {
   const payload: { report_text: string; custom_prompt?: string } = { report_text: reportText }
   if (customPrompt) payload.custom_prompt = customPrompt
-  const { data } = await http.post<{ summary: string }>('/weekly-summary', payload)
+  const { data } = await http.post<{ summary: string }>('/weekly-summary', payload, {
+    timeout: AI_SUMMARY_TIMEOUT_MS,
+  })
   return data.summary
 }
 

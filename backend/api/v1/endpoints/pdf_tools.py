@@ -15,7 +15,7 @@ from fastapi.responses import FileResponse
 from backend.core.config import settings
 from backend.core.deps import get_current_user
 from backend.core.uploads import read_validated_upload
-from backend.services.spreadsheet_preview import preview_spreadsheet
+from backend.services.spreadsheet_preview import SpreadsheetPreviewTooLarge, preview_spreadsheet
 from backend.services.pdf_converter import SUPPORTED_EXTENSIONS, PDF_TO_WORD_EXTENSIONS, convert_to_pdf, convert_pdf_to_word
 
 logger = logging.getLogger(__name__)
@@ -246,6 +246,8 @@ async def preview_uploaded_excel(file: UploadFile) -> dict:
                     os.unlink(temp_path)
                 except OSError:
                     logger.warning("Unable to remove spreadsheet preview temp file")
+    except SpreadsheetPreviewTooLarge as exc:
+        raise HTTPException(status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, detail="文件超过安全预览大小限制") from exc
     except TimeoutError as exc:
         raise HTTPException(status_code=status.HTTP_408_REQUEST_TIMEOUT, detail="预览处理超时") from exc
     except (ValueError, OSError) as exc:

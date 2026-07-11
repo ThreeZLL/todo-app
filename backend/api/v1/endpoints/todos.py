@@ -20,7 +20,7 @@ from backend.core.config import settings
 from backend.core.database import get_db
 from backend.core.deps import get_current_user
 from backend.core.uploads import read_validated_uploads, ensure_upload_path
-from backend.services.spreadsheet_preview import preview_spreadsheet
+from backend.services.spreadsheet_preview import SpreadsheetPreviewTooLarge, preview_spreadsheet
 from backend.core.exceptions import VersionConflictError
 from backend.crud import permission as permission_crud
 from backend.crud import todo as crud
@@ -55,6 +55,7 @@ router = APIRouter(
 
 DbDep = Annotated[AsyncSession, Depends(get_db)]
 _DOC_CONVERSION_SEMAPHORE = asyncio.Semaphore(settings.max_conversion_concurrency)
+_AI_SUMMARY_TIMEOUT_SECONDS = 90
 
 
 async def _can_manage_work_type(db: AsyncSession, todo: Todo, current_user: User) -> bool:
@@ -1027,7 +1028,7 @@ async def generate_weekly_summary(body: WeeklySummaryRequest) -> WeeklySummaryRe
     }
 
     try:
-        async with httpx.AsyncClient(timeout=60) as client:
+        async with httpx.AsyncClient(timeout=_AI_SUMMARY_TIMEOUT_SECONDS) as client:
             resp = await client.post(
                 settings.deepseek_api_url,
                 json=payload,
@@ -1041,11 +1042,25 @@ async def generate_weekly_summary(body: WeeklySummaryRequest) -> WeeklySummaryRe
             summary = result["choices"][0]["message"]["content"]
             return WeeklySummaryResponse(summary=summary)
     except httpx.HTTPStatusError as e:
+        logger.warning(
+            "DeepSeek weekly summary request failed with status %s",
+            e.response.status_code,
+        )
+        raise HTTPException(
+            status_code=status.HTTP_502_BAD_GATEWAY,
+            detail="内部处理失败",
+        ) from e
+    except httpx.RequestError as e:
+        logger.warning(
+            "DeepSeek weekly summary request failed: %s",
+            type(e).__name__,
+        )
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail="内部处理失败",
         ) from e
     except Exception as e:
+        logger.exception("DeepSeek weekly summary response processing failed")
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail="内部处理失败",
@@ -1069,6 +1084,8 @@ async def preview_excel_attachment(todo_id: int, attachment_id: int, db: DbDep, 
         else:
             result.update({"sheetImages": {}, "unplaced": []})
         return result
+    except SpreadsheetPreviewTooLarge as exc:
+        raise HTTPException(status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, detail="文件超过安全预览大小限制") from exc
     except TimeoutError as exc:
         raise HTTPException(status_code=status.HTTP_408_REQUEST_TIMEOUT, detail="预览处理超时") from exc
     except (ValueError, OSError) as exc:

@@ -20,7 +20,7 @@ from backend.core.database import get_db
 from backend.core.deps import get_current_user
 from backend.core.permissions import require_permission
 from backend.core.uploads import read_validated_upload, ensure_upload_path
-from backend.services.spreadsheet_preview import preview_spreadsheet
+from backend.services.spreadsheet_preview import SpreadsheetPreviewTooLarge, preview_spreadsheet
 from backend.crud import digital_project as project_crud
 from backend.models.user import User
 from backend.schemas.digital_project import (
@@ -650,6 +650,8 @@ async def preview_excel_attachment(project_id: int, attachment_id: int, db: DbDe
         else:
             result.update({"sheetImages": {}, "unplaced": []})
         return result
+    except SpreadsheetPreviewTooLarge as exc:
+        raise HTTPException(status_code=status.HTTP_413_REQUEST_ENTITY_TOO_LARGE, detail="文件超过安全预览大小限制") from exc
     except TimeoutError as exc:
         raise HTTPException(status_code=status.HTTP_408_REQUEST_TIMEOUT, detail="预览处理超时") from exc
     except (ValueError, OSError) as exc:

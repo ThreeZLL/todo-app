@@ -78,7 +78,7 @@ def _set_refresh_cookie(response: Response, refresh_token: str) -> None:
         max_age=settings.refresh_token_expire_days * 24 * 60 * 60,
         httponly=True,
         secure=settings.auth_cookie_secure or not settings.debug,
-        samesite="lax",
+        samesite="strict",
         path="/api/v1/auth",
     )
 

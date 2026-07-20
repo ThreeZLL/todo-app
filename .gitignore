@@ -9,21 +9,19 @@ dist/
 build/
 .eggs/
 
-# 虚拟环境
+# 閾忔碍瀚欓悳顖氼暔
 venv/
 .venv/
 .venv-security/
 env/
 .env/
 
-# 环境变量（含敏感信息，不能提交！）
-.env
+# 閻滎垰顣ㄩ崣姗€鍣洪敍鍫濇儓閺佸繑鍔呮穱鈩冧紖閿涘奔绗夐懗鑺ュ絹娴溿倧绱掗敍?.env
 .env.local
 .env.dev
 .env.prod
 
-# 数据库备份
-*.sql
+# 閺佺増宓佹惔鎾愁槵娴?*.sql
 *.dump
 
 # IDE
@@ -31,16 +29,15 @@ env/
 .vscode/
 *.iml
 
-# 操作系统
+# 閹垮秳缍旂化鑽ょ埠
 .DS_Store
 Thumbs.db
 desktop.ini
 
-# 日志
-*.log
+# 閺冦儱绻?*.log
 logs/
 
-# 用户上传文件（不入仓库）
+# 閻劍鍩涙稉濠佺炊閺傚洣娆㈤敍鍫滅瑝閸忋儰绮ㄦ惔鎿勭礆
 uploads/
 
 # Node dependencies
@@ -49,3 +46,6 @@ node_modules/
 # Local tooling caches and working backups
 .npm-cache/
 backups/
+
+
+.env

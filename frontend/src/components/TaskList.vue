@@ -334,14 +334,14 @@ function fileIconClass(ext: string | null): string {
 /** 判断是否支持在线预览（含 Word / Excel） */
 function canInlinePreview(ext: string | null): boolean {
   if (!ext) return false
-  return ['pdf', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'doc', 'docx', 'xlsx', 'xls', 'csv'].includes(ext.toLowerCase())
+  return ['pdf', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'txt', 'doc', 'docx', 'xlsx', 'xls', 'csv'].includes(ext.toLowerCase())
 }
 
 /** 打开预览弹框 */
 function openPreview(todoId: number, logId: number, attachmentId: number, name: string, ext: string) {
   previewUrl.value = getAttachmentUrl(todoId, logId, attachmentId, true)
   previewName.value = name || '附件'
-  previewType.value = ext || ''
+  previewType.value = ext?.toLowerCase() || ''
   previewVisible.value = true
 }
 
@@ -462,6 +462,8 @@ function onEditLogFileChange(e: Event) {
 const ALLOWED_EXTS = [
   '.pdf', '.doc', '.docx', '.xls', '.xlsx', '.ppt', '.pptx',
   '.png', '.jpg', '.jpeg', '.gif', '.webp', '.txt', '.csv',
+  '.md', '.markdown', '.html', '.htm',
+  '.zip', '.rar', '.7z', '.tar', '.gz', '.tgz', '.bz2',
 ]
 
 const MIME_EXT_MAP: Record<string, string> = {
@@ -478,6 +480,17 @@ const MIME_EXT_MAP: Record<string, string> = {
   'image/webp': '.webp',
   'text/plain': '.txt',
   'text/csv': '.csv',
+  'text/markdown': '.md',
+  'text/html': '.html',
+  'application/zip': '.zip',
+  'application/x-zip-compressed': '.zip',
+  'application/vnd.rar': '.rar',
+  'application/x-rar-compressed': '.rar',
+  'application/x-7z-compressed': '.7z',
+  'application/x-tar': '.tar',
+  'application/gzip': '.gz',
+  'application/x-gzip': '.gz',
+  'application/x-bzip2': '.bz2',
 }
 
 function getFileExt(fileName: string): string {
@@ -875,7 +888,7 @@ function calcDuration(startStr: string | null, endStr: string | null): string | 
                       @drop.prevent.stop="onFileDrop($event, 'edit')"
                     >
                       <input type="file" multiple class="attachment-file-input"
-                        accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg,.gif,.webp,.txt,.csv"
+                        accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg,.gif,.webp,.txt,.csv,.md,.markdown,.html,.htm,.zip,.rar,.7z,.tar,.gz,.tgz,.bz2"
                         @change="onEditLogFileChange" />
                       <button class="attachment-pick-btn" type="button" @click="triggerFileInput($event)">
                         <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
@@ -961,7 +974,7 @@ function calcDuration(startStr: string | null, endStr: string | null): string | 
                     @drop.prevent.stop="onFileDrop($event, 'progress')"
                   >
                     <input type="file" multiple class="attachment-file-input"
-                      accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg,.gif,.webp,.txt,.csv"
+                      accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg,.gif,.webp,.txt,.csv,.md,.markdown,.html,.htm,.zip,.rar,.7z,.tar,.gz,.tgz,.bz2"
                       @change="onProgressFileChange" />
                     <button class="attachment-pick-btn" type="button" @click="triggerFileInput($event)">
                       <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>
@@ -1041,7 +1054,7 @@ function calcDuration(startStr: string | null, endStr: string | null): string | 
                       @drop.prevent.stop="onFileDrop($event, 'edit')"
                     >
                       <input type="file" multiple class="attachment-file-input"
-                        accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg,.gif,.webp,.txt,.csv"
+                        accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.png,.jpg,.jpeg,.gif,.webp,.txt,.csv,.md,.markdown,.html,.htm,.zip,.rar,.7z,.tar,.gz,.tgz,.bz2"
                         @change="onEditLogFileChange" />
                       <button class="attachment-pick-btn" type="button" @click="triggerFileInput($event)">
                         <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 01-8.49-8.49l9.19-9.19a4 4 0 015.66 5.66l-9.2 9.19a2 2 0 01-2.83-2.83l8.49-8.48"/></svg>

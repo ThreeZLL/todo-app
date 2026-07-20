@@ -15,7 +15,7 @@ from fastapi.responses import FileResponse, HTMLResponse
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from backend.core.access import check_todo_access
+from backend.core.access import check_todo_access, get_visible_todo_ids
 from backend.core.config import settings
 from backend.core.database import get_db
 from backend.core.deps import get_current_user
@@ -551,6 +551,7 @@ async def get_attachment(
     att = await crud.get_attachment(db, attachment_id)
     if att is None or att.log_id != log_id:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="附件不存在")
+    await _ensure_log(db, todo_id, log_id)
     file_path = ensure_upload_path(att.file_path)
     if not file_path.exists():
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="附件文件已丢失")
@@ -574,80 +575,74 @@ async def get_attachment(
 
 
 def _convert_doc_to_html(file_path: str) -> str:
-    """使用 Word COM 将 .doc 转换为 HTML。
+    """Convert a legacy DOC file to self-contained HTML with LibreOffice.
 
-    Args:
-        file_path: .doc 文件绝对路径。
-
-    Returns:
-        转换后的 HTML 字符串。
-
-    Raises:
-        RuntimeError: Word 转换失败。
+    LibreOffice runs headlessly with a temporary profile, so conversion works in
+    service sessions where desktop Word COM automation is unavailable. Images
+    created alongside the HTML are inlined to keep the preview self-contained.
     """
+    import base64
     import re
-    import shutil
-    import pythoncom
-    import win32com.client
+    import subprocess
 
-    pythoncom.CoInitialize()
-    word = None
-    doc = None
-    tmpdir = None
-    try:
-        word = win32com.client.Dispatch("Word.Application")
-        word.Visible = False
-        abs_path = os.path.abspath(file_path)
-        doc = word.Documents.Open(abs_path)
-        tmpdir = tempfile.mkdtemp()
-        html_path = os.path.join(tmpdir, "preview.html")
-        # 尝试用 SaveAs2 指定 UTF-8 编码，旧版 Word 回退到 SaveAs
-        try:
-            doc.SaveAs2(html_path, FileFormat=10, Encoding=65001)  # 65001 = UTF-8
-        except Exception:
-            doc.SaveAs(html_path, FileFormat=10)  # 10 = wdFormatHTML
-        # 先关闭文档释放文件锁，再读取 HTML
-        doc.Close(False)
-        doc = None
-        # 以字节读取，自动检测编码
-        with open(html_path, "rb") as f:
-            raw = f.read()
-        # Word 可能使用非标准编码名，需映射为 Python 可识别的名称
-        encoding_aliases = {
-            'x-cp20936': 'gbk',       # 简体中文 GBK (Windows 别名)
-            'x-cp20932': 'shift_jis',  # 日文
-            'x-euc-cn': 'gb2312',
-            'x-mac-chinesetrad': 'big5',
-            'x-mac-chinesesimp': 'gb2312',
-            'csiso58gb231280': 'gb2312',
-            'iso-8859-1': 'latin-1',
-            'us-ascii': 'ascii',
-        }
-        charset_match = re.search(rb'charset=["\']?\s*([\w-]+)', raw, re.IGNORECASE)
-        if charset_match:
-            detected = charset_match.group(1).decode('ascii', errors='ignore').lower()
-            encoding = encoding_aliases.get(detected, detected)
-        else:
-            encoding = 'utf-8'
-        # 尝试用检测到的编码解码，失败则依次尝试 UTF-8 → GBK → latin-1
-        for enc in [encoding, 'utf-8', 'gbk', 'latin-1']:
+    converter = Path(r"C:\Program Files\LibreOffice\program\soffice.com")
+    if not converter.is_file():
+        raise RuntimeError("LibreOffice converter is unavailable")
+
+    source_path = Path(file_path).resolve(strict=True)
+    with tempfile.TemporaryDirectory(prefix="todo_doc_preview_") as temp_dir:
+        temp_root = Path(temp_dir)
+        output_dir = temp_root / "output"
+        profile_dir = temp_root / "profile"
+        output_dir.mkdir()
+        profile_dir.mkdir()
+        profile_uri = profile_dir.as_uri()
+        command = [
+            str(converter),
+            f"-env:UserInstallation={profile_uri}",
+            "--headless",
+            "--nologo",
+            "--nodefault",
+            "--nolockcheck",
+            "--norestore",
+            "--convert-to",
+            "html:HTML",
+            "--outdir",
+            str(output_dir),
+            str(source_path),
+        ]
+        result = subprocess.run(
+            command,
+            capture_output=True,
+            check=False,
+            timeout=60,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+        )
+        html_files = list(output_dir.glob("*.html"))
+        if result.returncode != 0 or not html_files:
+            raise RuntimeError("LibreOffice could not convert the DOC file")
+
+        html_path = html_files[0]
+        html = html_path.read_text(encoding="utf-8", errors="replace")
+
+        def inline_generated_image(match: re.Match[str]) -> str:
+            source = match.group(1)
+            image_path = (output_dir / source).resolve()
             try:
-                html = raw.decode(enc)
-                break
-            except (UnicodeDecodeError, LookupError):
-                continue
-        else:
-            html = raw.decode('utf-8', errors='ignore')
-        return html
-    finally:
-        if doc:
-            doc.Close(False)
-        if word:
-            word.Quit()
-        pythoncom.CoUninitialize()
-        if tmpdir:
-            shutil.rmtree(tmpdir, ignore_errors=True)
+                image_path.relative_to(output_dir.resolve())
+            except ValueError:
+                return match.group(0)
+            if not image_path.is_file():
+                return match.group(0)
+            mime_type, _ = mimetypes.guess_type(str(image_path))
+            if not mime_type or not mime_type.startswith("image/"):
+                return match.group(0)
+            encoded = base64.b64encode(image_path.read_bytes()).decode("ascii")
+            return f'src="data:{mime_type};base64,{encoded}"'
 
+        return re.sub(r'src=["\']([^"\']+)["\']', inline_generated_image, html)
 
 @router.get(
     "/{todo_id}/progress/{log_id}/attachments/{attachment_id}/doc-html",
@@ -673,6 +668,7 @@ async def preview_doc_as_html(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="附件不存在"
         )
+    await _ensure_log(db, todo_id, log_id)
     file_path = ensure_upload_path(att.file_path)
     if not file_path.exists():
         raise HTTPException(
@@ -955,6 +951,7 @@ async def get_excel_images(
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND, detail="附件不存在"
         )
+    await _ensure_log(db, todo_id, log_id)
     file_path = ensure_upload_path(att.file_path)
     if not file_path.exists():
         raise HTTPException(
@@ -985,9 +982,13 @@ weekly_router = APIRouter(
     summary="获取本周工作报告",
     description="返回本周进行中和已完成的任务数据，用于展示和生成周报。",
 )
-async def get_weekly_report(db: DbDep) -> WeeklyReportResponse:
+async def get_weekly_report(
+    db: DbDep,
+    current_user: User = Depends(get_current_user),
+) -> WeeklyReportResponse:
     """获取本周报告数据。"""
-    data = await crud.get_weekly_report_data(db)
+    visible_todo_ids = await get_visible_todo_ids(db, current_user)
+    data = await crud.get_weekly_report_data(db, visible_todo_ids)
     return WeeklyReportResponse(**data)
 
 
@@ -1022,6 +1023,7 @@ async def generate_weekly_summary(body: WeeklySummaryRequest) -> WeeklySummaryRe
 
     payload = {
         "model": "deepseek-v4-pro",
+        "thinking": {"type": "disabled"},
         "messages": [{"role": "user", "content": prompt}],
         "temperature": 0.7,
         "max_tokens": 2000,
@@ -1050,6 +1052,12 @@ async def generate_weekly_summary(body: WeeklySummaryRequest) -> WeeklySummaryRe
             status_code=status.HTTP_502_BAD_GATEWAY,
             detail="内部处理失败",
         ) from e
+    except httpx.TimeoutException as e:
+        logger.warning("DeepSeek weekly summary request timed out")
+        raise HTTPException(
+            status_code=status.HTTP_504_GATEWAY_TIMEOUT,
+            detail="AI 服务响应超时，请稍后重试",
+        ) from e
     except httpx.RequestError as e:
         logger.warning(
             "DeepSeek weekly summary request failed: %s",
@@ -1057,7 +1065,7 @@ async def generate_weekly_summary(body: WeeklySummaryRequest) -> WeeklySummaryRe
         )
         raise HTTPException(
             status_code=status.HTTP_502_BAD_GATEWAY,
-            detail="内部处理失败",
+            detail="AI 服务暂时不可用，请稍后重试",
         ) from e
     except Exception as e:
         logger.exception("DeepSeek weekly summary response processing failed")
@@ -1066,10 +1074,25 @@ async def generate_weekly_summary(body: WeeklySummaryRequest) -> WeeklySummaryRe
             detail="内部处理失败",
         ) from e
 
-@router.get("/{todo_id}/attachments/{attachment_id}/excel-preview", summary="Excel 安全预览")
-async def preview_excel_attachment(todo_id: int, attachment_id: int, db: DbDep, _current_user: User = Depends(get_current_user)) -> dict:
+@router.get(
+    "/{todo_id}/progress/{log_id}/attachments/{attachment_id}/excel-preview",
+    summary="Excel 安全预览",
+)
+async def preview_excel_attachment(
+    todo_id: int,
+    log_id: int,
+    attachment_id: int,
+    db: DbDep,
+    current_user: User = Depends(get_current_user),
+) -> dict:
+    todo = await crud.get_todo_with_assignees(db, todo_id)
+    if todo is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="任务不存在")
+    if not await check_todo_access(db, todo, current_user, "view"):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="无权访问此附件")
+    await _ensure_log(db, todo_id, log_id)
     attachment = await crud.get_attachment(db, attachment_id)
-    if attachment is None or attachment.todo_id != todo_id:
+    if attachment is None or attachment.log_id != log_id:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="附件不存在")
     extension = (attachment.file_type or "").lower()
     if extension not in {"xlsx", "xls", "csv"}:

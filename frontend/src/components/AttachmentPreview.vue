@@ -23,7 +23,8 @@ const emit = defineEmits<{
 // ---- 瑙ｆ瀽鐘舵€?----
 const loading = ref(false)
 const errorMsg = ref('')
-const wordHtml = ref('')                          // mammoth 杞嚭鐨?HTML
+const wordHtml = ref('')
+const textContent = ref('')                          // mammoth 杞嚭鐨?HTML
 const excelSheets = ref<{ name: string; rows: string[][]; startRow: number; startCol: number }[]>([])  // xlsx 瑙ｆ瀽鐨勫 sheet
 const activeSheet = ref(0)
 const excelImageMap = ref<Record<string, { name: string; url: string }>>({})  // key: "sheetIdx_row_col"
@@ -266,7 +267,7 @@ function colToLetter(col: number): string {
 // ---- 宸ュ叿鍑芥暟 ----
 /** 鍒ゆ柇鏄惁鍙湪绾块瑙?*/
 function canPreview(ext: string): boolean {
-  return ['pdf', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'doc', 'docx', 'xlsx', 'xls', 'csv'].includes(ext)
+  return ['pdf', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'txt', 'doc', 'docx', 'xlsx', 'xls', 'csv'].includes(ext)
 }
 
 function sanitizeHtml(html: string): string {
@@ -312,6 +313,20 @@ async function loadWord(url: string) {
 }
 
 // ---- .doc 瑙ｆ瀽锛堝悗绔?Word COM 杞?HTML锛?---
+async function loadText(url: string) {
+  loading.value = true
+  errorMsg.value = ''
+  textContent.value = ''
+  try {
+    const resp = await authFetch(url)
+    if (!resp.ok) throw new Error(`加载失败：${resp.status}`)
+    textContent.value = await resp.text()
+  } catch (e) {
+    errorMsg.value = '文本加载失败：' + (e as Error).message
+  } finally {
+    loading.value = false
+  }
+}
 async function loadDoc(url: string) {
   loading.value = true
   errorMsg.value = ''
@@ -427,6 +442,7 @@ watch(
   async ([vis, url, ext]) => {
     if (!vis) {
       // 鍏抽棴鏃堕噸缃?      wordHtml.value = ''
+      textContent.value = ''
       excelSheets.value = []
       excelImageMap.value = {}
       excelUnplacedImages.value = []
@@ -443,7 +459,9 @@ watch(
       revokeBlobUrl()
       return
     }
-    if (['docx'].includes(ext)) {
+    if (ext === 'txt') {
+      loadText(url)
+    } else if (['docx'].includes(ext)) {
       loadWord(url)
     } else if (['doc'].includes(ext)) {
       loadDoc(url)
@@ -542,6 +560,8 @@ onBeforeUnmount(() => {
           v-html="wordHtml"
         ></div>
 
+        <pre v-else-if="fileType === 'txt'" class="preview-word-body">{{ textContent }}</pre>
+
         <!-- Excel / CSV -->
         <div v-else-if="['xlsx', 'xls', 'csv'].includes(fileType) && excelSheets.length > 0" class="preview-excel-body">
           <!-- 澶?Sheet 鍒囨崲 tab锛堝崟 sheet 涓嶆樉绀猴級 -->
@@ -567,6 +587,7 @@ onBeforeUnmount(() => {
             <span class="excel-formula-addr">{{ selectedAddr || '-' }}</span>
             <span class="excel-formula-sep"></span>
             <span class="excel-formula-content">{{ selectedContent }}</span>
+            <span class="excel-resize-hint">拖动列标右侧调节列宽，双击自动适配</span>
           </div>
           <div ref="excelScrollRef" class="preview-excel-scroll" tabindex="0" @keydown="onExcelKeydown">
             <table class="preview-excel-table">

@@ -1390,6 +1390,12 @@ body {
   margin: 0 8px;
   flex-shrink: 0;
 }
+.excel-resize-hint {
+  margin-left: auto;
+  color: #64748b;
+  font-size: 12px;
+  white-space: nowrap;
+}
 .excel-formula-content {
   flex: 1;
   color: #475569;

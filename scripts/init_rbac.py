@@ -1,4 +1,4 @@
-﻿"""RBAC 权限初始化脚本。
+"""RBAC 权限初始化脚本。
 
 执行数据库建表 SQL 后运行此脚本，初始化预置权限和默认角色。
 使用方法：python -m scripts.init_rbac

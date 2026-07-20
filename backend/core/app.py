@@ -87,6 +87,11 @@ def create_app() -> FastAPI:
         response.headers.setdefault("X-Frame-Options", "DENY")
         response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
         response.headers.setdefault("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+        if settings.app_env == "production":
+            response.headers.setdefault(
+                "Strict-Transport-Security",
+                "max-age=31536000; includeSubDomains",
+            )
         response.headers.setdefault(
             "Content-Security-Policy",
             "default-src 'self'; "
@@ -154,7 +159,12 @@ def create_app() -> FastAPI:
         if full_path.startswith("api"):
             return JSONResponse(status_code=404, content={"detail": "Not Found"})
 
-        requested = FRONTEND_DIST / full_path
+        frontend_root = FRONTEND_DIST.resolve()
+        requested = (frontend_root / full_path).resolve()
+        try:
+            requested.relative_to(frontend_root)
+        except ValueError:
+            return JSONResponse(status_code=404, content={"detail": "Not Found"})
         if FRONTEND_DIST.exists() and requested.exists() and requested.is_file():
             return FileResponse(requested)
 

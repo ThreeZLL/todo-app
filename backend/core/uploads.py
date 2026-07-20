@@ -23,6 +23,17 @@ ALLOWED_ATTACHMENT_EXTENSIONS = {
     "webp",
     "txt",
     "csv",
+    "md",
+    "markdown",
+    "html",
+    "htm",
+    "zip",
+    "rar",
+    "7z",
+    "tar",
+    "gz",
+    "tgz",
+    "bz2",
 }
 
 PDF_CONVERT_EXTENSIONS = {"pdf", "doc", "docx", "xls", "xlsx"}
@@ -32,7 +43,7 @@ READ_CHUNK_SIZE = 1024 * 1024
 
 _OFFICE_ZIP_EXTENSIONS = {"docx", "xlsx", "pptx"}
 _OFFICE_OLE_EXTENSIONS = {"doc", "xls", "ppt"}
-_TEXT_EXTENSIONS = {"txt", "csv"}
+_TEXT_EXTENSIONS = {"txt", "csv", "md", "markdown", "html", "htm"}
 
 _MIME_BY_EXTENSION = {
     "pdf": {
@@ -73,32 +84,48 @@ _MIME_BY_EXTENSION = {
     "webp": {"image/webp"},
     "txt": {"text/plain", "application/octet-stream"},
     "csv": {"text/csv", "application/vnd.ms-excel", "text/plain", "application/octet-stream"},
+    "md": {"text/markdown", "text/plain", "application/octet-stream"},
+    "markdown": {"text/markdown", "text/plain", "application/octet-stream"},
+    "html": {"text/html", "application/octet-stream"},
+    "htm": {"text/html", "application/octet-stream"},
+    "zip": {"application/zip", "application/x-zip-compressed", "application/octet-stream"},
+    "rar": {"application/vnd.rar", "application/x-rar-compressed", "application/octet-stream"},
+    "7z": {"application/x-7z-compressed", "application/octet-stream"},
+    "tar": {"application/x-tar", "application/octet-stream"},
+    "gz": {"application/gzip", "application/x-gzip", "application/octet-stream"},
+    "tgz": {"application/gzip", "application/x-gzip", "application/octet-stream"},
+    "bz2": {"application/x-bzip2", "application/octet-stream"},
 }
 
 
 def ensure_upload_path(file_path: str | Path) -> Path:
-    """Resolve an attachment path and reject paths outside the configured upload root."""
-    configured = Path(settings.upload_dir)
-    root = (configured if configured.is_absolute() else PROJECT_ROOT / configured).resolve()
-    candidate = Path(file_path).resolve()
-    try:
-        candidate.relative_to(root)
-    except ValueError as exc:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="附件不存在") from exc
-    return candidate
+    """Resolve an attachment path and reject paths outside approved upload roots.
 
-def get_upload_dir(*parts: str) -> Path:
-    """Return a writable upload directory under the project root."""
+    Older attachments may be stored under the project-local ``uploads`` folder,
+    while deployments configured with an absolute ``UPLOAD_DIR`` store new files
+    elsewhere. Both locations are trusted during the migration period.
+    """
     configured = Path(settings.upload_dir)
-    base_name = configured.name if configured.is_absolute() else str(configured)
-    if not base_name or base_name in {".", ".."}:
-        base_name = "uploads"
-    upload_path = PROJECT_ROOT / base_name
+    configured_root = (configured if configured.is_absolute() else PROJECT_ROOT / configured).resolve()
+    legacy_root = (PROJECT_ROOT / "uploads").resolve()
+    candidate = Path(file_path).resolve()
+    for root in {configured_root, legacy_root}:
+        try:
+            candidate.relative_to(root)
+            return candidate
+        except ValueError:
+            continue
+    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Attachment not found")
+def get_upload_dir(*parts: str) -> Path:
+    """Return a writable upload directory under the configured upload root."""
+    configured = Path(settings.upload_dir)
+    upload_path = configured if configured.is_absolute() else PROJECT_ROOT / configured
+    if upload_path.name in {"", ".", ".."}:
+        upload_path = PROJECT_ROOT / "uploads"
     for part in parts:
         upload_path = upload_path / part
     upload_path.mkdir(parents=True, exist_ok=True)
     return upload_path
-
 
 def _extension(filename: str) -> str:
     return Path(filename).suffix.lstrip(".").lower()
@@ -131,6 +158,16 @@ def _validate_magic(ext: str, data: bytes) -> None:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Office Open XML 文件头无效")
     if ext in _OFFICE_OLE_EXTENSIONS and not head.startswith(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"):
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Office 二进制文件头无效")
+    if ext == "zip" and not head.startswith(b"PK\x03\x04"):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="ZIP 文件头无效")
+    if ext == "rar" and not (head.startswith(b"Rar!\x1a\x07\x00") or head.startswith(b"Rar!\x1a\x07\x01\x00")):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="RAR 文件头无效")
+    if ext == "7z" and not head.startswith(b"7z\xbc\xaf\x27\x1c"):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="7Z 文件头无效")
+    if ext in {"gz", "tgz"} and not head.startswith(b"\x1f\x8b"):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="GZIP 文件头无效")
+    if ext == "bz2" and not head.startswith(b"BZh"):
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="BZIP2 文件头无效")
     if ext in _TEXT_EXTENSIONS and b"\x00" in data[:4096]:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="文本文件包含无效二进制内容")
 

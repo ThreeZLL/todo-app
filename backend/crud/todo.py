@@ -11,7 +11,7 @@ from sqlalchemy.orm import selectinload
 from backend.core.database import AsyncSessionLocal
 
 from backend.core.config import settings
-from backend.core.uploads import get_upload_dir
+from backend.core.uploads import ALLOWED_ATTACHMENT_EXTENSIONS, get_upload_dir
 from backend.core.exceptions import VersionConflictError
 from backend.models.todo import ProgressLog, ProgressLogAttachment, Todo, TodoAssignee, TodoOperationLog
 from backend.models.user import User
@@ -27,10 +27,7 @@ from backend.schemas.todo import (
 WEEK_DAYS = ["", "周一", "周二", "周三", "周四", "周五", "周六", "周日", "持续跟进", "偶尔关注"]
 
 # 允许上传的文件扩展名
-ALLOWED_EXTENSIONS = {
-    "pdf", "doc", "docx", "xls", "xlsx", "ppt", "pptx",
-    "png", "jpg", "jpeg", "gif", "webp", "txt", "csv",
-}
+ALLOWED_EXTENSIONS = ALLOWED_ATTACHMENT_EXTENSIONS
 
 
 ACTION_LABELS = {
@@ -660,7 +657,10 @@ async def reorder_attachments(
     await db.commit()
 
 
-async def get_weekly_report_data(db: AsyncSession) -> dict:
+async def get_weekly_report_data(
+    db: AsyncSession,
+    visible_todo_ids: list[int] | None = None,
+) -> dict:
     """查询本周报告所需数据（进行中 + 本周已完成任务及其进度日志）。
 
     Args:
@@ -673,10 +673,20 @@ async def get_weekly_report_data(db: AsyncSession) -> dict:
     week_start = today - timedelta(days=today.weekday())
     week_end = week_start + timedelta(days=6)
 
+    visibility_filter = (
+        Todo.id.in_(visible_todo_ids)
+        if visible_todo_ids is not None
+        else None
+    )
+
     # 进行中任务
     active_result = await db.execute(
         select(Todo)
-        .where(Todo.status == "active", Todo.completed == False)  # noqa: E712
+        .where(
+            Todo.status == "active",
+            Todo.completed == False,  # noqa: E712
+            *([visibility_filter] if visibility_filter is not None else []),
+        )
         .options(
             selectinload(Todo.progress_logs).selectinload(ProgressLog.attachments),
             selectinload(Todo.work_type),
@@ -691,6 +701,7 @@ async def get_weekly_report_data(db: AsyncSession) -> dict:
             Todo.completed == True,  # noqa: E712
             Todo.completed_at >= datetime.combine(week_start, datetime.min.time()),
             Todo.completed_at <= datetime.combine(week_end, datetime.max.time()),
+            *([visibility_filter] if visibility_filter is not None else []),
         )
         .options(
             selectinload(Todo.progress_logs).selectinload(ProgressLog.attachments),

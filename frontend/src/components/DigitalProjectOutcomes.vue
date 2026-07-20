@@ -82,11 +82,11 @@ function buildPayload(): DigitalProjectOutcomePayload | null {
   const unitId = form.value.construction_unit_id
   const name = form.value.project_name.trim()
   if (!unitId) {
-    showToast('请选择建设单位')
+    showToast('请选择编写单位')
     return null
   }
   if (!name) {
-    showToast('请输入项目名称')
+    showToast('请输入材料名称')
     return null
   }
   return {
@@ -139,7 +139,7 @@ async function saveOutcome(): Promise<void> {
 }
 
 async function removeOutcome(outcome: DigitalProjectOutcome): Promise<void> {
-  if (!confirm(`确认删除项目建设成效“${outcome.project_name}”？`)) return
+  if (!confirm(`确认删除材料“${outcome.project_name}”？`)) return
   try {
     await outcomeApi.deleteDigitalProjectOutcome(outcome.id)
     await loadData()
@@ -271,9 +271,9 @@ onMounted(() => {
   <section class="digital-project-outcomes">
     <div class="project-toolbar">
       <div class="project-filters">
-        <input v-model="filters.keyword" class="filter-input keyword" type="text" placeholder="搜索项目/建设成效" @keydown.enter="loadData" />
+        <input v-model="filters.keyword" class="filter-input keyword" type="text" placeholder="搜索材料名称/主要内容" @keydown.enter="loadData" />
         <select v-model="filters.constructionUnitId" class="filter-input" @change="loadData">
-          <option :value="null">全部建设单位</option>
+          <option :value="null">全部编写单位</option>
           <option v-for="unit in units" :key="unit.id" :value="unit.id">{{ unit.name }}</option>
         </select>
         <button class="filter-btn" type="button" @click="loadData">查询</button>
@@ -289,9 +289,9 @@ onMounted(() => {
         <thead>
           <tr>
             <th class="col-index">序号</th>
-            <th>建设单位</th>
-            <th>项目名称</th>
-            <th>建设成效</th>
+            <th>编写单位</th>
+            <th>材料名称</th>
+            <th>主要内容</th>
             <th>附件</th>
             <th class="col-actions">操作</th>
           </tr>
@@ -336,17 +336,17 @@ onMounted(() => {
         </div>
         <div class="project-form">
           <label>
-            <span>建设单位</span>
+            <span>编写单位</span>
             <select v-model="form.construction_unit_id">
               <option v-for="unit in units" :key="unit.id" :value="unit.id">{{ unit.name }}</option>
             </select>
           </label>
           <label>
-            <span>项目名称</span>
+            <span>材料名称</span>
             <input v-model="form.project_name" type="text" maxlength="200" />
           </label>
           <label class="wide">
-            <span>建设成效</span>
+            <span>主要内容</span>
             <textarea v-model="form.construction_outcome" rows="6" maxlength="10000"></textarea>
           </label>
           <label v-if="canAttachment" class="wide attachment-drop-field">

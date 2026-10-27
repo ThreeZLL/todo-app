@@ -1,4 +1,6 @@
 import './assets/styles.css'
+import './assets/workspace-ui.css'
+import './assets/workspace-rollout.css'
 
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'

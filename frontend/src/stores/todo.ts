@@ -24,7 +24,9 @@ export const useTodoStore = defineStore('todo', () => {
 
   const PAGE_SIZE = 12
   const PAGE_SIZE_ONGOING = 18
-  const WEEK_DAYS = ['', '周一', '周二', '周三', '周四', '周五', '周六', '周日', '持续跟进', '偶尔关注']
+  const WEEK_DAYS = ['', '港口发展', '西坝港', '靖江港', '沈丘港', '吕四港', '富湾港', '供应链', '持续跟进', '偶尔关注', '网络安全', '创新', '自主开发']
+  const SCHEDULE_CATEGORY_IDS = [1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12] as const
+  const WEEK_FILTER_CATEGORY_IDS = [1, 2, 3, 4, 5, 6, 7, 10, 11, 12, 9] as const
 
   const pendingCount = computed(() => tasks.value.filter((t) => !t.hidden && t.status === 'pending' && !t.completed).length)
   const activeCount = computed(() => tasks.value.filter((t) => !t.hidden && t.status === 'active' && !t.completed).length)
@@ -179,11 +181,57 @@ export const useTodoStore = defineStore('todo', () => {
     todoApi.reorderTodos(reorderItems).catch((e) => console.error('优先级保存失败：', e))
   }
 
-  async function addProgressLog(todoId: number, content: string, files?: File[]): Promise<ProgressLog> {
-    const log = await todoApi.addProgressLog(todoId, content, files)
-    tasks.value = tasks.value.map((t) => t.id === todoId ? { ...t, progress_logs: [...t.progress_logs, log] } : t)
+  async function addProgressLog(todoId: number, content: string, files?: File[], parentId?: number): Promise<ProgressLog> {
+    const log = await todoApi.addProgressLog(todoId, content, files, parentId)
+    tasks.value = tasks.value.map((task) => {
+      if (task.id !== todoId) return task
+      if (parentId === undefined) return { ...task, progress_logs: [...task.progress_logs, log] }
+      return { ...task, progress_logs: task.progress_logs.map((item) => item.id === parentId ? { ...item, children: [...item.children, log] } : item) }
+    })
     return log
   }
+
+  function replaceProgressLog(task: Todo, log: ProgressLog): Todo {
+    if (log.parent_id === null) return { ...task, progress_logs: task.progress_logs.map((item) => item.id === log.id ? log : item) }
+    return { ...task, progress_logs: task.progress_logs.map((item) => item.id === log.parent_id ? { ...item, children: item.children.map((child) => child.id === log.id ? log : child) } : item) }
+  }
+
+  async function completeProgressLog(todoId: number, logId: number): Promise<void> {
+    const log = await todoApi.completeProgressLog(todoId, logId)
+    tasks.value = tasks.value.map((task) => task.id === todoId ? replaceProgressLog(task, log) : task)
+  }
+
+  async function reopenProgressLog(todoId: number, logId: number): Promise<void> {
+    const log = await todoApi.reopenProgressLog(todoId, logId)
+    tasks.value = tasks.value.map((task) => {
+      if (task.id !== todoId) return task
+      const updated = replaceProgressLog(task, log)
+      if (log.parent_id === null) return updated
+      return {
+        ...updated,
+        progress_logs: updated.progress_logs.map((parent) => parent.id === log.parent_id
+          ? { ...parent, is_completed: false, completed_at: null }
+          : parent),
+      }
+    })
+  }
+
+  async function setProgressLogReminder(todoId: number, logId: number, isReminded: boolean): Promise<void> {
+    const log = await todoApi.setProgressLogReminder(todoId, logId, isReminded)
+    tasks.value = tasks.value.map((task) => task.id === todoId ? replaceProgressLog(task, log) : task)
+  }
+
+  async function deleteChildProgressLog(todoId: number, logId: number): Promise<void> {
+    await todoApi.deleteChildProgressLog(todoId, logId)
+    tasks.value = tasks.value.map((task) => task.id !== todoId ? task : {
+      ...task,
+      progress_logs: task.progress_logs.map((parent) => ({
+        ...parent,
+        children: parent.children.filter((child) => child.id !== logId),
+      })),
+    })
+  }
+
 
   async function setAssignees(todoId: number, userIds: number[]): Promise<void> {
     const updated = await todoApi.setAssignees(todoId, userIds)
@@ -205,14 +253,17 @@ export const useTodoStore = defineStore('todo', () => {
 
   async function updateProgressLog(todoId: number, logId: number, content: string, newFiles?: File[]): Promise<void> {
     const log = await todoApi.updateProgressLog(todoId, logId, content, newFiles)
-    tasks.value = tasks.value.map((t) => t.id === todoId ? { ...t, progress_logs: t.progress_logs.map((l) => l.id === logId ? log : l) } : t)
+    tasks.value = tasks.value.map((task) => task.id === todoId ? replaceProgressLog(task, log) : task)
   }
 
   async function deleteAttachment(todoId: number, logId: number, attachmentId: number): Promise<void> {
     await todoApi.deleteAttachment(todoId, logId, attachmentId)
-    tasks.value = tasks.value.map((t) => {
-      if (t.id !== todoId) return t
-      return { ...t, progress_logs: t.progress_logs.map((l) => l.id === logId ? { ...l, attachments: l.attachments.filter((a) => a.id !== attachmentId) } : l) }
+    tasks.value = tasks.value.map((task) => {
+      if (task.id !== todoId) return task
+      return { ...task, progress_logs: task.progress_logs.map((item) => {
+        if (item.id === logId) return { ...item, attachments: item.attachments.filter((attachment) => attachment.id !== attachmentId) }
+        return { ...item, children: item.children.map((child) => child.id === logId ? { ...child, attachments: child.attachments.filter((attachment) => attachment.id !== attachmentId) } : child) }
+      }) }
     })
   }
 
@@ -253,10 +304,10 @@ export const useTodoStore = defineStore('todo', () => {
 
   return {
     tasks, workTypes, currentFilter, currentPage, currentWeek, weeklyData, loading, error,
-    advancedFilters, WEEK_DAYS, PAGE_SIZE, PAGE_SIZE_ONGOING, currentPageSize,
+    advancedFilters, WEEK_DAYS, SCHEDULE_CATEGORY_IDS, WEEK_FILTER_CATEGORY_IDS, PAGE_SIZE, PAGE_SIZE_ONGOING, currentPageSize,
     pendingCount, activeCount, completedCount, deletedCount, creatorOptions, assigneeOptions, orgOptions, filteredTasks, totalPages, paginatedTasks,
     loadTasks, addTask, activateTask, toggleTask, editTaskText, assignWeekDay, assignWorkType, removeTask, restoreTask, savePriorityOrder, reorderTasksLocally,
-    addProgressLog, updateProgressLog, deleteAttachment, setAssignees, loadDepartmentMembers, returnTaskToPending, loadWeeklyReport, generateSummary,
+    addProgressLog, completeProgressLog, reopenProgressLog, setProgressLogReminder, deleteChildProgressLog, updateProgressLog, deleteAttachment, setAssignees, loadDepartmentMembers, returnTaskToPending, loadWeeklyReport, generateSummary,
     setFilter, setWeek, setPage, resetAdvancedFilters, getWeekDayLabel,
   }
 })

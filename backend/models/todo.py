@@ -79,6 +79,7 @@ class Todo(Base):
         back_populates="todo",
         cascade="all, delete-orphan",
         order_by="ProgressLog.created_at",
+        primaryjoin="and_(Todo.id == ProgressLog.todo_id, ProgressLog.parent_id == None)",
     )
 
     # 所属部门
@@ -139,7 +140,17 @@ class ProgressLog(Base):
     todo_id: Mapped[int] = mapped_column(
         BigInteger, ForeignKey("todos.id", ondelete="CASCADE"), nullable=False
     )
+    parent_id: Mapped[int | None] = mapped_column(
+        Integer, ForeignKey("progress_logs.id", ondelete="CASCADE"), nullable=True, index=True,
+        comment="父进度日志 ID；空表示主日志",
+    )
     content: Mapped[str] = mapped_column(Text, nullable=False, comment="进度内容")
+    is_completed: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="0", index=True)
+    completed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True, comment="完成时间")
+    is_reminded: Mapped[bool] = mapped_column(
+        Boolean, nullable=False, default=False, server_default="0", index=True,
+        comment="是否标记为提醒",
+    )
     created_at: Mapped[datetime] = mapped_column(
         DateTime, server_default=func.now(), comment="记录时间"
     )
@@ -148,6 +159,13 @@ class ProgressLog(Base):
     )
 
     todo: Mapped["Todo"] = relationship("Todo", back_populates="progress_logs")
+    parent: Mapped["ProgressLog | None"] = relationship(
+        "ProgressLog", remote_side="ProgressLog.id", back_populates="children", foreign_keys=[parent_id]
+    )
+    children: Mapped[list["ProgressLog"]] = relationship(
+        "ProgressLog", back_populates="parent", cascade="all, delete-orphan",
+        order_by="ProgressLog.created_at", foreign_keys="ProgressLog.parent_id",
+    )
     attachments: Mapped[list["ProgressLogAttachment"]] = relationship(
         "ProgressLogAttachment",
         back_populates="progress_log",

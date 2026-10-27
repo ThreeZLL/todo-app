@@ -278,29 +278,29 @@ watch(keyword, () => {
 </script>
 
 <template>
-  <div class="user-management">
-    <div class="user-header">
+  <div class="ui-page ui-rollout user-management">
+    <div class="user-header ui-page-header">
       <h2>用户管理</h2>
-      <button v-if="canCreate" class="btn-primary" @click="openCreateModal">
+      <button type="button" v-if="canCreate" class="btn-primary ui-button ui-button-primary" @click="openCreateModal">
         创建用户
       </button>
     </div>
 
     <!-- 搜索/筛选 -->
-    <div class="filter-bar">
+    <div class="filter-bar ui-toolbar">
       <input
         v-model="keyword"
-        class="search-input"
+        class="ui-field search-input"
         type="text"
         placeholder="搜索用户名/姓名/手机号"
       />
-      <select v-model="filterOrgId" class="filter-select" @change="handleSearch">
+      <select v-model="filterOrgId" class="ui-field filter-select" @change="handleSearch">
         <option :value="null">全部机构</option>
         <option v-for="org in flattenedOrgs" :key="org.id" :value="org.id">
           {{ org.name }}
         </option>
       </select>
-      <select v-model="filterStatus" class="filter-select" @change="handleSearch">
+      <select v-model="filterStatus" class="ui-field filter-select" @change="handleSearch">
         <option :value="null">全部状态</option>
         <option :value="true">正常</option>
         <option :value="false">封存</option>
@@ -308,8 +308,8 @@ watch(keyword, () => {
     </div>
 
     <!-- 用户列表 -->
-    <div class="table-container">
-      <table class="data-table">
+    <div class="table-container ui-table-scroll">
+      <table class="data-table ui-data-table">
         <thead>
           <tr>
             <th>用户名</th>
@@ -349,15 +349,15 @@ watch(keyword, () => {
             </td>
             <td class="text-muted">{{ formatDate(user.created_at) }}</td>
             <td v-if="canManage || canResetPwd || canAssignRole" class="actions-cell">
-              <button v-if="canManage" class="action-btn" @click="openEditModal(user)">编辑</button>
-              <button v-if="canResetPwd" class="action-btn" @click="openResetModal(user)">重置密码</button>
-              <button
+              <button type="button" v-if="canManage" class="action-btn" @click="openEditModal(user)">编辑</button>
+              <button type="button" v-if="canResetPwd" class="action-btn" @click="openResetModal(user)">重置密码</button>
+              <button type="button"
                 v-if="canAssignRole"
                 class="action-btn"
                 :disabled="user.is_admin"
                 @click="openRoleModal(user)"
               >分配角色</button>
-              <button
+              <button type="button"
                 v-if="canManage"
                 class="action-btn"
                 :disabled="user.id === authStore.user?.id || (user.is_admin && user.is_active)"
@@ -365,7 +365,7 @@ watch(keyword, () => {
               >
                 {{ user.is_active ? '封存' : '启用' }}
               </button>
-              <button
+              <button type="button"
                 v-if="canManage"
                 class="action-btn danger"
                 :disabled="user.id === authStore.user?.id || user.is_admin"
@@ -379,14 +379,14 @@ watch(keyword, () => {
 
     <!-- 分页 -->
     <div v-if="totalPages > 1" class="pagination">
-      <button
-        class="page-btn"
+      <button type="button"
+        class="page-btn ui-button"
         :disabled="currentPage <= 1"
         @click="handlePageChange(currentPage - 1)"
       >上一页</button>
       <span class="page-info">{{ currentPage }} / {{ totalPages }}</span>
-      <button
-        class="page-btn"
+      <button type="button"
+        class="page-btn ui-button"
         :disabled="currentPage >= totalPages"
         @click="handlePageChange(currentPage + 1)"
       >下一页</button>
@@ -394,11 +394,11 @@ watch(keyword, () => {
 
     <!-- 创建/编辑弹窗 -->
     <div v-if="showEditModal" class="modal-backdrop" @mousedown.self="showEditModal = false">
-      <div class="modal-content">
+      <div class="modal-content ui-dialog">
         <h3>{{ editMode === 'create' ? '创建用户' : '编辑用户' }}</h3>
         <div class="form-group">
           <label>用户名</label>
-          <input
+          <input class="ui-field"
             v-model="editForm.username"
             type="text"
             autocomplete="off"
@@ -407,19 +407,19 @@ watch(keyword, () => {
         </div>
         <div v-if="editMode === 'create'" class="form-group">
           <label>密码</label>
-          <input v-model="editForm.password" type="password" autocomplete="new-password" placeholder="至少 6 位" />
+          <input class="ui-field" v-model="editForm.password" type="password" autocomplete="new-password" placeholder="至少 6 位" />
         </div>
         <div class="form-group">
           <label>姓名</label>
-          <input v-model="editForm.real_name" type="text" placeholder="请输入姓名" />
+          <input class="ui-field" v-model="editForm.real_name" type="text" placeholder="请输入姓名" />
         </div>
         <div class="form-group">
           <label>手机号</label>
-          <input v-model="editForm.phone" type="text" placeholder="请输入手机号" />
+          <input class="ui-field" v-model="editForm.phone" type="text" placeholder="请输入手机号" />
         </div>
         <div class="form-group">
           <label>所属机构</label>
-          <select v-model="editForm.org_id">
+          <select class="ui-field" v-model="editForm.org_id">
             <option :value="null">无</option>
             <option v-for="org in flattenedOrgs" :key="org.id" :value="org.id">
               {{ org.name }}
@@ -444,35 +444,35 @@ watch(keyword, () => {
           </div>
         </div>
         <div class="modal-actions">
-          <button class="btn-secondary" @click="showEditModal = false">取消</button>
-          <button class="btn-primary" @click="handleSaveUser">保存</button>
+          <button type="button" class="btn-secondary ui-button" @click="showEditModal = false">取消</button>
+          <button type="button" class="btn-primary ui-button ui-button-primary" @click="handleSaveUser">保存</button>
         </div>
       </div>
     </div>
 
     <!-- 重置密码弹窗 -->
     <div v-if="showResetModal" class="modal-backdrop" @mousedown.self="showResetModal = false">
-      <div class="modal-content">
+      <div class="modal-content ui-dialog">
         <h3>重置密码</h3>
         <p class="modal-hint">正在为用户 <strong>{{ resetTarget?.username }}</strong> 重置密码</p>
         <div class="form-group">
           <label>新密码</label>
-          <input v-model="resetPassword" type="password" autocomplete="new-password" placeholder="至少 6 位" />
+          <input class="ui-field" v-model="resetPassword" type="password" autocomplete="new-password" placeholder="至少 6 位" />
         </div>
         <div class="form-group">
           <label>确认密码</label>
-          <input v-model="resetPasswordConfirm" type="password" autocomplete="new-password" placeholder="再次输入新密码" />
+          <input class="ui-field" v-model="resetPasswordConfirm" type="password" autocomplete="new-password" placeholder="再次输入新密码" />
         </div>
         <div class="modal-actions">
-          <button class="btn-secondary" @click="showResetModal = false">取消</button>
-          <button class="btn-primary" @click="handleResetPassword">确认重置</button>
+          <button type="button" class="btn-secondary ui-button" @click="showResetModal = false">取消</button>
+          <button type="button" class="btn-primary ui-button ui-button-primary" @click="handleResetPassword">确认重置</button>
         </div>
       </div>
     </div>
 
     <!-- 分配角色弹窗 -->
     <div v-if="showRoleModal" class="modal-backdrop" @mousedown.self="showRoleModal = false">
-      <div class="modal-content">
+      <div class="modal-content ui-dialog">
         <h3>分配角色</h3>
         <p class="modal-hint">为用户 <strong>{{ roleAssignTarget?.username }}</strong> 分配角色</p>
         <div class="checkbox-group">
@@ -491,8 +491,8 @@ watch(keyword, () => {
           </label>
         </div>
         <div class="modal-actions">
-          <button class="btn-secondary" @click="showRoleModal = false">取消</button>
-          <button class="btn-primary" @click="handleAssignRoles">保存</button>
+          <button type="button" class="btn-secondary ui-button" @click="showRoleModal = false">取消</button>
+          <button type="button" class="btn-primary ui-button ui-button-primary" @click="handleAssignRoles">保存</button>
         </div>
       </div>
     </div>

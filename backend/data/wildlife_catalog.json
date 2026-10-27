@@ -1,0 +1,9059 @@
+{
+  "version": "2021-2020.v1",
+  "retrieved_at": "2026-10-18",
+  "protected_source": "https://yyj.moa.gov.cn/gzdt/202102/P020210205564727206658.pdf",
+  "transcription_source": "https://lhsr.sh.gov.cn/gjzdbhysdwml/index.html",
+  "transcription_sha256": "55d548abc8b19330727031557505dab82dfc3fd11551a72ac24628a230f73f07",
+  "correction": "依据官方PDF第27页补全海南瑶螈缺失的二级单元格；保留名称括注、种群限制及8类所有种条目。",
+  "protected": [
+    {
+      "name": "蜂猴",
+      "latin": "Nycticebus bengalensis",
+      "taxonomy": "灵长目懒猴科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "倭蜂猴",
+      "latin": "Nycticebus pygmaeus",
+      "taxonomy": "灵长目懒猴科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "短尾猴",
+      "latin": "Macaca arctoides",
+      "taxonomy": "灵长目猴科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "熊猴",
+      "latin": "Macaca assamensis",
+      "taxonomy": "灵长目猴科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "台湾猴",
+      "latin": "Macaca cyclopis",
+      "taxonomy": "灵长目猴科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "北豚尾猴",
+      "latin": "Macaca leonina",
+      "taxonomy": "灵长目猴科",
+      "level": 1,
+      "notes": "原名“豚尾猴”",
+      "aliases": [
+        "豚尾猴"
+      ],
+      "group": false
+    },
+    {
+      "name": "白颊猕猴",
+      "latin": "Macaca leucogenys",
+      "taxonomy": "灵长目猴科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "猕猴",
+      "latin": "Macaca mulatta",
+      "taxonomy": "灵长目猴科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "藏南猕猴",
+      "latin": "Macaca munzala",
+      "taxonomy": "灵长目猴科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "藏酋猴",
+      "latin": "Macaca thibetana",
+      "taxonomy": "灵长目猴科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "喜山长尾叶猴",
+      "latin": "Semnopithecus schistaceus",
+      "taxonomy": "灵长目猴科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "印支灰叶猴",
+      "latin": "Trachypithecus crepusculus",
+      "taxonomy": "灵长目猴科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黑叶猴",
+      "latin": "Trachypithecus francoisi",
+      "taxonomy": "灵长目猴科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "菲氏叶猴",
+      "latin": "Trachypithecus phayrei",
+      "taxonomy": "灵长目猴科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "戴帽叶猴",
+      "latin": "Trachypithecus pileatus",
+      "taxonomy": "灵长目猴科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "白头叶猴",
+      "latin": "Trachypithecus leucocephalus",
+      "taxonomy": "灵长目猴科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "肖氏乌叶猴",
+      "latin": "Trachypithecus shortridgei",
+      "taxonomy": "灵长目猴科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "滇金丝猴",
+      "latin": "Rhinopithecus bieti",
+      "taxonomy": "灵长目猴科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黔金丝猴",
+      "latin": "Rhinopithecus brelichi",
+      "taxonomy": "灵长目猴科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "川金丝猴",
+      "latin": "Rhinopithecus roxellana",
+      "taxonomy": "灵长目猴科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "怒江金丝猴",
+      "latin": "Rhinopithecus strykeri",
+      "taxonomy": "灵长目猴科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "西白眉长臂猿",
+      "latin": "Hoolock hoolock",
+      "taxonomy": "灵长目长臂猿科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "东白眉长臂猿",
+      "latin": "Hoolock leuconedys",
+      "taxonomy": "灵长目长臂猿科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "高黎贡白眉长臂猿",
+      "latin": "Hoolock tianxing",
+      "taxonomy": "灵长目长臂猿科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "白掌长臂猿",
+      "latin": "Hylobates lar",
+      "taxonomy": "灵长目长臂猿科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "西黑冠长臂猿",
+      "latin": "Nomascus concolor",
+      "taxonomy": "灵长目长臂猿科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "东黑冠长臂猿",
+      "latin": "Nomascus nasutus",
+      "taxonomy": "灵长目长臂猿科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "海南长臂猿",
+      "latin": "Nomascus hainanus",
+      "taxonomy": "灵长目长臂猿科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "北白颊长臂猿",
+      "latin": "Nomascus leucogenys",
+      "taxonomy": "灵长目长臂猿科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "印度穿山甲",
+      "latin": "Manis crassicaudata",
+      "taxonomy": "鳞甲目鲮鲤科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "马来穿山甲",
+      "latin": "Manis javanica",
+      "taxonomy": "鳞甲目鲮鲤科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "穿山甲",
+      "latin": "Manis pentadactyla",
+      "taxonomy": "鳞甲目鲮鲤科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "狼",
+      "latin": "Canis lupus",
+      "taxonomy": "食肉目犬科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "亚洲胡狼",
+      "latin": "Canis aureus",
+      "taxonomy": "食肉目犬科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "豺",
+      "latin": "Cuon alpinus",
+      "taxonomy": "食肉目犬科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "貉",
+      "latin": "Nyctereutes procyonoides",
+      "taxonomy": "食肉目犬科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "沙狐",
+      "latin": "Vulpes corsac",
+      "taxonomy": "食肉目犬科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "藏狐",
+      "latin": "Vulpes ferrilata",
+      "taxonomy": "食肉目犬科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "赤狐",
+      "latin": "Vulpes vulpes",
+      "taxonomy": "食肉目犬科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "懒熊",
+      "latin": "Melursus ursinus",
+      "taxonomy": "食肉目熊科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "马来熊",
+      "latin": "Helarctos malayanus",
+      "taxonomy": "食肉目熊科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "棕熊",
+      "latin": "Ursus arctos",
+      "taxonomy": "食肉目熊科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黑熊",
+      "latin": "Ursus thibetanus",
+      "taxonomy": "食肉目熊科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "大熊猫",
+      "latin": "Ailuropoda melanoleuca",
+      "taxonomy": "食肉目大熊猫科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "小熊猫",
+      "latin": "Ailurus fulgens",
+      "taxonomy": "食肉目小熊猫科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黄喉貂",
+      "latin": "Martes flavigula",
+      "taxonomy": "食肉目鼬科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "石貂",
+      "latin": "Martes foina",
+      "taxonomy": "食肉目鼬科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "紫貂",
+      "latin": "Martes zibellina",
+      "taxonomy": "食肉目鼬科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "貂熊",
+      "latin": "Gulo gulo",
+      "taxonomy": "食肉目鼬科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "小爪水獭",
+      "latin": "Aonyx cinerea",
+      "taxonomy": "食肉目鼬科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "水獭",
+      "latin": "Lutra lutra",
+      "taxonomy": "食肉目鼬科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "江獭",
+      "latin": "Lutrogale perspicillata",
+      "taxonomy": "食肉目鼬科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "大斑灵猫",
+      "latin": "Viverra megaspila",
+      "taxonomy": "食肉目灵猫科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "大灵猫",
+      "latin": "Viverra zibetha",
+      "taxonomy": "食肉目灵猫科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "小灵猫",
+      "latin": "Viverricula indica",
+      "taxonomy": "食肉目灵猫科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "椰子猫",
+      "latin": "Paradoxurus hermaphroditus",
+      "taxonomy": "食肉目灵猫科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "熊狸",
+      "latin": "Arctictis binturong",
+      "taxonomy": "食肉目灵猫科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "小齿狸",
+      "latin": "Arctogalidia trivirgata",
+      "taxonomy": "食肉目灵猫科",
+      "level": 1,
+      "notes": "又名“小齿椰子猫”",
+      "aliases": [
+        "小齿椰子猫"
+      ],
+      "group": false
+    },
+    {
+      "name": "缟灵猫",
+      "latin": "Chrotogale owstoni",
+      "taxonomy": "食肉目灵猫科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "斑林狸",
+      "latin": "Prionodon pardicolor",
+      "taxonomy": "食肉目林狸科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "荒漠猫",
+      "latin": "Felis bieti",
+      "taxonomy": "食肉目猫科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "丛林猫",
+      "latin": "Felis chaus",
+      "taxonomy": "食肉目猫科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "草原斑猫",
+      "latin": "Felis silvestris",
+      "taxonomy": "食肉目猫科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "渔猫",
+      "latin": "Felis viverrinus",
+      "taxonomy": "食肉目猫科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "兔狲",
+      "latin": "Otocolobus manul",
+      "taxonomy": "食肉目猫科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "猞猁",
+      "latin": "Lynx lynx",
+      "taxonomy": "食肉目猫科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "云猫",
+      "latin": "Pardofelis marmorata",
+      "taxonomy": "食肉目猫科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "金猫",
+      "latin": "Pardofelis temminckii",
+      "taxonomy": "食肉目猫科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "豹猫",
+      "latin": "Prionailurus bengalensis",
+      "taxonomy": "食肉目猫科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "云豹",
+      "latin": "Neofelis nebulosa",
+      "taxonomy": "食肉目猫科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "豹",
+      "latin": "Panthera pardus",
+      "taxonomy": "食肉目猫科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "虎",
+      "latin": "Panthera tigris",
+      "taxonomy": "食肉目猫科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "雪豹",
+      "latin": "Panthera uncia",
+      "taxonomy": "食肉目猫科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "北海狗",
+      "latin": "Callorhinus ursinus",
+      "taxonomy": "食肉目海狮科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "北海狮",
+      "latin": "Eumetopias jubatus",
+      "taxonomy": "食肉目海狮科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "西太平洋斑海豹",
+      "latin": "Phoca largha",
+      "taxonomy": "食肉目海豹科",
+      "level": 1,
+      "notes": "原名“斑海豹”",
+      "aliases": [
+        "斑海豹"
+      ],
+      "group": false
+    },
+    {
+      "name": "髯海豹",
+      "latin": "Erignathus barbatus",
+      "taxonomy": "食肉目海豹科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "环海豹",
+      "latin": "Pusa  hispida",
+      "taxonomy": "食肉目海豹科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "亚洲象",
+      "latin": "Elephas maximus",
+      "taxonomy": "长鼻目象科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "普氏野马",
+      "latin": "Equus ferus",
+      "taxonomy": "奇蹄目马科",
+      "level": 1,
+      "notes": "原名“野马”",
+      "aliases": [
+        "野马"
+      ],
+      "group": false
+    },
+    {
+      "name": "蒙古野驴",
+      "latin": "Equus hemionus",
+      "taxonomy": "奇蹄目马科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "藏野驴",
+      "latin": "Equus kiang",
+      "taxonomy": "奇蹄目马科",
+      "level": 1,
+      "notes": "原名“西藏野驴”",
+      "aliases": [
+        "西藏野驴"
+      ],
+      "group": false
+    },
+    {
+      "name": "野骆驼",
+      "latin": "Camelus ferus",
+      "taxonomy": "偶蹄目骆驼科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "威氏鼷鹿",
+      "latin": "Tragulus williamsoni",
+      "taxonomy": "偶蹄目鼷鹿科",
+      "level": 1,
+      "notes": "原名“鼷鹿”",
+      "aliases": [
+        "鼷鹿"
+      ],
+      "group": false
+    },
+    {
+      "name": "安徽麝",
+      "latin": "Moschus anhuiensis",
+      "taxonomy": "偶蹄目麝科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "林麝",
+      "latin": "Moschus berezovskii",
+      "taxonomy": "偶蹄目麝科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "马麝",
+      "latin": "Moschus chrysogaster",
+      "taxonomy": "偶蹄目麝科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黑麝",
+      "latin": "Moschus fuscus",
+      "taxonomy": "偶蹄目麝科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "喜马拉雅麝",
+      "latin": "Moschus leucogaster",
+      "taxonomy": "偶蹄目麝科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "原麝",
+      "latin": "Moschus moschiferus",
+      "taxonomy": "偶蹄目麝科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "獐",
+      "latin": "Hydropotes inermis",
+      "taxonomy": "偶蹄目鹿科",
+      "level": 2,
+      "notes": "原名“河麂”",
+      "aliases": [
+        "河麂"
+      ],
+      "group": false
+    },
+    {
+      "name": "黑麂",
+      "latin": "Muntiacus crinifrons",
+      "taxonomy": "偶蹄目鹿科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "贡山麂",
+      "latin": "Muntiacus gongshanensis",
+      "taxonomy": "偶蹄目鹿科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "海南麂",
+      "latin": "Muntiacus nigripes",
+      "taxonomy": "偶蹄目鹿科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "豚鹿",
+      "latin": "Axis porcinus",
+      "taxonomy": "偶蹄目鹿科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "水鹿",
+      "latin": "Cervus equinus",
+      "taxonomy": "偶蹄目鹿科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "梅花鹿",
+      "latin": "Cervus nippon",
+      "taxonomy": "偶蹄目鹿科",
+      "level": 1,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "马鹿",
+      "latin": "Cervus canadensis",
+      "taxonomy": "偶蹄目鹿科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "西藏马鹿",
+      "latin": "Cervus wallichii（C. w. macneilli）",
+      "taxonomy": "偶蹄目鹿科",
+      "level": 1,
+      "notes": "包括白臀鹿",
+      "aliases": [
+        "白臀鹿"
+      ],
+      "group": false
+    },
+    {
+      "name": "塔里木马鹿",
+      "latin": "Cervus yarkandensis",
+      "taxonomy": "偶蹄目鹿科",
+      "level": 1,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "坡鹿",
+      "latin": "Panolia siamensis",
+      "taxonomy": "偶蹄目鹿科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "白唇鹿",
+      "latin": "Przewalskium albirostris",
+      "taxonomy": "偶蹄目鹿科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "麋鹿",
+      "latin": "Elaphurus davidianus",
+      "taxonomy": "偶蹄目鹿科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "毛冠鹿",
+      "latin": "Elaphodus cephalophus",
+      "taxonomy": "偶蹄目鹿科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "驼鹿",
+      "latin": "Alces alces",
+      "taxonomy": "偶蹄目鹿科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "野牛",
+      "latin": "Bos gaurus",
+      "taxonomy": "偶蹄目牛科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "爪哇野牛",
+      "latin": "Bos javanicus",
+      "taxonomy": "偶蹄目牛科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "野牦牛",
+      "latin": "Bos mutus",
+      "taxonomy": "偶蹄目牛科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "蒙原羚",
+      "latin": "Procapra gutturosa",
+      "taxonomy": "偶蹄目牛科",
+      "level": 1,
+      "notes": "原名“黄羊”",
+      "aliases": [
+        "黄羊"
+      ],
+      "group": false
+    },
+    {
+      "name": "藏原羚",
+      "latin": "Procapra picticaudata",
+      "taxonomy": "偶蹄目牛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "普氏原羚",
+      "latin": "Procapra przewalskii",
+      "taxonomy": "偶蹄目牛科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "鹅喉羚",
+      "latin": "Gazella subgutturosa",
+      "taxonomy": "偶蹄目牛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "藏羚",
+      "latin": "Pantholops hodgsonii",
+      "taxonomy": "偶蹄目牛科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "高鼻羚羊",
+      "latin": "Saiga tatarica",
+      "taxonomy": "偶蹄目牛科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "秦岭羚牛",
+      "latin": "Budorcas bedfordi",
+      "taxonomy": "偶蹄目牛科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "四川羚牛",
+      "latin": "Budorcas tibetanus",
+      "taxonomy": "偶蹄目牛科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "不丹羚牛",
+      "latin": "Budorcas whitei",
+      "taxonomy": "偶蹄目牛科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "贡山羚牛",
+      "latin": "Budorcas taxicolor",
+      "taxonomy": "偶蹄目牛科",
+      "level": 1,
+      "notes": "原名“扭角羚”",
+      "aliases": [
+        "扭角羚"
+      ],
+      "group": false
+    },
+    {
+      "name": "赤斑羚",
+      "latin": "Naemorhedus baileyi",
+      "taxonomy": "偶蹄目牛科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "长尾斑羚",
+      "latin": "Naemorhedus caudatus",
+      "taxonomy": "偶蹄目牛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "缅甸斑羚",
+      "latin": "Naemorhedus evansi",
+      "taxonomy": "偶蹄目牛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "喜马拉雅斑羚",
+      "latin": "Naemorhedus goral",
+      "taxonomy": "偶蹄目牛科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "中华斑羚",
+      "latin": "Naemorhedus griseus",
+      "taxonomy": "偶蹄目牛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "塔尔羊",
+      "latin": "Hemitragus jemlahicus",
+      "taxonomy": "偶蹄目牛科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "北山羊",
+      "latin": "Capra sibirica",
+      "taxonomy": "偶蹄目牛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "岩羊",
+      "latin": "Pseudois nayaur",
+      "taxonomy": "偶蹄目牛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "阿尔泰盘羊",
+      "latin": "Ovis ammon",
+      "taxonomy": "偶蹄目牛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "哈萨克盘羊",
+      "latin": "Ovis collium",
+      "taxonomy": "偶蹄目牛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "戈壁盘羊",
+      "latin": "Ovis darwini",
+      "taxonomy": "偶蹄目牛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "西藏盘羊",
+      "latin": "Ovis hodgsoni",
+      "taxonomy": "偶蹄目牛科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "天山盘羊",
+      "latin": "Ovis karelini",
+      "taxonomy": "偶蹄目牛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "帕米尔盘羊",
+      "latin": "Ovis polii",
+      "taxonomy": "偶蹄目牛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "中华鬣羚",
+      "latin": "Capricornis milneedwardsii",
+      "taxonomy": "偶蹄目牛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "红鬣羚",
+      "latin": "Capricornis rubidus",
+      "taxonomy": "偶蹄目牛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "台湾鬣羚",
+      "latin": "Capricornis swinhoei",
+      "taxonomy": "偶蹄目牛科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "喜马拉雅鬣羚",
+      "latin": "Capricornis thar",
+      "taxonomy": "偶蹄目牛科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "河狸",
+      "latin": "Castor fiber",
+      "taxonomy": "啮齿目河狸科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "巨松鼠",
+      "latin": "Ratufa bicolor",
+      "taxonomy": "啮齿目松鼠科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "贺兰山鼠兔",
+      "latin": "Ochotona argentata",
+      "taxonomy": "兔形目鼠兔科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "伊犁鼠兔",
+      "latin": "Ochotona iliensis",
+      "taxonomy": "兔形目鼠兔科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "粗毛兔",
+      "latin": "Caprolagus hispidus",
+      "taxonomy": "兔形目兔科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "海南兔",
+      "latin": "Lepus hainanus",
+      "taxonomy": "兔形目兔科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "雪兔",
+      "latin": "Lepus timidus",
+      "taxonomy": "兔形目兔科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "塔里木兔",
+      "latin": "Lepus yarkandensis",
+      "taxonomy": "兔形目兔科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "儒艮",
+      "latin": "Dugong dugon",
+      "taxonomy": "海牛目儒艮科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "北太平洋露脊鲸",
+      "latin": "Eubalaena japonica",
+      "taxonomy": "鲸目露脊鲸科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "灰鲸",
+      "latin": "Eschrichtius robustus",
+      "taxonomy": "鲸目灰鲸科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "蓝鲸",
+      "latin": "Balaenoptera musculus",
+      "taxonomy": "鲸目须鲸科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "小须鲸",
+      "latin": "Balaenoptera acutorostrata",
+      "taxonomy": "鲸目须鲸科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "塞鲸",
+      "latin": "Balaenoptera borealis",
+      "taxonomy": "鲸目须鲸科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "布氏鲸",
+      "latin": "Balaenoptera edeni",
+      "taxonomy": "鲸目须鲸科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "大村鲸",
+      "latin": "Balaenoptera omurai",
+      "taxonomy": "鲸目须鲸科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "长须鲸",
+      "latin": "Balaenoptera physalus",
+      "taxonomy": "鲸目须鲸科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "大翅鲸",
+      "latin": "Megaptera novaeangliae",
+      "taxonomy": "鲸目须鲸科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "白鱀豚",
+      "latin": "Lipotes vexillifer",
+      "taxonomy": "鲸目白鱀豚科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "恒河豚",
+      "latin": "Platanista gangetica",
+      "taxonomy": "鲸目恒河豚科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "中华白海豚",
+      "latin": "Sousa chinensis",
+      "taxonomy": "鲸目海豚科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "糙齿海豚",
+      "latin": "Steno bredanensis",
+      "taxonomy": "鲸目海豚科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "热带点斑原海豚",
+      "latin": "Stenella attenuata",
+      "taxonomy": "鲸目海豚科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "条纹原海豚",
+      "latin": "Stenella coeruleoalba",
+      "taxonomy": "鲸目海豚科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "飞旋原海豚",
+      "latin": "Stenella longirostris",
+      "taxonomy": "鲸目海豚科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "长喙真海豚",
+      "latin": "Delphinus capensis",
+      "taxonomy": "鲸目海豚科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "真海豚",
+      "latin": "Delphinus delphis",
+      "taxonomy": "鲸目海豚科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "印太瓶鼻海豚",
+      "latin": "Tursiops aduncus",
+      "taxonomy": "鲸目海豚科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "瓶鼻海豚",
+      "latin": "Tursiops truncatus",
+      "taxonomy": "鲸目海豚科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "弗氏海豚",
+      "latin": "Lagenodelphis hosei",
+      "taxonomy": "鲸目海豚科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "里氏海豚",
+      "latin": "Grampus griseus",
+      "taxonomy": "鲸目海豚科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "太平洋斑纹海豚",
+      "latin": "Lagenorhynchus obliquidens",
+      "taxonomy": "鲸目海豚科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "瓜头鲸",
+      "latin": "Peponocephala electra",
+      "taxonomy": "鲸目海豚科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "虎鲸",
+      "latin": "Orcinus orca",
+      "taxonomy": "鲸目海豚科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "伪虎鲸",
+      "latin": "Pseudorca crassidens",
+      "taxonomy": "鲸目海豚科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "小虎鲸",
+      "latin": "Feresa attenuata",
+      "taxonomy": "鲸目海豚科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "短肢领航鲸",
+      "latin": "Globicephala macrorhynchus",
+      "taxonomy": "鲸目海豚科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "长江江豚",
+      "latin": "Neophocaena asiaeorientalis",
+      "taxonomy": "鲸目鼠海豚科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "东亚江豚",
+      "latin": "Neophocaena sunameri",
+      "taxonomy": "鲸目鼠海豚科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "印太江豚",
+      "latin": "Neophocaena phocaenoides",
+      "taxonomy": "鲸目鼠海豚科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "抹香鲸",
+      "latin": "Physeter macrocephalus",
+      "taxonomy": "鲸目抹香鲸科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "小抹香鲸",
+      "latin": "Kogia breviceps",
+      "taxonomy": "鲸目抹香鲸科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "侏抹香鲸",
+      "latin": "Kogia sima",
+      "taxonomy": "鲸目抹香鲸科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "鹅喙鲸",
+      "latin": "Ziphius cavirostris",
+      "taxonomy": "鲸目喙鲸科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "柏氏中喙鲸",
+      "latin": "Mesoplodon densirostris",
+      "taxonomy": "鲸目喙鲸科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "银杏齿中喙鲸",
+      "latin": "Mesoplodon ginkgodens",
+      "taxonomy": "鲸目喙鲸科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "小中喙鲸",
+      "latin": "Mesoplodon peruvianus",
+      "taxonomy": "鲸目喙鲸科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "贝氏喙鲸",
+      "latin": "Berardius bairdii",
+      "taxonomy": "鲸目喙鲸科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "朗氏喙鲸",
+      "latin": "Indopacetus pacificus",
+      "taxonomy": "鲸目喙鲸科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "环颈山鹧鸪",
+      "latin": "Arborophila torqueola",
+      "taxonomy": "鸡形目雉科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "四川山鹧鸪",
+      "latin": "Arborophila rufipectus",
+      "taxonomy": "鸡形目雉科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "红喉山鹧鸪",
+      "latin": "Arborophila rufogularis",
+      "taxonomy": "鸡形目雉科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "白眉山鹧鸪",
+      "latin": "Arborophila gingica",
+      "taxonomy": "鸡形目雉科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "白颊山鹧鸪",
+      "latin": "Arborophila atrogularis",
+      "taxonomy": "鸡形目雉科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "褐胸山鹧鸪",
+      "latin": "Arborophila brunneopectus",
+      "taxonomy": "鸡形目雉科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "红胸山鹧鸪",
+      "latin": "Arborophila mandellii",
+      "taxonomy": "鸡形目雉科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "台湾山鹧鸪",
+      "latin": "Arborophila crudigularis",
+      "taxonomy": "鸡形目雉科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "海南山鹧鸪",
+      "latin": "Arborophila ardens",
+      "taxonomy": "鸡形目雉科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "绿脚树鹧鸪",
+      "latin": "Tropicoperdix chloropus",
+      "taxonomy": "鸡形目雉科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "花尾榛鸡",
+      "latin": "Tetrastes bonasia",
+      "taxonomy": "鸡形目雉科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "斑尾榛鸡",
+      "latin": "Tetrastes sewerzowi",
+      "taxonomy": "鸡形目雉科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "镰翅鸡",
+      "latin": "Falcipennis falcipennis",
+      "taxonomy": "鸡形目雉科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "松鸡",
+      "latin": "Tetrao urogallus",
+      "taxonomy": "鸡形目雉科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黑嘴松鸡",
+      "latin": "Tetrao urogalloides",
+      "taxonomy": "鸡形目雉科",
+      "level": 1,
+      "notes": "原名“细嘴松鸡”",
+      "aliases": [
+        "细嘴松鸡"
+      ],
+      "group": false
+    },
+    {
+      "name": "黑琴鸡",
+      "latin": "Lyrurus tetrix",
+      "taxonomy": "鸡形目雉科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "岩雷鸟",
+      "latin": "Lagopus muta",
+      "taxonomy": "鸡形目雉科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "柳雷鸟",
+      "latin": "Lagopus lagopus",
+      "taxonomy": "鸡形目雉科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "红喉雉鹑",
+      "latin": "Tetraophasis obscurus",
+      "taxonomy": "鸡形目雉科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黄喉雉鹑",
+      "latin": "Tetraophasis szechenyii",
+      "taxonomy": "鸡形目雉科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "暗腹雪鸡",
+      "latin": "Tetraogallus himalayensis",
+      "taxonomy": "鸡形目雉科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "藏雪鸡",
+      "latin": "Tetraogallus tibetanus",
+      "taxonomy": "鸡形目雉科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "阿尔泰雪鸡",
+      "latin": "Tetraogallus altaicus",
+      "taxonomy": "鸡形目雉科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "大石鸡",
+      "latin": "Alectoris magna",
+      "taxonomy": "鸡形目雉科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "血雉",
+      "latin": "Ithaginis cruentus",
+      "taxonomy": "鸡形目雉科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黑头角雉",
+      "latin": "Tragopan melanocephalus",
+      "taxonomy": "鸡形目雉科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "红胸角雉",
+      "latin": "Tragopan satyra",
+      "taxonomy": "鸡形目雉科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "灰腹角雉",
+      "latin": "Tragopan blythii",
+      "taxonomy": "鸡形目雉科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "红腹角雉",
+      "latin": "Tragopan temminckii",
+      "taxonomy": "鸡形目雉科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黄腹角雉",
+      "latin": "Tragopan caboti",
+      "taxonomy": "鸡形目雉科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "勺鸡",
+      "latin": "Pucrasia macrolopha",
+      "taxonomy": "鸡形目雉科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "棕尾虹雉",
+      "latin": "Lophophorus impejanus",
+      "taxonomy": "鸡形目雉科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "白尾梢虹雉",
+      "latin": "Lophophorus sclateri",
+      "taxonomy": "鸡形目雉科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "绿尾虹雉",
+      "latin": "Lophophorus lhuysii",
+      "taxonomy": "鸡形目雉科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "红原鸡",
+      "latin": "Gallus gallus",
+      "taxonomy": "鸡形目雉科",
+      "level": 2,
+      "notes": "原名“原鸡”",
+      "aliases": [
+        "原鸡"
+      ],
+      "group": false
+    },
+    {
+      "name": "黑鹇",
+      "latin": "Lophura leucomelanos",
+      "taxonomy": "鸡形目雉科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "白鹇",
+      "latin": "Lophura nycthemera",
+      "taxonomy": "鸡形目雉科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "蓝腹鹇",
+      "latin": "Lophura swinhoii",
+      "taxonomy": "鸡形目雉科",
+      "level": 1,
+      "notes": "原名“蓝鹇”",
+      "aliases": [
+        "蓝鹇"
+      ],
+      "group": false
+    },
+    {
+      "name": "白马鸡",
+      "latin": "Crossoptilon crossoptilon",
+      "taxonomy": "鸡形目雉科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "藏马鸡",
+      "latin": "Crossoptilon harmani",
+      "taxonomy": "鸡形目雉科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "褐马鸡",
+      "latin": "Crossoptilon mantchuricum",
+      "taxonomy": "鸡形目雉科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "蓝马鸡",
+      "latin": "Crossoptilon auritum",
+      "taxonomy": "鸡形目雉科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "白颈长尾雉",
+      "latin": "Syrmaticus ellioti",
+      "taxonomy": "鸡形目雉科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黑颈长尾雉",
+      "latin": "Syrmaticus humiae",
+      "taxonomy": "鸡形目雉科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黑长尾雉",
+      "latin": "Syrmaticus mikado",
+      "taxonomy": "鸡形目雉科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "白冠长尾雉",
+      "latin": "Syrmaticus reevesii",
+      "taxonomy": "鸡形目雉科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "红腹锦鸡",
+      "latin": "Chrysolophus pictus",
+      "taxonomy": "鸡形目雉科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "白腹锦鸡",
+      "latin": "Chrysolophus amherstiae",
+      "taxonomy": "鸡形目雉科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "灰孔雀雉",
+      "latin": "Polyplectron bicalcaratum",
+      "taxonomy": "鸡形目雉科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "海南孔雀雉",
+      "latin": "Polyplectron katsumatae",
+      "taxonomy": "鸡形目雉科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "绿孔雀",
+      "latin": "Pavo muticus",
+      "taxonomy": "鸡形目雉科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "栗树鸭",
+      "latin": "Dendrocygna javanica",
+      "taxonomy": "雁形目鸭科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "鸿雁",
+      "latin": "Anser cygnoid",
+      "taxonomy": "雁形目鸭科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "白额雁",
+      "latin": "Anser albifrons",
+      "taxonomy": "雁形目鸭科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "小白额雁",
+      "latin": "Anser erythropus",
+      "taxonomy": "雁形目鸭科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "红胸黑雁",
+      "latin": "Branta ruficollis",
+      "taxonomy": "雁形目鸭科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "疣鼻天鹅",
+      "latin": "Cygnus olor",
+      "taxonomy": "雁形目鸭科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "小天鹅",
+      "latin": "Cygnus columbianus",
+      "taxonomy": "雁形目鸭科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "大天鹅",
+      "latin": "Cygnus cygnus",
+      "taxonomy": "雁形目鸭科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "鸳鸯",
+      "latin": "Aix galericulata",
+      "taxonomy": "雁形目鸭科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "棉凫",
+      "latin": "Nettapus coromandelianus",
+      "taxonomy": "雁形目鸭科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "花脸鸭",
+      "latin": "Sibirionetta formosa",
+      "taxonomy": "雁形目鸭科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "云石斑鸭",
+      "latin": "Marmaronetta angustirostris",
+      "taxonomy": "雁形目鸭科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "青头潜鸭",
+      "latin": "Aythya baeri",
+      "taxonomy": "雁形目鸭科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "斑头秋沙鸭",
+      "latin": "Mergellus albellus",
+      "taxonomy": "雁形目鸭科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "中华秋沙鸭",
+      "latin": "Mergus squamatus",
+      "taxonomy": "雁形目鸭科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "白头硬尾鸭",
+      "latin": "Oxyura leucocephala",
+      "taxonomy": "雁形目鸭科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "白翅栖鸭",
+      "latin": "Asarcornis scutulata",
+      "taxonomy": "雁形目鸭科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "赤颈䴙䴘",
+      "latin": "Podiceps grisegena",
+      "taxonomy": "䴙䴘目䴙䴘科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "角䴙䴘",
+      "latin": "Podiceps auritus",
+      "taxonomy": "䴙䴘目䴙䴘科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黑颈䴙䴘",
+      "latin": "Podiceps nigricollis",
+      "taxonomy": "䴙䴘目䴙䴘科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "中亚鸽",
+      "latin": "Columba eversmanni",
+      "taxonomy": "鸽形目鸠鸽科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "斑尾林鸽",
+      "latin": "Columba palumbus",
+      "taxonomy": "鸽形目鸠鸽科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "紫林鸽",
+      "latin": "Columba punicea",
+      "taxonomy": "鸽形目鸠鸽科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "斑尾鹃鸠",
+      "latin": "Macropygia unchall",
+      "taxonomy": "鸽形目鸠鸽科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "菲律宾鹃鸠",
+      "latin": "Macropygia tenuirostris",
+      "taxonomy": "鸽形目鸠鸽科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "小鹃鸠",
+      "latin": "Macropygia ruficeps",
+      "taxonomy": "鸽形目鸠鸽科",
+      "level": 1,
+      "notes": "原名“棕头鹃鸠”",
+      "aliases": [
+        "棕头鹃鸠"
+      ],
+      "group": false
+    },
+    {
+      "name": "橙胸绿鸠",
+      "latin": "Treron bicinctus",
+      "taxonomy": "鸽形目鸠鸽科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "灰头绿鸠",
+      "latin": "Treron pompadora",
+      "taxonomy": "鸽形目鸠鸽科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "厚嘴绿鸠",
+      "latin": "Treron curvirostra",
+      "taxonomy": "鸽形目鸠鸽科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黄脚绿鸠",
+      "latin": "Treron phoenicopterus",
+      "taxonomy": "鸽形目鸠鸽科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "针尾绿鸠",
+      "latin": "Treron apicauda",
+      "taxonomy": "鸽形目鸠鸽科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "楔尾绿鸠",
+      "latin": "Treron sphenurus",
+      "taxonomy": "鸽形目鸠鸽科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "红翅绿鸠",
+      "latin": "Treron sieboldii",
+      "taxonomy": "鸽形目鸠鸽科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "红顶绿鸠",
+      "latin": "Treron formosae",
+      "taxonomy": "鸽形目鸠鸽科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黑颏果鸠",
+      "latin": "Ptilinopus leclancheri",
+      "taxonomy": "鸽形目鸠鸽科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "绿皇鸠",
+      "latin": "Ducula aenea",
+      "taxonomy": "鸽形目鸠鸽科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "山皇鸠",
+      "latin": "Ducula badia",
+      "taxonomy": "鸽形目鸠鸽科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黑腹沙鸡",
+      "latin": "Pterocles orientalis",
+      "taxonomy": "沙鸡目沙鸡科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黑顶蛙口夜鹰",
+      "latin": "Batrachostomus hodgsoni",
+      "taxonomy": "夜鹰目蛙口夜鹰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "凤头雨燕",
+      "latin": "Hemiprocne coronata",
+      "taxonomy": "夜鹰目凤头雨燕科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "爪哇金丝燕",
+      "latin": "Aerodramus fuciphagus",
+      "taxonomy": "夜鹰目雨燕科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "灰喉针尾雨燕",
+      "latin": "Hirundapus cochinchinensis",
+      "taxonomy": "夜鹰目雨燕科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "褐翅鸦鹃",
+      "latin": "Centropus sinensis",
+      "taxonomy": "鹃形目杜鹃科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "小鸦鹃",
+      "latin": "Centropus bengalensis",
+      "taxonomy": "鹃形目杜鹃科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "大鸨",
+      "latin": "Otis tarda",
+      "taxonomy": "鸨形目鸨科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "波斑鸨",
+      "latin": "Chlamydotis macqueenii",
+      "taxonomy": "鸨形目鸨科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "小鸨",
+      "latin": "Tetrax tetrax",
+      "taxonomy": "鸨形目鸨科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "花田鸡",
+      "latin": "Coturnicops exquisitus",
+      "taxonomy": "鹤形目秧鸡科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "长脚秧鸡",
+      "latin": "Crex crex",
+      "taxonomy": "鹤形目秧鸡科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "棕背田鸡",
+      "latin": "Zapornia bicolor",
+      "taxonomy": "鹤形目秧鸡科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "姬田鸡",
+      "latin": "Zapornia parva",
+      "taxonomy": "鹤形目秧鸡科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "斑胁田鸡",
+      "latin": "Zapornia paykullii",
+      "taxonomy": "鹤形目秧鸡科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "紫水鸡",
+      "latin": "Porphyrio porphyrio",
+      "taxonomy": "鹤形目秧鸡科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "白鹤",
+      "latin": "Grus leucogeranus",
+      "taxonomy": "鹤形目鹤科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "沙丘鹤",
+      "latin": "Grus canadensis",
+      "taxonomy": "鹤形目鹤科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "白枕鹤",
+      "latin": "Grus vipio",
+      "taxonomy": "鹤形目鹤科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "赤颈鹤",
+      "latin": "Grus antigone",
+      "taxonomy": "鹤形目鹤科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "蓑羽鹤",
+      "latin": "Grus virgo",
+      "taxonomy": "鹤形目鹤科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "丹顶鹤",
+      "latin": "Grus japonensis",
+      "taxonomy": "鹤形目鹤科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "灰鹤",
+      "latin": "Grus grus",
+      "taxonomy": "鹤形目鹤科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "白头鹤",
+      "latin": "Grus monacha",
+      "taxonomy": "鹤形目鹤科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黑颈鹤",
+      "latin": "Grus nigricollis",
+      "taxonomy": "鹤形目鹤科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "大石鸻",
+      "latin": "Esacus recurvirostris",
+      "taxonomy": "鸻形目石鸻科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "鹮嘴鹬",
+      "latin": "Ibidorhyncha struthersii",
+      "taxonomy": "鸻形目鹮嘴鹬科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黄颊麦鸡",
+      "latin": "Vanellus gregarius",
+      "taxonomy": "鸻形目鸻科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "水雉",
+      "latin": "Hydrophasianus chirurgus",
+      "taxonomy": "鸻形目水雉科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "铜翅水雉",
+      "latin": "Metopidius indicus",
+      "taxonomy": "鸻形目水雉科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "林沙锥",
+      "latin": "Gallinago nemoricola",
+      "taxonomy": "鸻形目鹬科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "半蹼鹬",
+      "latin": "Limnodromus semipalmatus",
+      "taxonomy": "鸻形目鹬科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "小杓鹬",
+      "latin": "Numenius minutus",
+      "taxonomy": "鸻形目鹬科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "白腰杓鹬",
+      "latin": "Numenius arquata",
+      "taxonomy": "鸻形目鹬科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "大杓鹬",
+      "latin": "Numenius madagascariensis",
+      "taxonomy": "鸻形目鹬科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "小青脚鹬",
+      "latin": "Tringa guttifer",
+      "taxonomy": "鸻形目鹬科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "翻石鹬",
+      "latin": "Arenaria interpres",
+      "taxonomy": "鸻形目鹬科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "大滨鹬",
+      "latin": "Calidris tenuirostris",
+      "taxonomy": "鸻形目鹬科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "勺嘴鹬",
+      "latin": "Calidris pygmaea",
+      "taxonomy": "鸻形目鹬科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "阔嘴鹬",
+      "latin": "Calidris falcinellus",
+      "taxonomy": "鸻形目鹬科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "灰燕鸻",
+      "latin": "Glareola lactea",
+      "taxonomy": "鸻形目燕鸻科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黑嘴鸥",
+      "latin": "Saundersilarus saundersi",
+      "taxonomy": "鸻形目鸥科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "小鸥",
+      "latin": "Hydrocoloeus minutus",
+      "taxonomy": "鸻形目鸥科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "遗鸥",
+      "latin": "Ichthyaetus relictus",
+      "taxonomy": "鸻形目鸥科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "大凤头燕鸥",
+      "latin": "Thalasseus bergii",
+      "taxonomy": "鸻形目鸥科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "中华凤头燕鸥",
+      "latin": "Thalasseus bernsteini",
+      "taxonomy": "鸻形目鸥科",
+      "level": 1,
+      "notes": "原名“黑嘴端凤头燕鸥”",
+      "aliases": [
+        "黑嘴端凤头燕鸥"
+      ],
+      "group": false
+    },
+    {
+      "name": "河燕鸥",
+      "latin": "Sterna aurantia",
+      "taxonomy": "鸻形目鸥科",
+      "level": 1,
+      "notes": "原名“黄嘴河燕鸥”",
+      "aliases": [
+        "黄嘴河燕鸥"
+      ],
+      "group": false
+    },
+    {
+      "name": "黑腹燕鸥",
+      "latin": "Sterna acuticauda",
+      "taxonomy": "鸻形目鸥科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黑浮鸥",
+      "latin": "Chlidonias niger",
+      "taxonomy": "鸻形目鸥科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "冠海雀",
+      "latin": "Synthliboramphus wumizusume",
+      "taxonomy": "鸻形目海雀科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黑脚信天翁",
+      "latin": "Phoebastria nigripes",
+      "taxonomy": "鹱形目信天翁科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "短尾信天翁",
+      "latin": "Phoebastria albatrus",
+      "taxonomy": "鹱形目信天翁科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "彩鹳",
+      "latin": "Mycteria leucocephala",
+      "taxonomy": "鹳形目鹳科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黑鹳",
+      "latin": "Ciconia nigra",
+      "taxonomy": "鹳形目鹳科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "白鹳",
+      "latin": "Ciconia ciconia",
+      "taxonomy": "鹳形目鹳科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "东方白鹳",
+      "latin": "Ciconia boyciana",
+      "taxonomy": "鹳形目鹳科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "秃鹳",
+      "latin": "Leptoptilos javanicus",
+      "taxonomy": "鹳形目鹳科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "白腹军舰鸟",
+      "latin": "Fregata andrewsi",
+      "taxonomy": "鲣鸟目军舰鸟科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黑腹军舰鸟",
+      "latin": "Fregata minor",
+      "taxonomy": "鲣鸟目军舰鸟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "白斑军舰鸟",
+      "latin": "Fregata ariel",
+      "taxonomy": "鲣鸟目军舰鸟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "蓝脸鲣鸟",
+      "latin": "Sula dactylatra",
+      "taxonomy": "鲣鸟目鲣鸟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "红脚鲣鸟",
+      "latin": "Sula sula",
+      "taxonomy": "鲣鸟目鲣鸟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "褐鲣鸟",
+      "latin": "Sula leucogaster",
+      "taxonomy": "鲣鸟目鲣鸟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黑颈鸬鹚",
+      "latin": "Microcarbo niger",
+      "taxonomy": "鲣鸟目鸬鹚科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "海鸬鹚",
+      "latin": "Phalacrocorax pelagicus",
+      "taxonomy": "鲣鸟目鸬鹚科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黑头白鹮",
+      "latin": "Threskiornis melanocephalus",
+      "taxonomy": "鹈形目鹮科",
+      "level": 1,
+      "notes": "原名“白鹮”",
+      "aliases": [
+        "白鹮"
+      ],
+      "group": false
+    },
+    {
+      "name": "白肩黑鹮",
+      "latin": "Pseudibis davisoni",
+      "taxonomy": "鹈形目鹮科",
+      "level": 1,
+      "notes": "原名“黑鹮”",
+      "aliases": [
+        "黑鹮"
+      ],
+      "group": false
+    },
+    {
+      "name": "朱鹮",
+      "latin": "Nipponia nippon",
+      "taxonomy": "鹈形目鹮科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "彩鹮",
+      "latin": "Plegadis falcinellus",
+      "taxonomy": "鹈形目鹮科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "白琵鹭",
+      "latin": "Platalea leucorodia",
+      "taxonomy": "鹈形目鹮科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黑脸琵鹭",
+      "latin": "Platalea minor",
+      "taxonomy": "鹈形目鹮科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "小苇鳽",
+      "latin": "Ixobrychus minutus",
+      "taxonomy": "鹈形目鹭科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "海南鳽",
+      "latin": "Gorsachius magnificus",
+      "taxonomy": "鹈形目鹭科",
+      "level": 1,
+      "notes": "原名“海南虎斑鳽”",
+      "aliases": [
+        "海南虎斑鳽"
+      ],
+      "group": false
+    },
+    {
+      "name": "栗头鳽",
+      "latin": "Gorsachius goisagi",
+      "taxonomy": "鹈形目鹭科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黑冠鳽",
+      "latin": "Gorsachius melanolophus",
+      "taxonomy": "鹈形目鹭科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "白腹鹭",
+      "latin": "Ardea insignis",
+      "taxonomy": "鹈形目鹭科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "岩鹭",
+      "latin": "Egretta sacra",
+      "taxonomy": "鹈形目鹭科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黄嘴白鹭",
+      "latin": "Egretta eulophotes",
+      "taxonomy": "鹈形目鹭科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "白鹈鹕",
+      "latin": "Pelecanus onocrotalus",
+      "taxonomy": "鹈形目鹈鹕科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "斑嘴鹈鹕",
+      "latin": "Pelecanus philippensis",
+      "taxonomy": "鹈形目鹈鹕科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "卷羽鹈鹕",
+      "latin": "Pelecanus crispus",
+      "taxonomy": "鹈形目鹈鹕科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "鹗",
+      "latin": "Pandion haliaetus",
+      "taxonomy": "鹰形目鹗科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黑翅鸢",
+      "latin": "Elanus caeruleus",
+      "taxonomy": "鹰形目鹰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "胡兀鹫",
+      "latin": "Gypaetus barbatus",
+      "taxonomy": "鹰形目鹰科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "白兀鹫",
+      "latin": "Neophron percnopterus",
+      "taxonomy": "鹰形目鹰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "鹃头蜂鹰",
+      "latin": "Pernis apivorus",
+      "taxonomy": "鹰形目鹰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "凤头蜂鹰",
+      "latin": "Pernis ptilorhynchus",
+      "taxonomy": "鹰形目鹰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "褐冠鹃隼",
+      "latin": "Aviceda jerdoni",
+      "taxonomy": "鹰形目鹰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黑冠鹃隼",
+      "latin": "Aviceda leuphotes",
+      "taxonomy": "鹰形目鹰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "兀鹫",
+      "latin": "Gyps fulvus",
+      "taxonomy": "鹰形目鹰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "长嘴兀鹫",
+      "latin": "Gyps indicus",
+      "taxonomy": "鹰形目鹰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "白背兀鹫",
+      "latin": "Gyps bengalensis",
+      "taxonomy": "鹰形目鹰科",
+      "level": 1,
+      "notes": "原名“拟兀鹫”",
+      "aliases": [
+        "拟兀鹫"
+      ],
+      "group": false
+    },
+    {
+      "name": "高山兀鹫",
+      "latin": "Gyps himalayensis",
+      "taxonomy": "鹰形目鹰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黑兀鹫",
+      "latin": "Sarcogyps calvus",
+      "taxonomy": "鹰形目鹰科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "秃鹫",
+      "latin": "Aegypius monachus",
+      "taxonomy": "鹰形目鹰科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "蛇雕",
+      "latin": "Spilornis cheela",
+      "taxonomy": "鹰形目鹰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "短趾雕",
+      "latin": "Circaetus gallicus",
+      "taxonomy": "鹰形目鹰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "凤头鹰雕",
+      "latin": "Nisaetus cirrhatus",
+      "taxonomy": "鹰形目鹰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "鹰雕",
+      "latin": "Nisaetus nipalensis",
+      "taxonomy": "鹰形目鹰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "棕腹隼雕",
+      "latin": "Lophotriorchis kienerii",
+      "taxonomy": "鹰形目鹰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "林雕",
+      "latin": "Ictinaetus malaiensis",
+      "taxonomy": "鹰形目鹰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "乌雕",
+      "latin": "Clanga clanga",
+      "taxonomy": "鹰形目鹰科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "靴隼雕",
+      "latin": "Hieraaetus pennatus",
+      "taxonomy": "鹰形目鹰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "草原雕",
+      "latin": "Aquila nipalensis",
+      "taxonomy": "鹰形目鹰科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "白肩雕",
+      "latin": "Aquila heliaca",
+      "taxonomy": "鹰形目鹰科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "金雕",
+      "latin": "Aquila chrysaetos",
+      "taxonomy": "鹰形目鹰科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "白腹隼雕",
+      "latin": "Aquila fasciata",
+      "taxonomy": "鹰形目鹰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "凤头鹰",
+      "latin": "Accipiter trivirgatus",
+      "taxonomy": "鹰形目鹰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "褐耳鹰",
+      "latin": "Accipiter badius",
+      "taxonomy": "鹰形目鹰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "赤腹鹰",
+      "latin": "Accipiter soloensis",
+      "taxonomy": "鹰形目鹰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "日本松雀鹰",
+      "latin": "Accipiter gularis",
+      "taxonomy": "鹰形目鹰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "松雀鹰",
+      "latin": "Accipiter virgatus",
+      "taxonomy": "鹰形目鹰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "雀鹰",
+      "latin": "Accipiter nisus",
+      "taxonomy": "鹰形目鹰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "苍鹰",
+      "latin": "Accipiter gentilis",
+      "taxonomy": "鹰形目鹰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "白头鹞",
+      "latin": "Circus aeruginosus",
+      "taxonomy": "鹰形目鹰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "白腹鹞",
+      "latin": "Circus spilonotus",
+      "taxonomy": "鹰形目鹰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "白尾鹞",
+      "latin": "Circus cyaneus",
+      "taxonomy": "鹰形目鹰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "草原鹞",
+      "latin": "Circus macrourus",
+      "taxonomy": "鹰形目鹰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "鹊鹞",
+      "latin": "Circus melanoleucos",
+      "taxonomy": "鹰形目鹰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "乌灰鹞",
+      "latin": "Circus pygargus",
+      "taxonomy": "鹰形目鹰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黑鸢",
+      "latin": "Milvus migrans",
+      "taxonomy": "鹰形目鹰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "栗鸢",
+      "latin": "Haliastur indus",
+      "taxonomy": "鹰形目鹰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "白腹海雕",
+      "latin": "Haliaeetus leucogaster",
+      "taxonomy": "鹰形目鹰科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "玉带海雕",
+      "latin": "Haliaeetus leucoryphus",
+      "taxonomy": "鹰形目鹰科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "白尾海雕",
+      "latin": "Haliaeetus albicilla",
+      "taxonomy": "鹰形目鹰科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "虎头海雕",
+      "latin": "Haliaeetus pelagicus",
+      "taxonomy": "鹰形目鹰科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "渔雕",
+      "latin": "Icthyophaga humilis",
+      "taxonomy": "鹰形目鹰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "白眼鵟鹰",
+      "latin": "Butastur teesa",
+      "taxonomy": "鹰形目鹰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "棕翅鵟鹰",
+      "latin": "Butastur liventer",
+      "taxonomy": "鹰形目鹰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "灰脸鵟鹰",
+      "latin": "Butastur indicus",
+      "taxonomy": "鹰形目鹰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "毛脚鵟",
+      "latin": "Buteo lagopus",
+      "taxonomy": "鹰形目鹰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "大鵟",
+      "latin": "Buteo hemilasius",
+      "taxonomy": "鹰形目鹰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "普通鵟",
+      "latin": "Buteo japonicus",
+      "taxonomy": "鹰形目鹰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "喜山鵟",
+      "latin": "Buteo refectus",
+      "taxonomy": "鹰形目鹰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "欧亚鵟",
+      "latin": "Buteo buteo",
+      "taxonomy": "鹰形目鹰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "棕尾鵟",
+      "latin": "Buteo rufinus",
+      "taxonomy": "鹰形目鹰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黄嘴角鸮",
+      "latin": "Otus spilocephalus",
+      "taxonomy": "鸮形目鸱鸮科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "领角鸮",
+      "latin": "Otus lettia",
+      "taxonomy": "鸮形目鸱鸮科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "北领角鸮",
+      "latin": "Otus semitorques",
+      "taxonomy": "鸮形目鸱鸮科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "纵纹角鸮",
+      "latin": "Otus brucei",
+      "taxonomy": "鸮形目鸱鸮科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "西红角鸮",
+      "latin": "Otus scops",
+      "taxonomy": "鸮形目鸱鸮科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "红角鸮",
+      "latin": "Otus sunia",
+      "taxonomy": "鸮形目鸱鸮科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "优雅角鸮",
+      "latin": "Otus elegans",
+      "taxonomy": "鸮形目鸱鸮科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "雪鸮",
+      "latin": "Bubo scandiacus",
+      "taxonomy": "鸮形目鸱鸮科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "雕鸮",
+      "latin": "Bubo bubo",
+      "taxonomy": "鸮形目鸱鸮科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "林雕鸮",
+      "latin": "Bubo nipalensis",
+      "taxonomy": "鸮形目鸱鸮科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "毛腿雕鸮",
+      "latin": "Bubo blakistoni",
+      "taxonomy": "鸮形目鸱鸮科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "褐渔鸮",
+      "latin": "Ketupa zeylonensis",
+      "taxonomy": "鸮形目鸱鸮科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黄腿渔鸮",
+      "latin": "Ketupa flavipes",
+      "taxonomy": "鸮形目鸱鸮科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "褐林鸮",
+      "latin": "Strix leptogrammica",
+      "taxonomy": "鸮形目鸱鸮科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "灰林鸮",
+      "latin": "Strix aluco",
+      "taxonomy": "鸮形目鸱鸮科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "长尾林鸮",
+      "latin": "Strix uralensis",
+      "taxonomy": "鸮形目鸱鸮科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "四川林鸮",
+      "latin": "Strix davidi",
+      "taxonomy": "鸮形目鸱鸮科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "乌林鸮",
+      "latin": "Strix nebulosa",
+      "taxonomy": "鸮形目鸱鸮科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "猛鸮",
+      "latin": "Surnia ulula",
+      "taxonomy": "鸮形目鸱鸮科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "花头鸺鹠",
+      "latin": "Glaucidium passerinum",
+      "taxonomy": "鸮形目鸱鸮科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "领鸺鹠",
+      "latin": "Glaucidium brodiei",
+      "taxonomy": "鸮形目鸱鸮科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "斑头鸺鹠",
+      "latin": "Glaucidium cuculoides",
+      "taxonomy": "鸮形目鸱鸮科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "纵纹腹小鸮",
+      "latin": "Athene noctua",
+      "taxonomy": "鸮形目鸱鸮科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "横斑腹小鸮",
+      "latin": "Athene brama",
+      "taxonomy": "鸮形目鸱鸮科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "鬼鸮",
+      "latin": "Aegolius funereus",
+      "taxonomy": "鸮形目鸱鸮科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "鹰鸮",
+      "latin": "Ninox scutulata",
+      "taxonomy": "鸮形目鸱鸮科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "日本鹰鸮",
+      "latin": "Ninox japonica",
+      "taxonomy": "鸮形目鸱鸮科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "长耳鸮",
+      "latin": "Asio otus",
+      "taxonomy": "鸮形目鸱鸮科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "短耳鸮",
+      "latin": "Asio flammeus",
+      "taxonomy": "鸮形目鸱鸮科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "仓鸮",
+      "latin": "Tyto alba",
+      "taxonomy": "鸮形目草鸮科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "草鸮",
+      "latin": "Tyto longimembris",
+      "taxonomy": "鸮形目草鸮科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "栗鸮",
+      "latin": "Phodilus badius",
+      "taxonomy": "鸮形目草鸮科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "橙胸咬鹃",
+      "latin": "Harpactes oreskios",
+      "taxonomy": "咬鹃目咬鹃科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "红头咬鹃",
+      "latin": "Harpactes erythrocephalus",
+      "taxonomy": "咬鹃目咬鹃科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "红腹咬鹃",
+      "latin": "Harpactes wardi",
+      "taxonomy": "咬鹃目咬鹃科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "白喉犀鸟",
+      "latin": "Anorrhinus austeni",
+      "taxonomy": "犀鸟目犀鸟科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "冠斑犀鸟",
+      "latin": "Anthracoceros albirostris",
+      "taxonomy": "犀鸟目犀鸟科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "双角犀鸟",
+      "latin": "Buceros bicornis",
+      "taxonomy": "犀鸟目犀鸟科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "棕颈犀鸟",
+      "latin": "Aceros nipalensis",
+      "taxonomy": "犀鸟目犀鸟科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "花冠皱盔犀鸟",
+      "latin": "Rhyticeros undulatus",
+      "taxonomy": "犀鸟目犀鸟科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "赤须蜂虎",
+      "latin": "Nyctyornis amictus",
+      "taxonomy": "佛法僧目蜂虎科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "蓝须蜂虎",
+      "latin": "Nyctyornis athertoni",
+      "taxonomy": "佛法僧目蜂虎科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "绿喉蜂虎",
+      "latin": "Merops orientalis",
+      "taxonomy": "佛法僧目蜂虎科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "蓝颊蜂虎",
+      "latin": "Merops persicus",
+      "taxonomy": "佛法僧目蜂虎科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "栗喉蜂虎",
+      "latin": "Merops philippinus",
+      "taxonomy": "佛法僧目蜂虎科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "彩虹蜂虎",
+      "latin": "Merops ornatus",
+      "taxonomy": "佛法僧目蜂虎科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "蓝喉蜂虎",
+      "latin": "Merops viridis",
+      "taxonomy": "佛法僧目蜂虎科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "栗头蜂虎",
+      "latin": "Merops leschenaulti",
+      "taxonomy": "佛法僧目蜂虎科",
+      "level": 2,
+      "notes": "原名“黑胸蜂虎”",
+      "aliases": [
+        "黑胸蜂虎"
+      ],
+      "group": false
+    },
+    {
+      "name": "鹳嘴翡翠",
+      "latin": "Pelargopsis capensis",
+      "taxonomy": "佛法僧目翠鸟科",
+      "level": 2,
+      "notes": "原名“鹳嘴翠鸟”",
+      "aliases": [
+        "鹳嘴翠鸟"
+      ],
+      "group": false
+    },
+    {
+      "name": "白胸翡翠",
+      "latin": "Halcyon smyrnensis",
+      "taxonomy": "佛法僧目翠鸟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "蓝耳翠鸟",
+      "latin": "Alcedo meninting",
+      "taxonomy": "佛法僧目翠鸟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "斑头大翠鸟",
+      "latin": "Alcedo hercules",
+      "taxonomy": "佛法僧目翠鸟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "白翅啄木鸟",
+      "latin": "Dendrocopos leucopterus",
+      "taxonomy": "啄木鸟目啄木鸟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "三趾啄木鸟",
+      "latin": "Picoides tridactylus",
+      "taxonomy": "啄木鸟目啄木鸟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "白腹黑啄木鸟",
+      "latin": "Dryocopus javensis",
+      "taxonomy": "啄木鸟目啄木鸟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黑啄木鸟",
+      "latin": "Dryocopus martius",
+      "taxonomy": "啄木鸟目啄木鸟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "大黄冠啄木鸟",
+      "latin": "Chrysophlegma flavinucha",
+      "taxonomy": "啄木鸟目啄木鸟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黄冠啄木鸟",
+      "latin": "Picus chlorolophus",
+      "taxonomy": "啄木鸟目啄木鸟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "红颈绿啄木鸟",
+      "latin": "Picus rabieri",
+      "taxonomy": "啄木鸟目啄木鸟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "大灰啄木鸟",
+      "latin": "Mulleripicus pulverulentus",
+      "taxonomy": "啄木鸟目啄木鸟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "红腿小隼",
+      "latin": "Microhierax caerulescens",
+      "taxonomy": "隼形目隼科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "白腿小隼",
+      "latin": "Microhierax melanoleucos",
+      "taxonomy": "隼形目隼科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黄爪隼",
+      "latin": "Falco naumanni",
+      "taxonomy": "隼形目隼科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "红隼",
+      "latin": "Falco tinnunculus",
+      "taxonomy": "隼形目隼科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "西红脚隼",
+      "latin": "Falco vespertinus",
+      "taxonomy": "隼形目隼科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "红脚隼",
+      "latin": "Falco amurensis",
+      "taxonomy": "隼形目隼科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "灰背隼",
+      "latin": "Falco columbarius",
+      "taxonomy": "隼形目隼科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "燕隼",
+      "latin": "Falco subbuteo",
+      "taxonomy": "隼形目隼科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "猛隼",
+      "latin": "Falco severus",
+      "taxonomy": "隼形目隼科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "猎隼",
+      "latin": "Falco cherrug",
+      "taxonomy": "隼形目隼科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "矛隼",
+      "latin": "Falco rusticolus",
+      "taxonomy": "隼形目隼科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "游隼",
+      "latin": "Falco peregrinus",
+      "taxonomy": "隼形目隼科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "短尾鹦鹉",
+      "latin": "Loriculus vernalis",
+      "taxonomy": "鹦鹉目鹦鹉科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "蓝腰鹦鹉",
+      "latin": "Psittinus cyanurus",
+      "taxonomy": "鹦鹉目鹦鹉科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "亚历山大鹦鹉",
+      "latin": "Psittacula eupatria",
+      "taxonomy": "鹦鹉目鹦鹉科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "红领绿鹦鹉",
+      "latin": "Psittacula krameri",
+      "taxonomy": "鹦鹉目鹦鹉科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "青头鹦鹉",
+      "latin": "Psittacula himalayana",
+      "taxonomy": "鹦鹉目鹦鹉科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "灰头鹦鹉",
+      "latin": "Psittacula finschii",
+      "taxonomy": "鹦鹉目鹦鹉科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "花头鹦鹉",
+      "latin": "Psittacula roseata",
+      "taxonomy": "鹦鹉目鹦鹉科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "大紫胸鹦鹉",
+      "latin": "Psittacula derbiana",
+      "taxonomy": "鹦鹉目鹦鹉科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "绯胸鹦鹉",
+      "latin": "Psittacula alexandri",
+      "taxonomy": "鹦鹉目鹦鹉科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "双辫八色鸫",
+      "latin": "Pitta phayrei",
+      "taxonomy": "雀形目八色鸫科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "蓝枕八色鸫",
+      "latin": "Pitta nipalensis",
+      "taxonomy": "雀形目八色鸫科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "蓝背八色鸫",
+      "latin": "Pitta soror",
+      "taxonomy": "雀形目八色鸫科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "栗头八色鸫",
+      "latin": "Pitta oatesi",
+      "taxonomy": "雀形目八色鸫科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "蓝八色鸫",
+      "latin": "Pitta cyanea",
+      "taxonomy": "雀形目八色鸫科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "绿胸八色鸫",
+      "latin": "Pitta sordida",
+      "taxonomy": "雀形目八色鸫科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "仙八色鸫",
+      "latin": "Pitta nympha",
+      "taxonomy": "雀形目八色鸫科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "蓝翅八色鸫",
+      "latin": "Pitta moluccensis",
+      "taxonomy": "雀形目八色鸫科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "长尾阔嘴鸟",
+      "latin": "Psarisomus dalhousiae",
+      "taxonomy": "雀形目阔嘴鸟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "银胸丝冠鸟",
+      "latin": "Serilophus lunatus",
+      "taxonomy": "雀形目阔嘴鸟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "鹊鹂",
+      "latin": "Oriolus mellianus",
+      "taxonomy": "雀形目黄鹂科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "小盘尾",
+      "latin": "Dicrurus remifer",
+      "taxonomy": "雀形目卷尾科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "大盘尾",
+      "latin": "Dicrurus paradiseus",
+      "taxonomy": "雀形目卷尾科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黑头噪鸦",
+      "latin": "Perisoreus internigrans",
+      "taxonomy": "雀形目鸦科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "蓝绿鹊",
+      "latin": "Cissa chinensis",
+      "taxonomy": "雀形目鸦科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黄胸绿鹊",
+      "latin": "Cissa hypoleuca",
+      "taxonomy": "雀形目鸦科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黑尾地鸦",
+      "latin": "Podoces hendersoni",
+      "taxonomy": "雀形目鸦科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "白尾地鸦",
+      "latin": "Podoces biddulphi",
+      "taxonomy": "雀形目鸦科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "白眉山雀",
+      "latin": "Poecile superciliosus",
+      "taxonomy": "雀形目山雀科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "红腹山雀",
+      "latin": "Poecile davidi",
+      "taxonomy": "雀形目山雀科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "歌百灵",
+      "latin": "Mirafra javanica",
+      "taxonomy": "雀形目百灵科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "蒙古百灵",
+      "latin": "Melanocorypha mongolica",
+      "taxonomy": "雀形目百灵科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "云雀",
+      "latin": "Alauda arvensis",
+      "taxonomy": "雀形目百灵科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "细纹苇莺",
+      "latin": "Acrocephalus sorghophilus",
+      "taxonomy": "雀形目苇莺科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "台湾鹎",
+      "latin": "Pycnonotus taivanus",
+      "taxonomy": "雀形目鹎科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "金胸雀鹛",
+      "latin": "Lioparus chrysotis",
+      "taxonomy": "雀形目莺鹛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "宝兴鹛雀",
+      "latin": "Moupinia poecilotis",
+      "taxonomy": "雀形目莺鹛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "中华雀鹛",
+      "latin": "Fulvetta striaticollis",
+      "taxonomy": "雀形目莺鹛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "三趾鸦雀",
+      "latin": "Cholornis paradoxus",
+      "taxonomy": "雀形目莺鹛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "白眶鸦雀",
+      "latin": "Sinosuthora conspicillata",
+      "taxonomy": "雀形目莺鹛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "暗色鸦雀",
+      "latin": "Sinosuthora zappeyi",
+      "taxonomy": "雀形目莺鹛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "灰冠鸦雀",
+      "latin": "Sinosuthora przewalskii",
+      "taxonomy": "雀形目莺鹛科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "短尾鸦雀",
+      "latin": "Neosuthora davidiana",
+      "taxonomy": "雀形目莺鹛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "震旦鸦雀",
+      "latin": "Paradoxornis heudei",
+      "taxonomy": "雀形目莺鹛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "红胁绣眼鸟",
+      "latin": "Zosterops erythropleurus",
+      "taxonomy": "雀形目绣眼鸟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "淡喉鹩鹛",
+      "latin": "Spelaeornis kinneari",
+      "taxonomy": "雀形目林鹛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "弄岗穗鹛",
+      "latin": "Stachyris nonggangensis",
+      "taxonomy": "雀形目林鹛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "金额雀鹛",
+      "latin": "Schoeniparus variegaticeps",
+      "taxonomy": "雀形目幽鹛科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "大草鹛",
+      "latin": "Babax waddelli",
+      "taxonomy": "雀形目噪鹛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "棕草鹛",
+      "latin": "Babax koslowi",
+      "taxonomy": "雀形目噪鹛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "画眉",
+      "latin": "Garrulax canorus",
+      "taxonomy": "雀形目噪鹛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "海南画眉",
+      "latin": "Garrulax owstoni",
+      "taxonomy": "雀形目噪鹛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "台湾画眉",
+      "latin": "Garrulax taewanus",
+      "taxonomy": "雀形目噪鹛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "褐胸噪鹛",
+      "latin": "Garrulax maesi",
+      "taxonomy": "雀形目噪鹛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黑额山噪鹛",
+      "latin": "Garrulax sukatschewi",
+      "taxonomy": "雀形目噪鹛科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "斑背噪鹛",
+      "latin": "Garrulax lunulatus",
+      "taxonomy": "雀形目噪鹛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "白点噪鹛",
+      "latin": "Garrulax bieti",
+      "taxonomy": "雀形目噪鹛科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "大噪鹛",
+      "latin": "Garrulax maximus",
+      "taxonomy": "雀形目噪鹛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "眼纹噪鹛",
+      "latin": "Garrulax ocellatus",
+      "taxonomy": "雀形目噪鹛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黑喉噪鹛",
+      "latin": "Garrulax chinensis",
+      "taxonomy": "雀形目噪鹛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "蓝冠噪鹛",
+      "latin": "Garrulax courtoisi",
+      "taxonomy": "雀形目噪鹛科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "棕噪鹛",
+      "latin": "Garrulax berthemyi",
+      "taxonomy": "雀形目噪鹛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "橙翅噪鹛",
+      "latin": "Trochalopteron elliotii",
+      "taxonomy": "雀形目噪鹛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "红翅噪鹛",
+      "latin": "Trochalopteron formosum",
+      "taxonomy": "雀形目噪鹛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "红尾噪鹛",
+      "latin": "Trochalopteron milnei",
+      "taxonomy": "雀形目噪鹛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黑冠薮鹛",
+      "latin": "Liocichla bugunorum",
+      "taxonomy": "雀形目噪鹛科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "灰胸薮鹛",
+      "latin": "Liocichla omeiensis",
+      "taxonomy": "雀形目噪鹛科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "银耳相思鸟",
+      "latin": "Leiothrix argentauris",
+      "taxonomy": "雀形目噪鹛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "红嘴相思鸟",
+      "latin": "Leiothrix lutea",
+      "taxonomy": "雀形目噪鹛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "四川旋木雀",
+      "latin": "Certhia tianquanensis",
+      "taxonomy": "雀形目旋木雀科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "滇䴓",
+      "latin": "Sitta yunnanensis",
+      "taxonomy": "雀形目䴓科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "巨䴓",
+      "latin": "Sitta magna",
+      "taxonomy": "雀形目䴓科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "丽䴓",
+      "latin": "Sitta formosa",
+      "taxonomy": "雀形目䴓科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "鹩哥",
+      "latin": "Gracula religiosa",
+      "taxonomy": "雀形目椋鸟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "褐头鸫",
+      "latin": "Turdus feae",
+      "taxonomy": "雀形目鸫科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "紫宽嘴鸫",
+      "latin": "Cochoa purpurea",
+      "taxonomy": "雀形目鸫科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "绿宽嘴鸫",
+      "latin": "Cochoa viridis",
+      "taxonomy": "雀形目鸫科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "棕头歌鸲",
+      "latin": "Larvivora ruficeps",
+      "taxonomy": "雀形目鹟科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "红喉歌鸲",
+      "latin": "Calliope calliope",
+      "taxonomy": "雀形目鹟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黑喉歌鸲",
+      "latin": "Calliope obscura",
+      "taxonomy": "雀形目鹟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "金胸歌鸲",
+      "latin": "Calliope pectardens",
+      "taxonomy": "雀形目鹟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "蓝喉歌鸲",
+      "latin": "Luscinia svecica",
+      "taxonomy": "雀形目鹟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "新疆歌鸲",
+      "latin": "Luscinia megarhynchos",
+      "taxonomy": "雀形目鹟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "棕腹林鸲",
+      "latin": "Tarsiger hyperythrus",
+      "taxonomy": "雀形目鹟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "贺兰山红尾鸲",
+      "latin": "Phoenicurus alaschanicus",
+      "taxonomy": "雀形目鹟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "白喉石鵖",
+      "latin": "Saxicola insignis",
+      "taxonomy": "雀形目鹟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "白喉林鹟",
+      "latin": "Cyornis brunneatus",
+      "taxonomy": "雀形目鹟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "棕腹大仙鹟",
+      "latin": "Niltava davidi",
+      "taxonomy": "雀形目鹟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "大仙鹟",
+      "latin": "Niltava grandis",
+      "taxonomy": "雀形目鹟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "贺兰山岩鹨",
+      "latin": "Prunella koslowi",
+      "taxonomy": "雀形目岩鹨科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "朱鹀",
+      "latin": "Urocynchramus pylzowi",
+      "taxonomy": "雀形目朱鹀科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "褐头朱雀",
+      "latin": "Carpodacus sillemi",
+      "taxonomy": "雀形目燕雀科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "藏雀",
+      "latin": "Carpodacus roborowskii",
+      "taxonomy": "雀形目燕雀科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "北朱雀",
+      "latin": "Carpodacus roseus",
+      "taxonomy": "雀形目燕雀科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "红交嘴雀",
+      "latin": "Loxia curvirostra",
+      "taxonomy": "雀形目燕雀科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "蓝鹀",
+      "latin": "Emberiza siemsseni",
+      "taxonomy": "雀形目鹀科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "栗斑腹鹀",
+      "latin": "Emberiza jankowskii",
+      "taxonomy": "雀形目鹀科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黄胸鹀",
+      "latin": "Emberiza aureola",
+      "taxonomy": "雀形目鹀科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "藏鹀",
+      "latin": "Emberiza koslowi",
+      "taxonomy": "雀形目鹀科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "平胸龟",
+      "latin": "Platysternon megacephalum",
+      "taxonomy": "龟鳖目平胸龟科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "缅甸陆龟",
+      "latin": "Indotestudo elongata",
+      "taxonomy": "龟鳖目陆龟科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "凹甲陆龟",
+      "latin": "Manouria impressa",
+      "taxonomy": "龟鳖目陆龟科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "四爪陆龟",
+      "latin": "Testudo horsfieldii",
+      "taxonomy": "龟鳖目陆龟科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "欧氏摄龟",
+      "latin": "Cyclemys oldhamii",
+      "taxonomy": "龟鳖目地龟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黑颈乌龟",
+      "latin": "Mauremys nigricans",
+      "taxonomy": "龟鳖目地龟科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "乌龟",
+      "latin": "Mauremys reevesii",
+      "taxonomy": "龟鳖目地龟科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "花龟",
+      "latin": "Mauremys sinensis",
+      "taxonomy": "龟鳖目地龟科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黄喉拟水龟",
+      "latin": "Mauremys mutica",
+      "taxonomy": "龟鳖目地龟科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "闭壳龟属所有种",
+      "latin": "Cuora spp.",
+      "taxonomy": "龟鳖目地龟科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": true
+    },
+    {
+      "name": "地龟",
+      "latin": "Geoemyda spengleri",
+      "taxonomy": "龟鳖目地龟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "眼斑水龟",
+      "latin": "Sacalia bealei",
+      "taxonomy": "龟鳖目地龟科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "四眼斑水龟",
+      "latin": "Sacalia quadriocellata",
+      "taxonomy": "龟鳖目地龟科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "红海龟",
+      "latin": "Caretta caretta",
+      "taxonomy": "龟鳖目海龟科",
+      "level": 1,
+      "notes": "原名“蠵龟”",
+      "aliases": [
+        "蠵龟"
+      ],
+      "group": false
+    },
+    {
+      "name": "绿海龟",
+      "latin": "Chelonia mydas",
+      "taxonomy": "龟鳖目海龟科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "玳瑁",
+      "latin": "Eretmochelys imbricata",
+      "taxonomy": "龟鳖目海龟科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "太平洋丽龟",
+      "latin": "Lepidochelys olivacea",
+      "taxonomy": "龟鳖目海龟科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "棱皮龟",
+      "latin": "Dermochelys coriacea",
+      "taxonomy": "龟鳖目棱皮龟科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "鼋",
+      "latin": "Pelochelys cantorii",
+      "taxonomy": "龟鳖目鳖科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "山瑞鳖",
+      "latin": "Palea steindachneri",
+      "taxonomy": "龟鳖目鳖科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "斑鳖",
+      "latin": "Rafetus swinhoei",
+      "taxonomy": "龟鳖目鳖科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "大壁虎",
+      "latin": "Gekko gecko",
+      "taxonomy": "有鳞目壁虎科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黑疣大壁虎",
+      "latin": "Gekko reevesii",
+      "taxonomy": "有鳞目壁虎科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "伊犁沙虎",
+      "latin": "Teratoscincus scincus",
+      "taxonomy": "有鳞目球趾虎科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "吐鲁番沙虎",
+      "latin": "Teratoscincus roborowskii",
+      "taxonomy": "有鳞目球趾虎科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "英德睑虎",
+      "latin": "Goniurosaurus yingdeensis",
+      "taxonomy": "有鳞目睑虎科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "越南睑虎",
+      "latin": "Goniurosaurus araneus",
+      "taxonomy": "有鳞目睑虎科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "霸王岭睑虎",
+      "latin": "Goniurosaurus bawanglingensis",
+      "taxonomy": "有鳞目睑虎科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "海南睑虎",
+      "latin": "Goniurosaurus hainanensis",
+      "taxonomy": "有鳞目睑虎科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "嘉道理睑虎",
+      "latin": "Goniurosaurus kadoorieorum",
+      "taxonomy": "有鳞目睑虎科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "广西睑虎",
+      "latin": "Goniurosaurus kwangsiensis",
+      "taxonomy": "有鳞目睑虎科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "荔波睑虎",
+      "latin": "Goniurosaurus liboensis",
+      "taxonomy": "有鳞目睑虎科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "凭祥睑虎",
+      "latin": "Goniurosaurus luii",
+      "taxonomy": "有鳞目睑虎科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "蒲氏睑虎",
+      "latin": "Goniurosaurus zhelongi",
+      "taxonomy": "有鳞目睑虎科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "周氏睑虎",
+      "latin": "Goniurosaurus zhoui",
+      "taxonomy": "有鳞目睑虎科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "巴塘龙蜥",
+      "latin": "Diploderma batangense",
+      "taxonomy": "有鳞目鬣蜥科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "短尾龙蜥",
+      "latin": "Diploderma brevicaudum",
+      "taxonomy": "有鳞目鬣蜥科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "侏龙蜥",
+      "latin": "Diploderma drukdaypo",
+      "taxonomy": "有鳞目鬣蜥科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "滑腹龙蜥",
+      "latin": "Diploderma laeviventre",
+      "taxonomy": "有鳞目鬣蜥科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "宜兰龙蜥",
+      "latin": "Diploderma luei",
+      "taxonomy": "有鳞目鬣蜥科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "溪头龙蜥",
+      "latin": "Diploderma makii",
+      "taxonomy": "有鳞目鬣蜥科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "帆背龙蜥",
+      "latin": "Diploderma vela",
+      "taxonomy": "有鳞目鬣蜥科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "蜡皮蜥",
+      "latin": "Leiolepis reevesii",
+      "taxonomy": "有鳞目鬣蜥科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "贵南沙蜥",
+      "latin": "Phrynocephalus guinanensis",
+      "taxonomy": "有鳞目鬣蜥科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "大耳沙蜥",
+      "latin": "Phrynocephalus mystaceus",
+      "taxonomy": "有鳞目鬣蜥科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "长鬣蜥",
+      "latin": "Physignathus cocincinus",
+      "taxonomy": "有鳞目鬣蜥科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "细脆蛇蜥",
+      "latin": "Ophisaurus gracilis",
+      "taxonomy": "有鳞目蛇蜥科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "海南脆蛇蜥",
+      "latin": "Ophisaurus hainanensis",
+      "taxonomy": "有鳞目蛇蜥科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "脆蛇蜥",
+      "latin": "Ophisaurus harti",
+      "taxonomy": "有鳞目蛇蜥科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "鳄蜥",
+      "latin": "Shinisaurus crocodilurus",
+      "taxonomy": "有鳞目鳄蜥科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "孟加拉巨蜥",
+      "latin": "Varanus bengalensis",
+      "taxonomy": "有鳞目巨蜥科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "圆鼻巨蜥",
+      "latin": "Varanus salvator",
+      "taxonomy": "有鳞目巨蜥科",
+      "level": 1,
+      "notes": "原名“巨蜥”",
+      "aliases": [
+        "巨蜥"
+      ],
+      "group": false
+    },
+    {
+      "name": "桓仁滑蜥",
+      "latin": "Scincella huanrenensis",
+      "taxonomy": "有鳞目石龙子科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "香港双足蜥",
+      "latin": "Dibamus bogadeki",
+      "taxonomy": "有鳞目双足蜥科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "香港盲蛇",
+      "latin": "Indotyphlops lazelli",
+      "taxonomy": "有鳞目盲蛇科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "红尾筒蛇",
+      "latin": "Cylindrophis ruffus",
+      "taxonomy": "有鳞目筒蛇科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "闪鳞蛇",
+      "latin": "Xenopeltis unicolor",
+      "taxonomy": "有鳞目闪鳞蛇科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "红沙蟒",
+      "latin": "Eryx miliaris",
+      "taxonomy": "有鳞目蚺科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "东方沙蟒",
+      "latin": "Eryx tataricus",
+      "taxonomy": "有鳞目蚺科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "蟒蛇",
+      "latin": "Python bivittatus",
+      "taxonomy": "有鳞目蟒科",
+      "level": 2,
+      "notes": "原名“蟒”",
+      "aliases": [
+        "蟒"
+      ],
+      "group": false
+    },
+    {
+      "name": "井冈山脊蛇",
+      "latin": "Achalinus jinggangensis",
+      "taxonomy": "有鳞目闪皮蛇科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "三索蛇",
+      "latin": "Coelognathus radiatus",
+      "taxonomy": "有鳞目游蛇科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "团花锦蛇",
+      "latin": "Elaphe davidi",
+      "taxonomy": "有鳞目游蛇科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "横斑锦蛇",
+      "latin": "Euprepiophis perlaceus",
+      "taxonomy": "有鳞目游蛇科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "尖喙蛇",
+      "latin": "Rhynchophis boulengeri",
+      "taxonomy": "有鳞目游蛇科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "西藏温泉蛇",
+      "latin": "Thermophis baileyi",
+      "taxonomy": "有鳞目游蛇科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "香格里拉温泉蛇",
+      "latin": "Thermophis shangrila",
+      "taxonomy": "有鳞目游蛇科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "四川温泉蛇",
+      "latin": "Thermophis zhaoermii",
+      "taxonomy": "有鳞目游蛇科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黑网乌梢蛇",
+      "latin": "Zaocys carinatus",
+      "taxonomy": "有鳞目游蛇科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "瘰鳞蛇",
+      "latin": "Acrochordus granulatus",
+      "taxonomy": "有鳞目瘰鳞蛇科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "眼镜王蛇",
+      "latin": "Ophiophagus hannah",
+      "taxonomy": "有鳞目眼镜蛇科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "蓝灰扁尾海蛇",
+      "latin": "Laticauda colubrina",
+      "taxonomy": "有鳞目眼镜蛇科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "扁尾海蛇",
+      "latin": "Laticauda laticaudata",
+      "taxonomy": "有鳞目眼镜蛇科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "半环扁尾海蛇",
+      "latin": "Laticauda semifasciata",
+      "taxonomy": "有鳞目眼镜蛇科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "龟头海蛇",
+      "latin": "Emydocephalus ijimae",
+      "taxonomy": "有鳞目眼镜蛇科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "青环海蛇",
+      "latin": "Hydrophis cyanocinctus",
+      "taxonomy": "有鳞目眼镜蛇科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "环纹海蛇",
+      "latin": "Hydrophis fasciatus",
+      "taxonomy": "有鳞目眼镜蛇科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黑头海蛇",
+      "latin": "Hydrophis melanocephalus",
+      "taxonomy": "有鳞目眼镜蛇科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "淡灰海蛇",
+      "latin": "Hydrophis ornatus",
+      "taxonomy": "有鳞目眼镜蛇科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "棘眦海蛇",
+      "latin": "Hydrophis peronii",
+      "taxonomy": "有鳞目眼镜蛇科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "棘鳞海蛇",
+      "latin": "Hydrophis stokesii",
+      "taxonomy": "有鳞目眼镜蛇科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "青灰海蛇",
+      "latin": "Hydrophis caerulescens",
+      "taxonomy": "有鳞目眼镜蛇科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "平颏海蛇",
+      "latin": "Hydrophis curtus",
+      "taxonomy": "有鳞目眼镜蛇科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "小头海蛇",
+      "latin": "Hydrophis gracilis",
+      "taxonomy": "有鳞目眼镜蛇科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "长吻海蛇",
+      "latin": "Hydrophis platurus",
+      "taxonomy": "有鳞目眼镜蛇科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "截吻海蛇",
+      "latin": "Hydrophis jerdonii",
+      "taxonomy": "有鳞目眼镜蛇科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "海蝰",
+      "latin": "Hydrophis viperinus",
+      "taxonomy": "有鳞目眼镜蛇科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "泰国圆斑蝰",
+      "latin": "Daboia siamensis",
+      "taxonomy": "有鳞目蝰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "蛇岛蝮",
+      "latin": "Gloydius shedaoensis",
+      "taxonomy": "有鳞目蝰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "角原矛头蝮",
+      "latin": "Protobothrops cornutus",
+      "taxonomy": "有鳞目蝰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "莽山烙铁头蛇",
+      "latin": "Protobothrops mangshanensis",
+      "taxonomy": "有鳞目蝰科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "极北蝰",
+      "latin": "Vipera berus",
+      "taxonomy": "有鳞目蝰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "东方蝰",
+      "latin": "Vipera renardi",
+      "taxonomy": "有鳞目蝰科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "扬子鳄",
+      "latin": "Alligator sinensis",
+      "taxonomy": "鳄目鼍科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "版纳鱼螈",
+      "latin": "Ichthyophis bannanicus",
+      "taxonomy": "蚓螈目鱼螈科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "安吉小鲵",
+      "latin": "Hynobius amjiensis",
+      "taxonomy": "有尾目小鲵科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "中国小鲵",
+      "latin": "Hynobius chinensis",
+      "taxonomy": "有尾目小鲵科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "挂榜山小鲵",
+      "latin": "Hynobius guabangshanensis",
+      "taxonomy": "有尾目小鲵科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "猫儿山小鲵",
+      "latin": "Hynobius maoershanensis",
+      "taxonomy": "有尾目小鲵科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "普雄原鲵",
+      "latin": "Protohynobius puxiongensis",
+      "taxonomy": "有尾目小鲵科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "辽宁爪鲵",
+      "latin": "Onychodactylus zhaoermii",
+      "taxonomy": "有尾目小鲵科",
+      "level": 1,
+      "notes": "原名“爪鲵\"",
+      "aliases": [
+        "爪鲵"
+      ],
+      "group": false
+    },
+    {
+      "name": "吉林爪鲵",
+      "latin": "Onychodactylus zhangyapingi",
+      "taxonomy": "有尾目小鲵科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "新疆北鲵",
+      "latin": "Ranodon sibiricus",
+      "taxonomy": "有尾目小鲵科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "极北鲵",
+      "latin": "Salamandrella keyserlingii",
+      "taxonomy": "有尾目小鲵科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "巫山巴鲵",
+      "latin": "Liua shihi",
+      "taxonomy": "有尾目小鲵科",
+      "level": 2,
+      "notes": "原名“巴鲵”",
+      "aliases": [
+        "巴鲵"
+      ],
+      "group": false
+    },
+    {
+      "name": "秦巴巴鲵",
+      "latin": "Liua tsinpaensis",
+      "taxonomy": "有尾目小鲵科",
+      "level": 2,
+      "notes": "原名“秦巴北鲵”",
+      "aliases": [
+        "秦巴北鲵"
+      ],
+      "group": false
+    },
+    {
+      "name": "黄斑拟小鲵",
+      "latin": "Pseudohynobius flavomaculatus",
+      "taxonomy": "有尾目小鲵科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "贵州拟小鲵",
+      "latin": "Pseudohynobius guizhouensis",
+      "taxonomy": "有尾目小鲵科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "金佛拟小鲵",
+      "latin": "Pseudohynobius jinfo",
+      "taxonomy": "有尾目小鲵科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "宽阔水拟小鲵",
+      "latin": "Pseudohynobius kuankuoshuiensis",
+      "taxonomy": "有尾目小鲵科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "水城拟小鲵",
+      "latin": "Pseudohynobius shuichengensis",
+      "taxonomy": "有尾目小鲵科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "弱唇褶山溪鲵",
+      "latin": "Batrachuperus cochranae",
+      "taxonomy": "有尾目小鲵科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "无斑山溪鲵",
+      "latin": "Batrachuperus karlschmidti",
+      "taxonomy": "有尾目小鲵科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "龙洞山溪鲵",
+      "latin": "Batrachuperus londongensis",
+      "taxonomy": "有尾目小鲵科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "山溪鲵",
+      "latin": "Batrachuperus pinchonii",
+      "taxonomy": "有尾目小鲵科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "西藏山溪鲵",
+      "latin": "Batrachuperus tibetanus",
+      "taxonomy": "有尾目小鲵科",
+      "level": 2,
+      "notes": "原名“北方山溪鲵”",
+      "aliases": [
+        "北方山溪鲵"
+      ],
+      "group": false
+    },
+    {
+      "name": "盐源山溪鲵",
+      "latin": "Batrachuperus yenyuanensis",
+      "taxonomy": "有尾目小鲵科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "阿里山小鲵",
+      "latin": "Hynobius arisanensis",
+      "taxonomy": "有尾目小鲵科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "台湾小鲵",
+      "latin": "Hynobius formosanus",
+      "taxonomy": "有尾目小鲵科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "观雾小鲵",
+      "latin": "Hynobius fucus",
+      "taxonomy": "有尾目小鲵科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "南湖小鲵",
+      "latin": "Hynobius glacialis",
+      "taxonomy": "有尾目小鲵科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "东北小鲵",
+      "latin": "Hynobius leechii",
+      "taxonomy": "有尾目小鲵科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "楚南小鲵",
+      "latin": "Hynobius sonani",
+      "taxonomy": "有尾目小鲵科",
+      "level": 2,
+      "notes": "原名“能高山小鲵”",
+      "aliases": [
+        "能高山小鲵"
+      ],
+      "group": false
+    },
+    {
+      "name": "义乌小鲵",
+      "latin": "Hynobius yiwuensis",
+      "taxonomy": "有尾目小鲵科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "大鲵",
+      "latin": "Andrias davidianus",
+      "taxonomy": "有尾目隐鳃鲵科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "潮汕蝾螈",
+      "latin": "Cynops orphicus",
+      "taxonomy": "有尾目蝾螈科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "大凉螈",
+      "latin": "Liangshantriton taliangensis",
+      "taxonomy": "有尾目蝾螈科",
+      "level": 2,
+      "notes": "原名“大凉疣螈”",
+      "aliases": [
+        "大凉疣螈"
+      ],
+      "group": false
+    },
+    {
+      "name": "贵州疣螈",
+      "latin": "Tylototriton kweichowensis",
+      "taxonomy": "有尾目蝾螈科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "川南疣螈",
+      "latin": "Tylototriton pseudoverrucosus",
+      "taxonomy": "有尾目蝾螈科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "丽色疣螈",
+      "latin": "Tylototriton pulcherrima",
+      "taxonomy": "有尾目蝾螈科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "红瘰疣螈",
+      "latin": "Tylototriton shanjing",
+      "taxonomy": "有尾目蝾螈科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "棕黑疣螈",
+      "latin": "Tylototriton verrucosus",
+      "taxonomy": "有尾目蝾螈科",
+      "level": 2,
+      "notes": "原名“棕黑蛎螈”",
+      "aliases": [
+        "棕黑蛎螈"
+      ],
+      "group": false
+    },
+    {
+      "name": "滇南疣螈",
+      "latin": "Tylototriton yangi",
+      "taxonomy": "有尾目蝾螈科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "安徽瑶螈",
+      "latin": "Yaotriton anhuiensis",
+      "taxonomy": "有尾目蝾螈科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "细痣瑶螈",
+      "latin": "Yaotriton asperrimus",
+      "taxonomy": "有尾目蝾螈科",
+      "level": 2,
+      "notes": "原名“细痣疣螈”",
+      "aliases": [
+        "细痣疣螈"
+      ],
+      "group": false
+    },
+    {
+      "name": "宽脊瑶螈",
+      "latin": "Yaotriton broadoridgus",
+      "taxonomy": "有尾目蝾螈科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "大别瑶螈",
+      "latin": "Yaotriton dabienicus",
+      "taxonomy": "有尾目蝾螈科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "海南瑶螈",
+      "latin": "Yaotriton hainanensis",
+      "taxonomy": "有尾目蝾螈科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "浏阳瑶螈",
+      "latin": "Yaotriton liuyangensis",
+      "taxonomy": "有尾目蝾螈科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "莽山瑶螈",
+      "latin": "Yaotriton lizhenchangi",
+      "taxonomy": "有尾目蝾螈科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "文县瑶螈",
+      "latin": "Yaotriton wenxianensis",
+      "taxonomy": "有尾目蝾螈科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "蔡氏瑶螈",
+      "latin": "Yaotriton ziegleri",
+      "taxonomy": "有尾目蝾螈科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "镇海棘螈",
+      "latin": "Echinotriton chinhaiensis",
+      "taxonomy": "有尾目蝾螈科",
+      "level": 1,
+      "notes": "原名“镇海疣螈”",
+      "aliases": [
+        "镇海疣螈"
+      ],
+      "group": false
+    },
+    {
+      "name": "琉球棘螈",
+      "latin": "Echinotriton andersoni",
+      "taxonomy": "有尾目蝾螈科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "高山棘螈",
+      "latin": "Echinotriton maxiquadratus",
+      "taxonomy": "有尾目蝾螈科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "橙脊瘰螈",
+      "latin": "Paramesotriton aurantius",
+      "taxonomy": "有尾目蝾螈科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "尾斑瘰螈",
+      "latin": "Paramesotriton caudopunctatus",
+      "taxonomy": "有尾目蝾螈科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "中国瘰螈",
+      "latin": "Paramesotriton chinensis",
+      "taxonomy": "有尾目蝾螈科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "越南瘰螈",
+      "latin": "Paramesotriton deloustali",
+      "taxonomy": "有尾目蝾螈科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "富钟瘰螈",
+      "latin": "Paramesotriton fuzhongensis",
+      "taxonomy": "有尾目蝾螈科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "广西瘰螈",
+      "latin": "Paramesotriton guangxiensis",
+      "taxonomy": "有尾目蝾螈科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "香港瘰螈",
+      "latin": "Paramesotriton hongkongensis",
+      "taxonomy": "有尾目蝾螈科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "无斑瘰螈",
+      "latin": "Paramesotriton labiatus",
+      "taxonomy": "有尾目蝾螈科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "龙里瘰螈",
+      "latin": "Paramesotriton longliensis",
+      "taxonomy": "有尾目蝾螈科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "茂兰瘰螈",
+      "latin": "Paramesotriton maolanensis",
+      "taxonomy": "有尾目蝾螈科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "七溪岭瘰螈",
+      "latin": "Paramesotriton qixilingensis",
+      "taxonomy": "有尾目蝾螈科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "武陵瘰螈",
+      "latin": "Paramesotriton wulingensis",
+      "taxonomy": "有尾目蝾螈科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "云雾瘰螈",
+      "latin": "Paramesotriton yunwuensis",
+      "taxonomy": "有尾目蝾螈科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "织金瘰螈",
+      "latin": "Paramesotriton zhijinensis",
+      "taxonomy": "有尾目蝾螈科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "抱龙角蟾",
+      "latin": "Boulenophrys baolongensis",
+      "taxonomy": "无尾目角蟾科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "凉北齿蟾",
+      "latin": "Oreolalax liangbeiensis",
+      "taxonomy": "无尾目角蟾科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "金顶齿突蟾",
+      "latin": "Scutiger chintingensis",
+      "taxonomy": "无尾目角蟾科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "九龙齿突蟾",
+      "latin": "Scutiger jiulongensis",
+      "taxonomy": "无尾目角蟾科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "木里齿突蟾",
+      "latin": "Scutiger muliensis",
+      "taxonomy": "无尾目角蟾科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "宁陕齿突蟾",
+      "latin": "Scutiger ningshanensis",
+      "taxonomy": "无尾目角蟾科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "平武齿突蟾",
+      "latin": "Scutiger pingwuensis",
+      "taxonomy": "无尾目角蟾科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "哀牢髭蟾",
+      "latin": "Vibrissaphora ailaonica",
+      "taxonomy": "无尾目角蟾科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "峨眉髭蟾",
+      "latin": "Vibrissaphora boringii",
+      "taxonomy": "无尾目角蟾科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "雷山髭蟾",
+      "latin": "Vibrissaphora leishanensis",
+      "taxonomy": "无尾目角蟾科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "原髭蟾",
+      "latin": "Vibrissaphora promustache",
+      "taxonomy": "无尾目角蟾科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "南澳岛角蟾",
+      "latin": "Xenophrys insularis",
+      "taxonomy": "无尾目角蟾科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "水城角蟾",
+      "latin": "Xenophrys shuichengensis",
+      "taxonomy": "无尾目角蟾科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "史氏蟾蜍",
+      "latin": "Bufo stejnegeri",
+      "taxonomy": "无尾目蟾蜍科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "鳞皮小蟾",
+      "latin": "Parapelophryne scalpta",
+      "taxonomy": "无尾目蟾蜍科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "乐东蟾蜍",
+      "latin": "Qiongbufo ledongensis",
+      "taxonomy": "无尾目蟾蜍科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "无棘溪蟾",
+      "latin": "Bufo aspinius",
+      "taxonomy": "无尾目蟾蜍科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "虎纹蛙",
+      "latin": "Hoplobatrachus chinensis",
+      "taxonomy": "无尾目叉舌蛙科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "脆皮大头蛙",
+      "latin": "Limnonectes fragilis",
+      "taxonomy": "无尾目叉舌蛙科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "叶氏肛刺蛙",
+      "latin": "Yerana yei",
+      "taxonomy": "无尾目叉舌蛙科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "海南湍蛙",
+      "latin": "Amolops hainanensis",
+      "taxonomy": "无尾目蛙科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "香港湍蛙",
+      "latin": "Amolops hongkongensis",
+      "taxonomy": "无尾目蛙科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "小腺蛙",
+      "latin": "Glandirana minima",
+      "taxonomy": "无尾目蛙科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "务川臭蛙",
+      "latin": "Odorrana wuchuanensis",
+      "taxonomy": "无尾目蛙科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "巫溪树蛙",
+      "latin": "Rhacophorus hongchibaensis",
+      "taxonomy": "无尾目树蛙科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "老山树蛙",
+      "latin": "Rhacophorus laoshan",
+      "taxonomy": "无尾目树蛙科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "罗默刘树蛙",
+      "latin": "Liuixalus romeri",
+      "taxonomy": "无尾目树蛙科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "洪佛树蛙",
+      "latin": "Rhacophorus hungfuensis",
+      "taxonomy": "无尾目树蛙科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "厦门文昌鱼",
+      "latin": "Branchiostoma belcheri",
+      "taxonomy": "文昌鱼目文昌鱼科",
+      "level": 2,
+      "notes": "仅限野外种群。原名“文昌鱼”。",
+      "aliases": [
+        "文昌鱼"
+      ],
+      "group": false
+    },
+    {
+      "name": "青岛文昌鱼",
+      "latin": "Branchiostoma tsingdauense",
+      "taxonomy": "文昌鱼目文昌鱼科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "日本七鰓鰻",
+      "latin": "Lampetra japonica",
+      "taxonomy": "七鳃鳗目七鳃鳗科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "东北七鳃鳗",
+      "latin": "Lampetra morii",
+      "taxonomy": "七鳃鳗目七鳃鳗科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "雷氏七鰓鰻",
+      "latin": "Lampetra reissneri",
+      "taxonomy": "七鳃鳗目七鳃鳗科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "姥鲨",
+      "latin": "Cetorhinus maximus",
+      "taxonomy": "鼠鲨目姥鲨科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "噬人鲨",
+      "latin": "Carcharodon carcharias",
+      "taxonomy": "鼠鲨目鼠鲨科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "鲸鲨",
+      "latin": "Rhincodon typus",
+      "taxonomy": "须鲨目鲸鲨科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黄魟",
+      "latin": "Dasyatis bennettii",
+      "taxonomy": "鲼目魟科",
+      "level": 2,
+      "notes": "仅限陆封种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "中华鲟",
+      "latin": "Acipenser sinensis",
+      "taxonomy": "鲟形目鲟科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "长江鲟",
+      "latin": "Acipenser dabryanus",
+      "taxonomy": "鲟形目鲟科",
+      "level": 1,
+      "notes": "原名“达氏鲟”",
+      "aliases": [
+        "达氏鲟"
+      ],
+      "group": false
+    },
+    {
+      "name": "鳇",
+      "latin": "Huso dauricus",
+      "taxonomy": "鲟形目鲟科",
+      "level": 1,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "西伯利亚鲟",
+      "latin": "Acipenser baerii",
+      "taxonomy": "鲟形目鲟科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "裸腹鲟",
+      "latin": "Acipenser nudiventris",
+      "taxonomy": "鲟形目鲟科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "小体鲟",
+      "latin": "Acipenser ruthenus",
+      "taxonomy": "鲟形目鲟科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "施氏鲟",
+      "latin": "Acipenser schrenckii",
+      "taxonomy": "鲟形目鲟科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "白鲟",
+      "latin": "Psephurus gladius",
+      "taxonomy": "鲟形目匙吻鲟科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "花鳗鲡",
+      "latin": "Anguilla marmorata",
+      "taxonomy": "鳗鲡目鳗鲡科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "鲥",
+      "latin": "Tenualosa reevesii",
+      "taxonomy": "鲱形目鲱科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "双孔鱼",
+      "latin": "Gyrinocheilus aymonieri",
+      "taxonomy": "鲤形目双孔鱼科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "平鳍裸吻鱼",
+      "latin": "Psilorhynchus homaloptera",
+      "taxonomy": "鲤形目裸吻鱼科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "胭脂鱼",
+      "latin": "Myxocyprinus asiaticus",
+      "taxonomy": "鲤形目亚口鱼科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "唐鱼",
+      "latin": "Tanichthys albonubes",
+      "taxonomy": "鲤形目鲤科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "稀有鮈鲫",
+      "latin": "Gobiocypris rarus",
+      "taxonomy": "鲤形目鲤科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "鯮",
+      "latin": "Luciobrama macrocephalus",
+      "taxonomy": "鲤形目鲤科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "多鳞白鱼",
+      "latin": "Anabarilius polylepis",
+      "taxonomy": "鲤形目鲤科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "山白鱼",
+      "latin": "Anabarilius transmontanus",
+      "taxonomy": "鲤形目鲤科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "北方铜鱼",
+      "latin": "Coreius septentrionalis",
+      "taxonomy": "鲤形目鲤科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "圆口铜鱼",
+      "latin": "Coreius guichenoti",
+      "taxonomy": "鲤形目鲤科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "大鼻吻鮈",
+      "latin": "Rhinogobio nasutus",
+      "taxonomy": "鲤形目鲤科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "长鳍吻鮈",
+      "latin": "Rhinogobio ventralis",
+      "taxonomy": "鲤形目鲤科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "平鳍鳅鮀",
+      "latin": "Gobiobotia homalopteroidea",
+      "taxonomy": "鲤形目鲤科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "单纹似鱤",
+      "latin": "Luciocyprinus langsoni",
+      "taxonomy": "鲤形目鲤科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "金线鲃属所有种",
+      "latin": "Sinocyclocheilus spp.",
+      "taxonomy": "鲤形目鲤科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": true
+    },
+    {
+      "name": "四川白甲鱼",
+      "latin": "Onychostoma angustistomata",
+      "taxonomy": "鲤形目鲤科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "多鳞白甲鱼",
+      "latin": "Onychostoma macrolepis",
+      "taxonomy": "鲤形目鲤科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "金沙鲈鲤",
+      "latin": "Percocypris pingi",
+      "taxonomy": "鲤形目鲤科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "花鲈鲤",
+      "latin": "Percocypris regani",
+      "taxonomy": "鲤形目鲤科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "后背鲈鲤",
+      "latin": "Percocypris retrodorslis",
+      "taxonomy": "鲤形目鲤科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "张氏鲈鲤",
+      "latin": "Percocypris tchangi",
+      "taxonomy": "鲤形目鲤科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "裸腹盲鲃",
+      "latin": "Typhlobarbus nudiventris",
+      "taxonomy": "鲤形目鲤科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "角鱼",
+      "latin": "Akrokolioplax bicornis",
+      "taxonomy": "鲤形目鲤科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "骨唇黄河鱼",
+      "latin": "Chuanchia labiosa",
+      "taxonomy": "鲤形目鲤科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "极边扁咽齿鱼",
+      "latin": "Platypharodon extremus",
+      "taxonomy": "鲤形目鲤科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "细鳞裂腹鱼",
+      "latin": "Schizothorax chongi",
+      "taxonomy": "鲤形目鲤科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "巨须裂腹鱼",
+      "latin": "Schizothorax macropogon",
+      "taxonomy": "鲤形目鲤科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "重口裂腹鱼",
+      "latin": "Schizothorax davidi",
+      "taxonomy": "鲤形目鲤科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "拉萨裂腹鱼",
+      "latin": "Schizothorax waltoni",
+      "taxonomy": "鲤形目鲤科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "塔里木裂腹鱼",
+      "latin": "Schizothorax biddulphi",
+      "taxonomy": "鲤形目鲤科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "大理裂腹鱼",
+      "latin": "Schizothorax taliensis",
+      "taxonomy": "鲤形目鲤科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "扁吻鱼",
+      "latin": "Aspiorhynchus laticeps",
+      "taxonomy": "鲤形目鲤科",
+      "level": 1,
+      "notes": "原名“新疆大头鱼”",
+      "aliases": [
+        "新疆大头鱼"
+      ],
+      "group": false
+    },
+    {
+      "name": "厚唇裸重唇鱼",
+      "latin": "Gymnodiptychus pachycheilus",
+      "taxonomy": "鲤形目鲤科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "斑重唇鱼",
+      "latin": "Diptychus maculatus",
+      "taxonomy": "鲤形目鲤科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "尖裸鲤",
+      "latin": "Oxygymnocypris stewartii",
+      "taxonomy": "鲤形目鲤科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "大头鲤",
+      "latin": "Cyprinus pellegrini",
+      "taxonomy": "鲤形目鲤科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "小鲤",
+      "latin": "Cyprinus micristius",
+      "taxonomy": "鲤形目鲤科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "抚仙鲤",
+      "latin": "Cyprinus fuxianensis",
+      "taxonomy": "鲤形目鲤科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "岩原鲤",
+      "latin": "Procypris rabaudi",
+      "taxonomy": "鲤形目鲤科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "乌原鲤",
+      "latin": "Procypris merus",
+      "taxonomy": "鲤形目鲤科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "大鳞鲢",
+      "latin": "Hypophthalmichthys harmandi",
+      "taxonomy": "鲤形目鲤科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "红唇薄鳅",
+      "latin": "Leptobotia rubrilabris",
+      "taxonomy": "鲤形目鳅科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黄线薄鳅",
+      "latin": "Leptobotia flavolineata",
+      "taxonomy": "鲤形目鳅科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "长薄鳅",
+      "latin": "Leptobotia elongata",
+      "taxonomy": "鲤形目鳅科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "无眼岭鳅",
+      "latin": "Oreonectes anophthalmus",
+      "taxonomy": "鲤形目条鳅科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "拟鲇高原鳅",
+      "latin": "Triplophysa siluroides",
+      "taxonomy": "鲤形目条鳅科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "湘西盲高原鳅",
+      "latin": "Triplophysa xiangxiensis",
+      "taxonomy": "鲤形目条鳅科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "小头高原鳅",
+      "latin": "Triphophysa minuta",
+      "taxonomy": "鲤形目条鳅科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "厚唇原吸鳅",
+      "latin": "Protomyzon pachychilus",
+      "taxonomy": "鲤形目爬鳅科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "斑鳠",
+      "latin": "Hemibagrus guttatus",
+      "taxonomy": "鲇形目鲿科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "昆明鲇",
+      "latin": "Silurus mento",
+      "taxonomy": "鲇形目鲇科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "长丝𩷶",
+      "latin": "Pangasius sanitwangsei",
+      "taxonomy": "鲇形目𩷶科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "金氏䱀",
+      "latin": "Liobagrus kingi",
+      "taxonomy": "鲇形目钝头鮠科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "长丝黑鮡",
+      "latin": "Gagata dolichonema",
+      "taxonomy": "鲇形目鮡科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "青石爬鮡",
+      "latin": "Euchiloglanis davidi",
+      "taxonomy": "鲇形目鮡科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黑斑原鮡",
+      "latin": "Glyptosternum maculatum",
+      "taxonomy": "鲇形目鮡科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "魾",
+      "latin": "Bagarius bagarius",
+      "taxonomy": "鲇形目鮡科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "红魾",
+      "latin": "Bagarius rutilus",
+      "taxonomy": "鲇形目鮡科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "巨魾",
+      "latin": "Bagarius yarrelli",
+      "taxonomy": "鲇形目鮡科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "细鳞鲑属所有种",
+      "latin": "Brachymystax spp.",
+      "taxonomy": "鲑形目鲑科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": true
+    },
+    {
+      "name": "川陕哲罗鲑",
+      "latin": "Hucho bleekeri",
+      "taxonomy": "鲑形目鲑科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "哲罗鲑",
+      "latin": "Hucho taimen",
+      "taxonomy": "鲑形目鲑科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "石川氏哲罗鲑",
+      "latin": "Hucho ishikawai",
+      "taxonomy": "鲑形目鲑科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "花羔红点鲑",
+      "latin": "Salvelinus malma",
+      "taxonomy": "鲑形目鲑科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "马苏大马哈鱼",
+      "latin": "Oncorhynchus masou",
+      "taxonomy": "鲑形目鲑科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "北鲑",
+      "latin": "Stenodus leucichthys",
+      "taxonomy": "鲑形目鲑科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "北极茴鱼",
+      "latin": "Thymallus arcticus",
+      "taxonomy": "鲑形目鲑科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "下游黑龙江茴鱼",
+      "latin": "Thymallus tugarinae",
+      "taxonomy": "鲑形目鲑科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "鸭绿江茴鱼",
+      "latin": "Thymallus yaluensis",
+      "taxonomy": "鲑形目鲑科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "海马属所有种",
+      "latin": "Hippocampus spp.",
+      "taxonomy": "海龙鱼目海龙鱼科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": true
+    },
+    {
+      "name": "黄唇鱼",
+      "latin": "Bahaba taipingensis",
+      "taxonomy": "鲈形目石首鱼科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "波纹唇鱼",
+      "latin": "Cheilinus undulatus",
+      "taxonomy": "鲈形目隆头鱼科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "松江鲈",
+      "latin": "Trachidermus fasciatus",
+      "taxonomy": "鲉形目杜父鱼科",
+      "level": 2,
+      "notes": "仅限野外种群。原名“松江鲈鱼”",
+      "aliases": [
+        "松江鲈鱼"
+      ],
+      "group": false
+    },
+    {
+      "name": "多鳃孔舌形虫",
+      "latin": "Glossobalanus polybranchioporus",
+      "taxonomy": "柱头虫目殖翼柱头虫科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "三崎柱头虫",
+      "latin": "Balanoglossus misakiensis",
+      "taxonomy": "柱头虫目殖翼柱头虫科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "短殖舌形虫",
+      "latin": "Glossobalanus mortenseni",
+      "taxonomy": "柱头虫目殖翼柱头虫科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "肉质柱头虫",
+      "latin": "Balanoglossus carnosus",
+      "taxonomy": "柱头虫目殖翼柱头虫科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黄殖翼柱头虫",
+      "latin": "Ptychodera flava",
+      "taxonomy": "柱头虫目殖翼柱头虫科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "青岛橡头虫",
+      "latin": "Glandiceps qingdaoensis",
+      "taxonomy": "柱头虫目史氏柱头虫科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黄岛长吻虫",
+      "latin": "Saccoglossus hwangtauensis",
+      "taxonomy": "柱头虫目玉钩虫科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "伟铗𧈢",
+      "latin": "Atlasjapyx atlas",
+      "taxonomy": "双尾目铗𧈢科�",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "丽叶䗛",
+      "latin": "Phyllium pulchrifolium",
+      "taxonomy": "䗛目叶䗛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "中华叶䗛",
+      "latin": "Phyllium sinensis",
+      "taxonomy": "䗛目叶䗛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "泛叶䗛",
+      "latin": "Phyllium celebicum",
+      "taxonomy": "䗛目叶䗛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "翔叶䗛",
+      "latin": "Phyllium westwoodi",
+      "taxonomy": "䗛目叶䗛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "东方叶䗛",
+      "latin": "Phyllium siccifolium",
+      "taxonomy": "䗛目叶䗛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "独龙叶䗛",
+      "latin": "Phyllium drunganum",
+      "taxonomy": "䗛目叶䗛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "同叶䗛",
+      "latin": "Phyllium parum",
+      "taxonomy": "䗛目叶䗛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "滇叶䗛",
+      "latin": "Phyllium yunnanense",
+      "taxonomy": "䗛目叶䗛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "藏叶䗛",
+      "latin": "Phyllium tibetense",
+      "taxonomy": "䗛目叶䗛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "珍叶䗛",
+      "latin": "Phyllium rarum",
+      "taxonomy": "䗛目叶䗛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "扭尾曦春蜓",
+      "latin": "Heliogomphus retroflexus",
+      "taxonomy": "蜻蜓目箭蜓科",
+      "level": 2,
+      "notes": "原名“尖板曦箭蜓”",
+      "aliases": [
+        "尖板曦箭蜓"
+      ],
+      "group": false
+    },
+    {
+      "name": "棘角蛇纹春蜓",
+      "latin": "Ophiogomphus spinicornis",
+      "taxonomy": "蜻蜓目箭蜓科",
+      "level": 2,
+      "notes": "原名“宽纹北箭蜓”",
+      "aliases": [
+        "宽纹北箭蜓"
+      ],
+      "group": false
+    },
+    {
+      "name": "中华缺翅虫",
+      "latin": "Zorotypus sinensis",
+      "taxonomy": "缺翅目缺翅虫科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "墨脱缺翅虫",
+      "latin": "Zorotypus medoensis",
+      "taxonomy": "缺翅目缺翅虫科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "中华蛩蠊",
+      "latin": "Galloisiana sinensis",
+      "taxonomy": "蛩蠊目蛩蠊科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "陈氏西蛩蠊",
+      "latin": "Grylloblattella cheni",
+      "taxonomy": "蛩蠊目蛩蠊科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "中华旌蛉",
+      "latin": "Nemopistha sinica",
+      "taxonomy": "脉翅目旌蛉科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "拉步甲",
+      "latin": "Carabus lafossei",
+      "taxonomy": "鞘翅目步甲科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "细胸大步甲",
+      "latin": "Carabus osawai",
+      "taxonomy": "鞘翅目步甲科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "巫山大步甲",
+      "latin": "Carabus ishizukai",
+      "taxonomy": "鞘翅目步甲科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "库班大步甲",
+      "latin": "Carabus kubani",
+      "taxonomy": "鞘翅目步甲科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "桂北大步甲",
+      "latin": "Carabus guibeicus",
+      "taxonomy": "鞘翅目步甲科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "贞大步甲",
+      "latin": "Carabus penelope",
+      "taxonomy": "鞘翅目步甲科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "蓝鞘大步甲",
+      "latin": "Carabus cyaneogigas",
+      "taxonomy": "鞘翅目步甲科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "滇川大步甲",
+      "latin": "Carabus yunanensis",
+      "taxonomy": "鞘翅目步甲科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "硕步甲",
+      "latin": "Carabus davidi",
+      "taxonomy": "鞘翅目步甲科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "中华两栖甲",
+      "latin": "Amphizoa sinica",
+      "taxonomy": "鞘翅目两栖甲科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "中华长阎甲",
+      "latin": "Syntelia sinica",
+      "taxonomy": "鞘翅目长阎甲科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "大卫长阎甲",
+      "latin": "Syntelia davidis",
+      "taxonomy": "鞘翅目长阎甲科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "玛氏长阎甲",
+      "latin": "Syntelia mazuri",
+      "taxonomy": "鞘翅目长阎甲科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "戴氏棕臂金龟",
+      "latin": "Propomacrus davidi",
+      "taxonomy": "鞘翅目臂金龟科",
+      "level": 2,
+      "notes": "原名“戴褐臂金龟”",
+      "aliases": [
+        "戴褐臂金龟"
+      ],
+      "group": false
+    },
+    {
+      "name": "玛氏棕臂金龟",
+      "latin": "Propomacrus muramotoae",
+      "taxonomy": "鞘翅目臂金龟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "越南臂金龟",
+      "latin": "Cheirotonus battareli",
+      "taxonomy": "鞘翅目臂金龟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "福氏彩臂金龟",
+      "latin": "Cheirotonus fujiokai",
+      "taxonomy": "鞘翅目臂金龟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "格彩臂金龟",
+      "latin": "Cheirotonus gestroi",
+      "taxonomy": "鞘翅目臂金龟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "台湾长臂金龟",
+      "latin": "Cheirotonus formosanus",
+      "taxonomy": "鞘翅目臂金龟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "阳彩臂金龟",
+      "latin": "Cheirotonus jansoni",
+      "taxonomy": "鞘翅目臂金龟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "印度长臂金龟",
+      "latin": "Cheirotonus macleayii",
+      "taxonomy": "鞘翅目臂金龟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "昭沼氏长臂金龟",
+      "latin": "Cheirotonus terunumai",
+      "taxonomy": "鞘翅目臂金龟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "艾氏泽蜣螂",
+      "latin": "Scarabaeus erichsoni",
+      "taxonomy": "鞘翅目金龟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "拜氏蜣螂",
+      "latin": "Scarabaeus babori",
+      "taxonomy": "鞘翅目金龟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "悍马巨蜣螂",
+      "latin": "Heliocopris bucephalus",
+      "taxonomy": "鞘翅目金龟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "上帝巨蜣螂",
+      "latin": "Heliocopris dominus",
+      "taxonomy": "鞘翅目金龟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "迈达斯巨蜣螂",
+      "latin": "Heliocopris midas",
+      "taxonomy": "鞘翅目金龟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "戴叉犀金龟",
+      "latin": "Trypoxylus davidis",
+      "taxonomy": "鞘翅目犀金龟科",
+      "level": 2,
+      "notes": "原名“叉犀金龟”",
+      "aliases": [
+        "叉犀金龟"
+      ],
+      "group": false
+    },
+    {
+      "name": "粗尤犀金龟",
+      "latin": "Eupatorus hardwickii",
+      "taxonomy": "鞘翅目犀金龟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "细角尤犀金龟",
+      "latin": "Eupatorus gracilicornis",
+      "taxonomy": "鞘翅目犀金龟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "胫晓扁犀金龟",
+      "latin": "Eophileurus tetraspermexitus",
+      "taxonomy": "鞘翅目犀金龟科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "安达刀锹甲",
+      "latin": "Dorcus antaeus",
+      "taxonomy": "鞘翅目锹甲科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "巨叉深山锹甲",
+      "latin": "Lucanus hermani",
+      "taxonomy": "鞘翅目锹甲科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "喙凤蝶",
+      "latin": "Teinopalpus imperialism",
+      "taxonomy": "鳞翅目凤蝶科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "金斑喙凤蝶",
+      "latin": "Teinopalpus aureus",
+      "taxonomy": "鳞翅目凤蝶科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "裳凤蝶",
+      "latin": "Troides helena",
+      "taxonomy": "鳞翅目凤蝶科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "金裳凤蝶",
+      "latin": "Troides aeacus",
+      "taxonomy": "鳞翅目凤蝶科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "荧光裳凤蝶",
+      "latin": "Troides magellanus",
+      "taxonomy": "鳞翅目凤蝶科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "鸟翼裳凤蝶",
+      "latin": "Troides amphrysus",
+      "taxonomy": "鳞翅目凤蝶科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "珂裳凤蝶",
+      "latin": "Troides criton",
+      "taxonomy": "鳞翅目凤蝶科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "楔纹裳凤蝶",
+      "latin": "Troides cuneifera",
+      "taxonomy": "鳞翅目凤蝶科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "小斑裳凤蝶",
+      "latin": "Troides haliphron",
+      "taxonomy": "鳞翅目凤蝶科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "多尾凤蝶",
+      "latin": "Bhutanitis lidderdalii",
+      "taxonomy": "鳞翅目凤蝶科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "不丹尾凤蝶",
+      "latin": "Bhutanitis ludlowi",
+      "taxonomy": "鳞翅目凤蝶科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "双尾凤蝶",
+      "latin": "Bhutanitis mansfieldi",
+      "taxonomy": "鳞翅目凤蝶科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "玄裳尾凤蝶",
+      "latin": "Bhutanitis nigrilima",
+      "taxonomy": "鳞翅目凤蝶科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "三尾凤蝶",
+      "latin": "Bhutanitis thaidina",
+      "taxonomy": "鳞翅目凤蝶科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "玉龙尾凤蝶",
+      "latin": "Bhutanitis yulongensisn",
+      "taxonomy": "鳞翅目凤蝶科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "丽斑尾凤蝶",
+      "latin": "Bhutanitis pulchristriata",
+      "taxonomy": "鳞翅目凤蝶科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "锤尾凤蝶",
+      "latin": "Losaria coon",
+      "taxonomy": "鳞翅目凤蝶科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "中华虎凤蝶",
+      "latin": "Luehdorfia chinensis",
+      "taxonomy": "鳞翅目凤蝶科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "最美紫蛱蝶",
+      "latin": "Sasakia pulcherrima",
+      "taxonomy": "鳞翅目蛱蝶科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "黑紫蛱蝶",
+      "latin": "Sasakia funebris",
+      "taxonomy": "鳞翅目蛱蝶科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "阿波罗绢蝶",
+      "latin": "Parnassius apollo",
+      "taxonomy": "鳞翅目绢蝶科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "君主绢蝶",
+      "latin": "Parnassius imperator",
+      "taxonomy": "鳞翅目绢蝶科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "大斑霾灰蝶",
+      "latin": "Maculinea arionides",
+      "taxonomy": "鳞翅目灰蝶科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "秀山白灰蝶",
+      "latin": "Phengaris xiushani",
+      "taxonomy": "鳞翅目灰蝶科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "海南塞勒蛛",
+      "latin": "Cyriopagopus hainanus",
+      "taxonomy": "蜘蛛目捕鸟蛛科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "中国鲎",
+      "latin": "Tachypleus tridentatus",
+      "taxonomy": "剑尾目鲎科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "圆尾蝎鲎",
+      "latin": "Carcinoscorpius rotundicauda",
+      "taxonomy": "剑尾目鲎科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "锦绣龙虾",
+      "latin": "Panulirus ornatus",
+      "taxonomy": "十足目龙虾科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "大珠母贝",
+      "latin": "Pinctada maxima",
+      "taxonomy": "珍珠贝目珍珠贝科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "大砗磲",
+      "latin": "Tridacna gigas",
+      "taxonomy": "帘蛤目砗磲科",
+      "level": 1,
+      "notes": "原名“库氏砗磲”",
+      "aliases": [
+        "库氏砗磲"
+      ],
+      "group": false
+    },
+    {
+      "name": "无鳞砗磲",
+      "latin": "Tridacna derasa",
+      "taxonomy": "帘蛤目砗磲科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "鳞砗磲",
+      "latin": "Tridacna squamosa",
+      "taxonomy": "帘蛤目砗磲科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "长砗磲",
+      "latin": "Tridacna maxima",
+      "taxonomy": "帘蛤目砗磲科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "番红砗磲",
+      "latin": "Tridacna crocea",
+      "taxonomy": "帘蛤目砗磲科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "砗蚝",
+      "latin": "Hippopus hippopus",
+      "taxonomy": "帘蛤目砗磲科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "珠母珍珠蚌",
+      "latin": "Margaritiana dahurica",
+      "taxonomy": "蚌目珍珠蚌科",
+      "level": 2,
+      "notes": "仅限野外种群",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "佛耳丽蚌",
+      "latin": "Lamprotula mansuyi",
+      "taxonomy": "蚌目蚌科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "绢丝丽蚌",
+      "latin": "Lamprotula fibrosa",
+      "taxonomy": "蚌目蚌科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "背瘤丽蚌",
+      "latin": "Lamprotula leai",
+      "taxonomy": "蚌目蚌科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "多瘤丽蚌",
+      "latin": "Lamprotula polysticta",
+      "taxonomy": "蚌目蚌科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "刻裂丽蚌",
+      "latin": "Lamprotula scripta",
+      "taxonomy": "蚌目蚌科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "中国淡水蛏",
+      "latin": "Novaculina chinensis",
+      "taxonomy": "蚌目截蛏科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "龙骨蛏蚌",
+      "latin": "Solenaia carinatus",
+      "taxonomy": "蚌目截蛏科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "鹦鹉螺",
+      "latin": "Nautilus pompilius",
+      "taxonomy": "鹦鹉螺目鹦鹉螺科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "螺蛳",
+      "latin": "Margarya melanioides",
+      "taxonomy": "鹦鹉螺目田螺科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "夜光蝾螺",
+      "latin": "Turbo marmoratus",
+      "taxonomy": "鹦鹉螺目蝾螺科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "虎斑宝贝",
+      "latin": "Cypraea tigris",
+      "taxonomy": "鹦鹉螺目宝贝科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "唐冠螺",
+      "latin": "Cassis cornuta",
+      "taxonomy": "鹦鹉螺目冠螺科",
+      "level": 2,
+      "notes": "原名“冠螺”",
+      "aliases": [
+        "冠螺"
+      ],
+      "group": false
+    },
+    {
+      "name": "法螺",
+      "latin": "Charonia tritonis",
+      "taxonomy": "鹦鹉螺目法螺科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "角珊瑚目所有种",
+      "latin": "ANTIPATHARIA spp.",
+      "taxonomy": "角珊瑚目",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": true
+    },
+    {
+      "name": "石珊瑚目所有种",
+      "latin": "SCLERACTINIA spp.",
+      "taxonomy": "石珊瑚目",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": true
+    },
+    {
+      "name": "苍珊瑚科所有种",
+      "latin": "Helioporidae spp.",
+      "taxonomy": "苍珊瑚目苍珊瑚科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": true
+    },
+    {
+      "name": "笙珊瑚",
+      "latin": "Tubipora musica",
+      "taxonomy": "软珊瑚目笙珊瑚科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "红珊瑚科所有种",
+      "latin": "Coralliidae spp.",
+      "taxonomy": "软珊瑚目红珊瑚科",
+      "level": 1,
+      "notes": "",
+      "aliases": [],
+      "group": true
+    },
+    {
+      "name": "粗糙竹节柳珊瑚",
+      "latin": "Isis hippuris",
+      "taxonomy": "软珊瑚目竹节柳珊瑚科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "细枝竹节柳珊瑚",
+      "latin": "Isis minorbrachyblasta",
+      "taxonomy": "软珊瑚目竹节柳珊瑚科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "网枝竹节柳珊瑚",
+      "latin": "Isis reticulata",
+      "taxonomy": "软珊瑚目竹节柳珊瑚科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "分叉多孔螅",
+      "latin": "Millepora dichotoma",
+      "taxonomy": "花裸螅目多孔螅科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "节块多孔螅",
+      "latin": "Millepora exaesa",
+      "taxonomy": "花裸螅目多孔螅科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "窝形多孔螅",
+      "latin": "Millepora  foveolata",
+      "taxonomy": "花裸螅目多孔螅科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "错综多孔螅",
+      "latin": "Millepora intricata",
+      "taxonomy": "花裸螅目多孔螅科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "阔叶多孔螅",
+      "latin": "Millepora latifolia",
+      "taxonomy": "花裸螅目多孔螅科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "扁叶多孔螅",
+      "latin": "Millepora platyphylla",
+      "taxonomy": "花裸螅目多孔螅科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "娇嫩多孔螅",
+      "latin": "Millepora tenera",
+      "taxonomy": "花裸螅目多孔螅科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "无序双孔螅",
+      "latin": "Distichopora irregularis",
+      "taxonomy": "花裸螅目柱星螅科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "紫色双孔螅",
+      "latin": "Distichopora violacea",
+      "taxonomy": "花裸螅目柱星螅科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "佳丽刺柱螅",
+      "latin": "Errina dabneyi",
+      "taxonomy": "花裸螅目柱星螅科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "扇形柱星螅",
+      "latin": "Stylaster flabelliformis",
+      "taxonomy": "花裸螅目柱星螅科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "细巧柱星螅",
+      "latin": "Stylaster gracilis",
+      "taxonomy": "花裸螅目柱星螅科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "佳丽柱星螅",
+      "latin": "Stylaster pulcher",
+      "taxonomy": "花裸螅目柱星螅科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "艳红柱星螅",
+      "latin": "Stylaster sanguineus",
+      "taxonomy": "花裸螅目柱星螅科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    },
+    {
+      "name": "粗糙柱星螅",
+      "latin": "Stylaster scabiosus",
+      "taxonomy": "花裸螅目柱星螅科",
+      "level": 2,
+      "notes": "",
+      "aliases": [],
+      "group": false
+    }
+  ],
+  "prohibited_stop_breeding": [
+    "竹鼠",
+    "果子狸",
+    "豪猪",
+    "王锦蛇",
+    "草兔",
+    "东北兔",
+    "蒙古兔",
+    "豆雁",
+    "灰雁",
+    "石鸡",
+    "蓝胸鹑",
+    "山斑鸠",
+    "灰斑鸠",
+    "斑头雁",
+    "鸿雁",
+    "斑嘴鸭",
+    "赤麂",
+    "小麂",
+    "狍",
+    "苍鹭",
+    "夜鹭",
+    "赤麻鸭",
+    "翘鼻麻鸭",
+    "针尾鸭",
+    "绿翅鸭",
+    "花脸鸭",
+    "罗纹鸭",
+    "赤膀鸭",
+    "赤颈鸭",
+    "白眉鸭",
+    "赤嘴潜鸭",
+    "红头潜鸭",
+    "白眼潜鸭",
+    "斑背潜鸭",
+    "灰胸竹鸡",
+    "黑水鸡",
+    "白骨顶",
+    "寒露林蛙",
+    "赤链蛇",
+    "赤峰锦蛇",
+    "双斑锦蛇",
+    "金环蛇",
+    "短尾蝮",
+    "竹叶青蛇",
+    "白腹巨鼠"
+  ],
+  "prohibited_nonfood_only": [
+    "刺猬",
+    "猪獾",
+    "狗獾",
+    "豚鼠",
+    "海狸鼠",
+    "蓝孔雀",
+    "中华蟾蜍",
+    "黑眶蟾蜍",
+    "齿缘龟",
+    "锯缘摄龟",
+    "缅甸陆龟",
+    "黑眉锦蛇",
+    "眼镜王蛇",
+    "乌梢蛇",
+    "银环蛇",
+    "尖吻蝮",
+    "灰鼠蛇",
+    "滑鼠蛇",
+    "眼镜蛇"
+  ],
+  "prohibited_source": "https://zrzyhghj.xuchang.gov.cn/zcfg/005003/20201016/f59726e8-e517-4ed6-b855-7d13c02794c0.html"
+}

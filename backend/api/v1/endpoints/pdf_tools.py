@@ -22,8 +22,6 @@ logger = logging.getLogger(__name__)
 
 _CONVERSION_SEMAPHORE = asyncio.Semaphore(settings.max_conversion_concurrency)
 
-logger = logging.getLogger(__name__)
-
 router = APIRouter(
     prefix="/api/v1/pdf",
     tags=["PDF工具"],
@@ -85,6 +83,7 @@ async def convert_pdf(
         with open(upload_path, "wb") as f:
             f.write(content)
     except Exception as e:
+        logger.exception("Unable to save PDF conversion upload")
         shutil.rmtree(upload_tmpdir, ignore_errors=True)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
@@ -105,6 +104,7 @@ async def convert_pdf(
     except ValueError as e:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(e)) from e
     except Exception as e:
+        logger.exception("PDF conversion failed (source_type=%s)", suffix)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="内部处理失败",

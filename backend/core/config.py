@@ -9,10 +9,16 @@ class Settings(BaseSettings):
     db_name: str = "todo_app"
     deepseek_api_key: str = ""
     deepseek_api_url: str = "https://api.deepseek.com/chat/completions"
+    menu_recognition_model: str = "deepseek-flash"
+    reception_ai_review_model: str = "deepseek-flash"
+    reception_ai_timeout: int = 120
+    reception_ai_max_input_chars: int = 180000
+    reception_ai_concurrency: int = 2
     app_env: Literal["development", "test", "production"] = "development"
     app_host: str = "0.0.0.0"
     app_port: int = 8000
     debug: bool = False
+    log_dir: str = "logs"
     allowed_origins: str = "http://localhost:5173"
     allowed_hosts: str = "localhost,127.0.0.1"
     enable_api_docs: bool = False

@@ -265,7 +265,6 @@ body {
 }
 
 .task-item.completed .task-text {
-  text-decoration: line-through;
   color: var(--gray-400);
 }
 
@@ -540,6 +539,15 @@ body {
   margin-top: 2px;
 }
 
+.task-started-at--assignee {
+  display: inline-flex;
+  align-items: center;
+  font-size: 12px;
+  line-height: 1.6;
+  margin-top: 0;
+  margin-left: 4px;
+}
+
 /* ===== Progress Log List ===== */
 .progress-log-list {
   display: flex;
@@ -549,14 +557,19 @@ body {
 }
 
 .progress-log-toggle {
-  align-self: center;
-  width: 38px;
-  height: 30px;
-  margin: 4px auto 0;
-  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-height: 28px;
+  margin: 4px 0 0;
+  padding: 3px 8px;
   border: 0;
   border-radius: 6px;
-  color: var(--gray-400);
+  color: var(--primary-600);
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
   background: transparent;
   cursor: pointer;
   transition: color .15s ease, background .15s ease;
@@ -640,18 +653,81 @@ body {
   width: 22px;
   height: 22px;
   flex-shrink: 0;
-  background: transparent;
-  border: none;
+  background: var(--primary-50);
+  border: 1px solid var(--primary-200);
   border-radius: var(--radius-sm);
-  color: var(--gray-300);
+  color: var(--primary-600);
   cursor: pointer;
-  opacity: 0;
+  opacity: 1;
   transition: var(--transition-fast);
   padding: 0;
 }
 
 .progress-log-item:hover .progress-edit-btn {
+  border-color: var(--primary-400);
+}
+
+.progress-log-child {
+  margin-left: 24px;
+  border-left-color: #93c5fd;
+  background: #eff6ff;
+}
+
+.progress-log-item.is-completed {
   opacity: 1;
+  border-left-color: #86efac;
+  background: #f0fdf4;
+}
+
+.progress-log-item.is-reminded {
+  border: 1px solid var(--danger-500, #ef4444);
+  border-left: 4px solid var(--danger-500, #ef4444);
+  background: var(--danger-50, #fef2f2);
+}
+
+.completed-progress-section { margin-top: 8px; }
+.completed-progress-list { margin-top: 4px; }
+.progress-text-btn {
+  flex-shrink: 0;
+  padding: 2px 5px;
+  border: 1px solid var(--primary-200);
+  border-radius: 4px;
+  background: #fff;
+  color: var(--primary-600);
+  cursor: pointer;
+  font-size: 11px;
+}
+.progress-text-btn.complete { color: #198754; border-color: #9dd4b5; }
+.progress-text-btn.reminder { color: var(--danger-600, #dc2626); border-color: #fca5a5; }
+.progress-text-btn.delete {
+  color: var(--danger-500, #ef4444);
+  border-color: #fecaca;
+  opacity: 0.45;
+  transition: opacity var(--transition-fast);
+}
+.progress-text-btn.delete:hover,
+.progress-text-btn.delete:focus-visible {
+  opacity: 1;
+}
+.progress-text-btn.progress-muted-action {
+  opacity: 0.45;
+  transition: opacity var(--transition-fast);
+}
+.progress-text-btn.progress-muted-action:hover:not(:disabled),
+.progress-text-btn.progress-muted-action:focus-visible:not(:disabled) {
+  opacity: 1;
+}
+.progress-text-btn.complete.progress-muted-action {
+  opacity: 1;
+  color: #83b899;
+  border-color: #c6decf;
+  background: #fbfefc;
+}
+.progress-text-btn.complete.progress-muted-action:hover:not(:disabled),
+.progress-text-btn.complete.progress-muted-action:focus-visible:not(:disabled) {
+  color: #198754;
+  border-color: #9dd4b5;
+  background: #fff;
 }
 
 .progress-edit-btn:hover {
@@ -666,6 +742,13 @@ body {
   gap: 4px;
   margin-top: 6px;
   width: 100%;
+}
+
+/* 添加子日志时，表单通过 Teleport 插入到对应主日志的下方。 */
+.progress-child-form-target:not(:empty) {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px dashed var(--primary-200);
 }
 
 .progress-plus-btn {
@@ -854,7 +937,15 @@ body {
   cursor: grab;
 }
 
+.attachment-badge--sortable {
+  cursor: grab;
+}
+
 .attachment-badge--edit:active {
+  cursor: grabbing;
+}
+
+.attachment-badge--sortable:active {
   cursor: grabbing;
 }
 
@@ -1556,6 +1647,48 @@ body {
   align-items: baseline;
   gap: 4px;
   flex-wrap: nowrap;
+  /* Keep title actions clickable when the weekly drag handle is present. */
+  position: relative;
+  z-index: 2;
+}
+
+.task-minimize-btn {
+  position: relative;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  color: var(--gray-500);
+  background: transparent;
+  cursor: pointer;
+  flex: 0 0 auto;
+  pointer-events: auto;
+  touch-action: manipulation;
+}
+
+/* 进行中任务中，负责人行从展开按钮右边缘开始。 */
+.task-assignees--minimize-aligned {
+  padding-left: 37px;
+}
+
+.task-minimize-btn:hover,
+.task-minimize-btn:focus-visible {
+  color: var(--primary-600);
+  background: var(--primary-50);
+  outline: none;
+}
+
+.task-minimize-btn svg {
+  transition: transform var(--transition-fast);
+}
+
+.task-minimize-btn svg.expanded {
+  transform: rotate(180deg);
 }
 
 /* ===== Task Number ===== */
@@ -1594,6 +1727,8 @@ body {
 
 .return-btn {
   flex-shrink: 0;
+  /* 右侧预留拖拽手柄空间，避免与待办排序操作重叠。 */
+  margin-right: 72px;
   padding: 3px 11px;
   border: 1px solid var(--amber-300, #fcd34d);
   border-radius: 999px;
@@ -1982,23 +2117,35 @@ body {
 /* ===== Drag & Drop ===== */
 .drag-handle {
   position: absolute;
-  top: 6px;
-  right: 8px;
+  top: 10px;
+  right: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 60px;
-  height: 60px;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent;
   color: var(--gray-300);
   cursor: grab;
   border-radius: var(--radius-sm);
   transition: color var(--transition-fast), background var(--transition-fast);
-  z-index: 1;
+  z-index: 3;
+  user-select: none;
+  touch-action: none;
 }
 
 .drag-handle:hover {
   color: var(--gray-600);
   background: var(--gray-100);
+}
+
+.drag-handle svg {
+  pointer-events: none;
+  display: block;
+  width: 32px;
+  height: 32px;
 }
 
 .task-item.dragging {
@@ -2176,6 +2323,42 @@ body {
   padding: 40px;
   color: var(--gray-400);
   font-size: 14px;
+}
+
+/* ===== AI Input Preview ===== */
+.ai-input-area {
+  margin-top: 20px;
+  border: 1px solid var(--primary-200);
+  border-radius: var(--radius-md);
+  padding: 16px;
+  background: var(--primary-50);
+}
+
+.ai-input-hint {
+  margin-bottom: 12px;
+  color: var(--primary-700);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.ai-input-text {
+  max-height: 520px;
+  overflow: auto;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-sm);
+  background: white;
+  color: var(--gray-700);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 13px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.ai-input-area .summary-actions {
+  margin-top: 14px;
 }
 
 /* ===== AI Prompt Settings ===== */

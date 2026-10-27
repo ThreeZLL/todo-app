@@ -1,12 +1,26 @@
 <script setup lang="ts">
-import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { ref, computed, onMounted, onUnmounted, defineAsyncComponent, watch } from 'vue'
+import { onBeforeRouteUpdate, useRoute, useRouter } from 'vue-router'
+import { pageForRouteName, pageRoutes, type PageName } from '@/router/pageRoutes'
+import { addWorkspaceTab, nextTabAfterClose, restoreWorkspaceTabs } from '@/utils/workspaceTabs'
+import WorkspaceTabs from '@/components/WorkspaceTabs.vue'
 import { useTodoStore } from '@/stores/todo'
 import { useAuthStore } from '@/stores/auth'
 import { usePermissionStore } from '@/stores/permission'
 import { changePassword } from '@/api/auth'
 import TaskList from '@/components/TaskList.vue'
+import TaskSearch from '@/components/TaskSearch.vue'
+import type { TaskSearchHit } from '@/utils/taskSearch'
 import WeeklyPanel from '@/components/WeeklyPanel.vue'
+import PersonalPlanView from '@/views/PersonalPlanView.vue'
+import MemoView from '@/views/MemoView.vue'
+const ResearchPlansView = defineAsyncComponent(() => import('@/views/ResearchPlansView.vue'))
+const researchPlansView = ref<{ canLeave: () => boolean } | null>(null)
+const QuestionBankView = defineAsyncComponent(() => import('@/views/QuestionBankDatabaseView.vue'))
+const ExpenseMenusView = defineAsyncComponent(() => import('@/views/ExpenseMenusView.vue'))
+const expenseMenusView = ref<{ canLeave: () => boolean } | null>(null)
+const ReceptionsView = defineAsyncComponent(() => import('@/views/ReceptionsView.vue'))
+const receptionsView = ref<{ canLeave: () => boolean } | null>(null)
 import PdfConverter from '@/components/PdfConverter.vue'
 import WordCompare from '@/components/WordCompare.vue'
 import ExcelCompare from '@/components/ExcelCompare.vue'
@@ -15,6 +29,7 @@ import DigitalProjects from '@/components/DigitalProjects.vue'
 import DigitalProjectOutcomes from '@/components/DigitalProjectOutcomes.vue'
 import ProjectStatistics from '@/components/ProjectStatistics.vue'
 import PythonLearning from '@/components/PythonLearning.vue'
+import PythonFocus from '@/components/PythonFocus.vue'
 import UserManagementView from '@/views/UserManagementView.vue'
 import OrgManagementView from '@/views/OrgManagementView.vue'
 import RoleManagementView from '@/views/RoleManagementView.vue'
@@ -22,7 +37,7 @@ import DataDictionaryView from '@/views/DataDictionaryView.vue'
 import type { FilterType } from '@/types/todo'
 
 /** 渚ц竟鏍忛〉闈㈢被鍨?*/
-type PageType = 'python-learning' | 'todo' | 'weekly' | 'digital-projects' | 'digital-project-statistics' | 'digital-project-outcomes' | 'pdf' | 'pdf-to-word' | 'word-compare' | 'excel-compare' | 'quick-links' | 'user-management' | 'org-management' | 'role-management' | 'data-dictionary'
+type PageType = PageName
 
 const store = useTodoStore()
 const router = useRouter()
@@ -30,17 +45,40 @@ const route = useRoute()
 const authStore = useAuthStore()
 const permStore = usePermissionStore()
 const taskInput = ref('')
+const showAdvancedFilters = ref(false)
+const advancedFilterCount = computed(() => {
+  const filters = store.advancedFilters
+  return [filters.creatorId !== null, filters.assigneeId !== null, filters.orgId !== null,
+    filters.workTypeId !== 'all', Boolean(filters.startDate), Boolean(filters.endDate)].filter(Boolean).length
+})
 const selectedWorkTypeId = ref<number | null>(null)
 
+const taskList = ref<InstanceType<typeof TaskList> | null>(null)
+const searchDrawerOpen = ref(false)
 const taskSearchPlaceholder = computed(() => {
   if (store.currentFilter === 'active') return '搜索进行中任务...'
   if (store.currentFilter === 'completed') return '搜索已完成任务...'
   return '按编号、任务或创建人搜索'
 })
-
 function clearTaskKeyword(): void {
   store.advancedFilters.keyword = ''
   store.setPage(1)
+}
+
+function locateSearchResult(hit: TaskSearchHit): void {
+  void taskList.value?.revealSearchResult(hit)
+}
+
+function previewSearchResult(hit: TaskSearchHit): void {
+  if (hit.attachment && hit.logId !== null) {
+    taskList.value?.openPreview(hit.taskId, hit.logId, hit.attachment.id, hit.attachment.file_name, hit.attachment.file_type)
+  }
+}
+
+function downloadSearchResult(hit: TaskSearchHit): void {
+  if (hit.attachment && hit.logId !== null) {
+    void taskList.value?.downloadAttachment(hit.taskId, hit.logId, hit.attachment.id, hit.attachment.file_name)
+  }
 }
 
 /** 瀹夊叏鎻愬彇閿欒娑堟伅锛岄伩鍏?[object Object] */
@@ -53,8 +91,13 @@ function errMsg(e: unknown): string {
 /** 鑿滃崟鏉冮檺鎺у埗 */
 const canViewTodo = computed(() => permStore.hasPermission('todo:view'))
 const canViewWeekly = computed(() => permStore.hasPermission('weekly:view'))
+const canViewPersonalPlan = computed(() => permStore.hasPermission('personal_plan:view'))
+const canViewMemo = computed(() => permStore.hasPermission('memo:view'))
+const canViewExpenseMenus = computed(() => permStore.hasPermission('expense_menu:view'))
+const canViewReceptions = computed(() => permStore.hasPermission('reception:view'))
 const canViewPdf = computed(() => permStore.hasPermission('pdf:view'))
 const canViewDigitalProjects = computed(() => permStore.hasPermission('digital_project:view'))
+const canViewResearchPlans = computed(() => permStore.hasPermission('research_plan:view'))
 const canViewDigitalProjectOutcomes = computed(() => permStore.hasPermission('digital_project_outcome:view'))
 const canViewDigitalProjectStatistics = computed(() => permStore.hasPermission('digital_project:view'))
 const canManageUser = computed(() => permStore.hasPermission('user:manage'))
@@ -64,16 +107,30 @@ const canManageDictionary = computed(() => permStore.hasPermission('dictionary:m
 const canAdjustWorkType = computed(() => permStore.isAdmin || permStore.hasPermission('todo:view_dept'))
 const canViewPythonLearning = computed(() => permStore.hasPermission('python_learning:view'))
 const showLearningMenu = computed(() => canViewPythonLearning.value)
-const showTodoMenu = computed(() => canViewTodo.value || canViewWeekly.value)
-const showDigitalMenu = computed(() => canViewDigitalProjects.value || canViewDigitalProjectStatistics.value || canViewDigitalProjectOutcomes.value)
-const showToolsMenu = computed(() => canViewPdf.value)
+const showTodoMenu = computed(() => canViewTodo.value || canViewMemo.value || canViewPersonalPlan.value || canViewWeekly.value)
+const showDigitalMenu = computed(() => canViewResearchPlans.value || canViewDigitalProjects.value || canViewDigitalProjectStatistics.value || canViewDigitalProjectOutcomes.value)
+const showToolsMenu = computed(() => canViewPdf.value || canViewExpenseMenus.value || canViewReceptions.value)
 const showSystemMenu = computed(() => canManageUser.value || canManageOrg.value || canManageRole.value || canManageDictionary.value)
 
 // 褰撳墠婵€娲婚〉闈?
-const activePage = ref<PageType>(route.name === 'python-learning' ? 'python-learning' : 'todo')
+const activePage = computed<PageType>(() => pageForRouteName(route.name))
+
+/** Keep the task-list subfilter while loading the weekly page on direct navigation. */
+watch(activePage, (page) => {
+  if (page === 'weekly') void store.loadWeeklyReport()
+}, { immediate: true })
+
+/** Also guard browser Back/Forward when an editor has unsaved changes. */
+onBeforeRouteUpdate((to) => {
+  if (pageForRouteName(to.name) === activePage.value) return true
+  if (activePage.value === 'research-plans' && researchPlansView.value && !researchPlansView.value.canLeave()) return false
+  if (activePage.value === 'receptions' && receptionsView.value && !receptionsView.value.canLeave()) return false
+  if (activePage.value === 'expense-menus' && expenseMenusView.value && !expenseMenusView.value.canLeave()) return false
+  return true
+})
 
 // 灞曞紑鐨勭埗鑿滃崟
-const expandedMenus = ref<Set<string>>(new Set(['learning', 'todo', 'digital', 'tools', 'system']))
+const expandedMenus = ref<Set<string>>(new Set(['todo']))
 
 // 涓嬫媺鑿滃崟鐘舵€?
 const showDropdown = ref(false)
@@ -88,10 +145,16 @@ const passwordError = ref('')
 const passwordSuccess = ref('')
 
 /** 褰撳墠椤甸潰鏍囬锛堥《鏍忓姩鎬佹樉绀猴級 */
-const pageTitle = computed<string>(() => {
-  const titles: Record<PageType, string> = {
+const pageTitles: Record<PageType, string> = {
+    'research-plans': '研发投入计划',
+    'question-bank': '学习题库',
+    'expense-menus': '菜单识别',
+    'receptions': '业务招待报销审核',
     'python-learning': 'Python 学习',
+    'python-focus': 'Python 专注',
     'todo': '待办事项',
+    'memo': '备忘录',
+    'personal-plan': '计划中心',
     'weekly': '周报',
     'digital-projects': '项目建设情况',
     'digital-project-statistics': '项目统计分析',
@@ -106,8 +169,9 @@ const pageTitle = computed<string>(() => {
     'role-management': '角色管理',
     'data-dictionary': '数据字典',
   }
-  return titles[activePage.value]
-})
+const pageTitle = computed(() => pageTitles[activePage.value])
+
+watch(pageTitle, title => { document.title = `${title} - 待办系统` }, { immediate: true })
 
 /** 鍒囨崲鐖惰彍鍗曞睍寮€/鎶樺彔 */
 function toggleMenu(key: string): void {
@@ -118,31 +182,46 @@ function toggleMenu(key: string): void {
   }
 }
 
-/** 閫夋嫨瀛愯彍鍗曢〉闈?*/
-function selectPage(page: PageType): void {
-  activePage.value = page
-  if (page === 'python-learning') {
-    if (route.name !== 'python-learning') router.push({ name: 'python-learning' })
-    store.setFilter('all')
-  } else if (page === 'todo') {
-    if (route.name !== 'home') router.push({ name: 'home' })
-    store.setFilter('all')
-  } else if (page === 'weekly') {
-    store.setFilter('weekly')
-    store.loadWeeklyReport()
-  } else if (page === 'digital-projects' || page === 'digital-project-statistics' || page === 'digital-project-outcomes') {
-    return
-  } else if (page === 'pdf') {
-    store.setFilter('pdf')
-  } else if (page === 'pdf-to-word') {
-    store.setFilter('pdf-to-word')
-  } else if (page === 'word-compare') {
-    store.setFilter('word-compare')
-  } else if (page === 'excel-compare') {
-    store.setFilter('excel-compare')
-  } else if (page === 'quick-links') {
-    store.setFilter('quick-links')
+const tabsStorageKey = `todo.workspaceTabs.${authStore.user?.id ?? 'current'}`
+function canOpenPage(page: PageType): boolean {
+  const definition = pageRoutes.find(route => route.page === page)
+  return !!definition && (!definition.permission || permStore.hasPermission(definition.permission)) &&
+    (!('permissionsAny' in definition) || permStore.hasAnyPermission([...definition.permissionsAny]))
+}
+function readTabs(): string | null {
+  try { return sessionStorage.getItem(tabsStorageKey) } catch { return null }
+}
+const openTabs = ref<PageType[]>(restoreWorkspaceTabs(readTabs(), activePage.value, canOpenPage))
+watch(openTabs, tabs => {
+  try { sessionStorage.setItem(tabsStorageKey, JSON.stringify(tabs)) } catch { /* Session storage may be unavailable. */ }
+}, { deep: true })
+watch(activePage, page => { openTabs.value = addWorkspaceTab(openTabs.value, page) })
+
+function pageHref(page: PageType): string {
+  return router.resolve({ name: page === 'todo' ? 'home' : page }).href
+}
+
+function activatePage(page: PageType): void {
+  if (page !== activePage.value) void router.push(pageHref(page))
+}
+
+/** Menu clicks activate an existing internal tab; modifier clicks retain normal link behavior. */
+function openMenuPage(event: MouseEvent, page: PageType): void {
+  if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+  event.preventDefault()
+  activatePage(page)
+}
+
+async function closePageTab(page: PageType): Promise<void> {
+  if (page === 'todo' || openTabs.value.length < 2) return
+  if (page === activePage.value) {
+    const next = nextTabAfterClose(openTabs.value, page)
+    if (!next) return
+    await router.push(pageHref(next))
+    // A navigation guard may cancel the close when an editor has unsaved work.
+    if (activePage.value !== next) return
   }
+  openTabs.value = openTabs.value.filter(item => item !== page)
 }
 
 /** 鍒囨崲浠诲姟瀛愮瓫閫夛紙寰呭疄鏂?杩涜涓?宸插畬鎴愶級 */
@@ -257,11 +336,13 @@ onUnmounted(() => {
         <div v-if="showLearningMenu" class="menu-group">
           <div class="menu-parent" @click="toggleMenu('learning')">
             <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
-            <span>Python 学习</span>
+            <span>学习</span>
             <svg class="menu-arrow" :class="{ expanded: expandedMenus.has('learning') }" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
           </div>
           <div v-if="expandedMenus.has('learning')" class="menu-children">
-            <button class="menu-child" :class="{ active: activePage === 'python-learning' }" @click="selectPage('python-learning')">Python 闯关</button>
+            <a class="menu-child" :class="{ active: activePage === 'python-learning' }" :href="pageHref('python-learning')" @click="openMenuPage($event, 'python-learning')">Python 闯关</a>
+            <a class="menu-child" :class="{ active: activePage === 'python-focus' }" :href="pageHref('python-focus')" @click="openMenuPage($event, 'python-focus')">Python 专注</a>
+            <a v-if="canViewPythonLearning" class="menu-child" :class="{ active: activePage === 'question-bank' }" :href="pageHref('question-bank')" @click="openMenuPage($event, 'question-bank')">学习题库</a>
           </div>
         </div>
         <!-- 待办浜嬮」 -->
@@ -272,18 +353,22 @@ onUnmounted(() => {
             <svg class="menu-arrow" :class="{ expanded: expandedMenus.has('todo') }" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
           </div>
           <div v-if="expandedMenus.has('todo')" class="menu-children">
-            <button
+            <a
               v-if="canViewTodo"
               class="menu-child"
-              :class="{ active: activePage === 'todo' }"
-              @click="selectPage('todo')"
-            >待办事项</button>
-            <button
+              :class="{ active: activePage === 'todo' }" :href="pageHref('todo')" @click="openMenuPage($event, 'todo')">待办事项</a>
+            <a
+              v-if="canViewPersonalPlan"
+              class="menu-child"
+              :class="{ active: activePage === 'personal-plan' }" :href="pageHref('personal-plan')" @click="openMenuPage($event, 'personal-plan')">计划中心</a>
+            <a
+              v-if="canViewMemo"
+              class="menu-child"
+              :class="{ active: activePage === 'memo' }" :href="pageHref('memo')" @click="openMenuPage($event, 'memo')">备忘录</a>
+            <a
               v-if="canViewWeekly"
               class="menu-child"
-              :class="{ active: activePage === 'weekly' }"
-              @click="selectPage('weekly')"
-            >周报</button>
+              :class="{ active: activePage === 'weekly' }" :href="pageHref('weekly')" @click="openMenuPage($event, 'weekly')">周报</a>
           </div>
         </div>
 
@@ -295,24 +380,19 @@ onUnmounted(() => {
             <svg class="menu-arrow" :class="{ expanded: expandedMenus.has('digital') }" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
           </div>
           <div v-if="expandedMenus.has('digital')" class="menu-children">
-            <button
+            <a v-if="canViewResearchPlans" class="menu-child" :class="{ active: activePage === 'research-plans' }" :href="pageHref('research-plans')" @click="openMenuPage($event, 'research-plans')">研发投入计划</a>
+            <a
               v-if="canViewDigitalProjects"
               class="menu-child"
-              :class="{ active: activePage === 'digital-projects' }"
-              @click="selectPage('digital-projects')"
-            >项目建设情况</button>
-            <button
+              :class="{ active: activePage === 'digital-projects' }" :href="pageHref('digital-projects')" @click="openMenuPage($event, 'digital-projects')">项目建设情况</a>
+            <a
               v-if="canViewDigitalProjectStatistics"
               class="menu-child"
-              :class="{ active: activePage === 'digital-project-statistics' }"
-              @click="selectPage('digital-project-statistics')"
-            >项目统计分析</button>
-            <button
+              :class="{ active: activePage === 'digital-project-statistics' }" :href="pageHref('digital-project-statistics')" @click="openMenuPage($event, 'digital-project-statistics')">项目统计分析</a>
+            <a
               v-if="canViewDigitalProjectOutcomes"
               class="menu-child"
-              :class="{ active: activePage === 'digital-project-outcomes' }"
-              @click="selectPage('digital-project-outcomes')"
-            >项目建设成效</button>
+              :class="{ active: activePage === 'digital-project-outcomes' }" :href="pageHref('digital-project-outcomes')" @click="openMenuPage($event, 'digital-project-outcomes')">项目建设成效</a>
           </div>
         </div>
 
@@ -324,36 +404,28 @@ onUnmounted(() => {
             <svg class="menu-arrow" :class="{ expanded: expandedMenus.has('tools') }" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
           </div>
           <div v-if="expandedMenus.has('tools')" class="menu-children">
-            <button
+            <a
               v-if="canViewPdf"
               class="menu-child"
-              :class="{ active: activePage === 'quick-links' }"
-              @click="selectPage('quick-links')"
-            >快捷入口</button>
-            <button
+              :class="{ active: activePage === 'quick-links' }" :href="pageHref('quick-links')" @click="openMenuPage($event, 'quick-links')">快捷入口</a>
+            <a
               v-if="canViewPdf"
               class="menu-child"
-              :class="{ active: activePage === 'pdf' }"
-              @click="selectPage('pdf')"
-            >转换成PDF</button>
-            <button
+              :class="{ active: activePage === 'pdf' }" :href="pageHref('pdf')" @click="openMenuPage($event, 'pdf')">转换成PDF</a>
+            <a
               v-if="canViewPdf"
               class="menu-child"
-              :class="{ active: activePage === 'pdf-to-word' }"
-              @click="selectPage('pdf-to-word')"
-            >PDF转Word</button>
-            <button
+              :class="{ active: activePage === 'pdf-to-word' }" :href="pageHref('pdf-to-word')" @click="openMenuPage($event, 'pdf-to-word')">PDF转Word</a>
+            <a
               v-if="canViewPdf"
               class="menu-child"
-              :class="{ active: activePage === 'word-compare' }"
-              @click="selectPage('word-compare')"
-            >Word比对</button>
-            <button
+              :class="{ active: activePage === 'word-compare' }" :href="pageHref('word-compare')" @click="openMenuPage($event, 'word-compare')">Word比对</a>
+            <a
               v-if="canViewPdf"
               class="menu-child"
-              :class="{ active: activePage === 'excel-compare' }"
-              @click="selectPage('excel-compare')"
-            >Excel比对</button>
+              :class="{ active: activePage === 'excel-compare' }" :href="pageHref('excel-compare')" @click="openMenuPage($event, 'excel-compare')">Excel比对</a>
+            <a v-if="canViewExpenseMenus" class="menu-child" :class="{ active: activePage === 'expense-menus' }" :href="pageHref('expense-menus')" @click="openMenuPage($event, 'expense-menus')">菜单识别</a>
+            <a v-if="canViewReceptions" class="menu-child" :class="{ active: activePage === 'receptions' }" :href="pageHref('receptions')" @click="openMenuPage($event, 'receptions')">业务招待报销审核</a>
           </div>
         </div>
 
@@ -365,121 +437,120 @@ onUnmounted(() => {
             <svg class="menu-arrow" :class="{ expanded: expandedMenus.has('system') }" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
           </div>
           <div v-if="expandedMenus.has('system')" class="menu-children">
-            <button
+            <a
               v-if="canManageUser"
               class="menu-child"
-              :class="{ active: activePage === 'user-management' }"
-              @click="selectPage('user-management')"
-            >用户管理</button>
-            <button
+              :class="{ active: activePage === 'user-management' }" :href="pageHref('user-management')" @click="openMenuPage($event, 'user-management')">用户管理</a>
+            <a
               v-if="canManageOrg"
               class="menu-child"
-              :class="{ active: activePage === 'org-management' }"
-              @click="selectPage('org-management')"
-            >机构管理</button>
-            <button
+              :class="{ active: activePage === 'org-management' }" :href="pageHref('org-management')" @click="openMenuPage($event, 'org-management')">机构管理</a>
+            <a
               v-if="canManageRole"
               class="menu-child"
-              :class="{ active: activePage === 'role-management' }"
-              @click="selectPage('role-management')"
-            >角色管理</button>
-            <button
+              :class="{ active: activePage === 'role-management' }" :href="pageHref('role-management')" @click="openMenuPage($event, 'role-management')">角色管理</a>
+            <a
               v-if="canManageDictionary"
               class="menu-child"
-              :class="{ active: activePage === 'data-dictionary' }"
-              @click="selectPage('data-dictionary')"
-            >数据字典</button>
+              :class="{ active: activePage === 'data-dictionary' }" :href="pageHref('data-dictionary')" @click="openMenuPage($event, 'data-dictionary')">数据字典</a>
           </div>
         </div>
       </nav>
-    </aside>
-
-    <!-- ===== 涓诲唴瀹瑰尯 ===== -->
-    <div class="main-area">
-      <!-- 椤堕儴鏍?-->
-      <header class="top-bar">
-        <div class="top-bar-left">
-          <h2>{{ pageTitle }}</h2>
-        </div>
-        <div class="header-right">
+      <div class="sidebar-account">
           <div class="user-dropdown-wrapper">
-            <span
+            <button
+              type="button"
+              :aria-expanded="showDropdown"
+              aria-controls="account-menu"
+              @keydown.esc="showDropdown = false"
               v-if="authStore.user"
               class="user-info"
               @click="toggleDropdown"
             >
               <span class="user-avatar">{{ authStore.user.username.charAt(0).toUpperCase() }}</span>
-              {{ authStore.user.username }}
+              <span class="user-name">{{ authStore.user.username }}</span>
               <svg class="dropdown-arrow" :class="{ rotated: showDropdown }" xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
-            </span>
+            </button>
 
-            <div v-if="showDropdown" class="dropdown-menu">
-              <button class="dropdown-item" @click="openPasswordModal">
+            <div v-if="showDropdown" id="account-menu" class="dropdown-menu" @keydown.esc="showDropdown = false">
+              <button type="button" class="dropdown-item" @click="openPasswordModal">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
                 个人信息
               </button>
-              <button class="dropdown-item logout" @click="handleLogout">
+              <button type="button" class="dropdown-item logout" @click="handleLogout">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg>
                 退出
               </button>
             </div>
           </div>
-        </div>
-      </header>
+      </div>
+    </aside>
+
+    <!-- ===== 涓诲唴瀹瑰尯 ===== -->
+    <div class="main-area">
+      <WorkspaceTabs :tabs="openTabs" :active="activePage" :labels="pageTitles"
+        @activate="activatePage" @close="closePageTab" />
+      <!-- 椤堕儴鏍?-->
+
 
       <!-- 鍐呭鍖?-->
-      <main class="content-area">
-        <div class="content-card">
+      <main class="content-area" :class="{ 'search-drawer-open': searchDrawerOpen && activePage === 'todo' }" :aria-label="pageTitle">
+        <div class="content-card" :class="{ 'todo-workspace': activePage === 'todo' }">
         <PythonLearning v-if="activePage === 'python-learning'" />
+        <QuestionBankView v-if="activePage === 'question-bank' && canViewPythonLearning" />
+        <PythonFocus v-if="activePage === 'python-focus'" />
         <!-- 待办浜嬮」椤甸潰 -->
         <template v-if="activePage === 'todo'">
           <!-- 瀛愮瓫閫?Tab -->
           <div class="sub-tabs">
-            <button class="sub-tab" :class="{ active: store.currentFilter === 'all' }" @click="handleSubFilter('all')">待实施</button>
-            <button class="sub-tab" :class="{ active: store.currentFilter === 'active' }" @click="handleSubFilter('active')">进行中</button>
-            <button class="sub-tab" :class="{ active: store.currentFilter === 'completed' }" @click="handleSubFilter('completed')">已完成</button>
+            <button type="button" class="sub-tab" :class="{ active: store.currentFilter === 'all' }" @click="handleSubFilter('all')">待实施</button>
+            <button type="button" class="sub-tab" :class="{ active: store.currentFilter === 'active' }" @click="handleSubFilter('active')">进行中</button>
+            <button type="button" class="sub-tab" :class="{ active: store.currentFilter === 'completed' }" @click="handleSubFilter('completed')">已完成</button>
+            <TaskSearch @locate="locateSearchResult" @preview="previewSearchResult" @download="downloadSearchResult" @open-change="searchDrawerOpen = $event" />
           </div>
 
           <!-- 楂樼骇绛涢€?-->
-          <div class="advanced-filter-bar">
-
+          <div class="advanced-filter-bar" :class="{ 'filters-expanded': showAdvancedFilters }">
             <div v-if="['all', 'active', 'completed'].includes(store.currentFilter)" class="active-search-bar task-keyword-search filter-field keyword">
-              <span class="active-search-icon"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
-              <input v-model="store.advancedFilters.keyword" class="active-search-input" type="text" :placeholder="taskSearchPlaceholder" autocomplete="off" @input="store.setPage(1)" />
-              <button v-if="store.advancedFilters.keyword" class="active-search-clear" type="button" @click="clearTaskKeyword"><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+              <span class="active-search-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg></span>
+              <input v-model="store.advancedFilters.keyword" aria-label="搜索当前列表任务" class="active-search-input" type="search" :placeholder="taskSearchPlaceholder" autocomplete="off" @input="store.setPage(1)" />
+              <button v-if="store.advancedFilters.keyword" class="active-search-clear" type="button" aria-label="清除列表搜索" @click="clearTaskKeyword">×</button>
             </div>
-            <select v-model="store.advancedFilters.creatorId" class="filter-field" @change="store.setPage(1)">
+
+            <button class="filter-toggle" type="button" :aria-expanded="showAdvancedFilters" aria-controls="advanced-filter-fields" @click="showAdvancedFilters = !showAdvancedFilters">{{ showAdvancedFilters ? '收起筛选' : '更多筛选' }}<span v-if="advancedFilterCount" class="filter-count">{{ advancedFilterCount }}</span><span aria-hidden="true">{{ showAdvancedFilters ? '−' : '+' }}</span></button>
+            <button v-if="advancedFilterCount || store.advancedFilters.keyword" class="filter-reset-btn" type="button" @click="store.resetAdvancedFilters">清除条件</button>
+            <div v-show="showAdvancedFilters" id="advanced-filter-fields" class="advanced-filter-fields">
+            <select v-model="store.advancedFilters.creatorId" aria-label="创建人" class="filter-field" @change="store.setPage(1)">
               <option :value="null">全部创建人</option>
               <option v-for="user in store.creatorOptions" :key="user.id" :value="user.id">{{ user.real_name || user.username }}</option>
             </select>
-            <select v-model="store.advancedFilters.assigneeId" class="filter-field" @change="store.setPage(1)">
+            <select v-model="store.advancedFilters.assigneeId" aria-label="负责人" class="filter-field" @change="store.setPage(1)">
               <option :value="null">全部负责人</option>
               <option v-for="user in store.assigneeOptions" :key="user.id" :value="user.id">{{ user.real_name || user.username }}</option>
             </select>
-            <select v-model="store.advancedFilters.orgId" class="filter-field" @change="store.setPage(1)">
+            <select v-model="store.advancedFilters.orgId" aria-label="部门" class="filter-field" @change="store.setPage(1)">
               <option :value="null">全部部门</option>
               <option v-for="org in store.orgOptions" :key="org.id" :value="org.id">{{ org.name }}</option>
             </select>
-            <select v-model="store.advancedFilters.workTypeId" class="filter-field" @change="store.setPage(1)">
+            <select v-model="store.advancedFilters.workTypeId" aria-label="工作类型" class="filter-field" @change="store.setPage(1)">
               <option value="all">全部工作类型</option>
               <option value="unclassified">未分类</option>
               <option v-for="type in store.workTypes" :key="type.id" :value="type.id">{{ type.name }}</option>
             </select>            <input v-model="store.advancedFilters.startDate" class="filter-field date" type="date" title="开始日期" @change="store.setPage(1)" />
             <input v-model="store.advancedFilters.endDate" class="filter-field date" type="date" title="结束日期" @change="store.setPage(1)" />
-            <button class="filter-reset-btn" type="button" @click="store.resetAdvancedFilters">重置</button>
+            </div>
           </div>
 
           <!-- 鍛ㄥ嚑绛涢€夋爮 -->
           <div v-if="store.currentFilter === 'active'" class="week-filter-bar">
             <button class="week-filter-btn" :class="{ active: store.currentWeek === 0 }" @click="store.setWeek(0)">持续跟进</button>
-            <button v-for="d in 7" :key="d" class="week-filter-btn" :class="{ active: store.currentWeek === d }" @click="store.setWeek(d)">{{ store.WEEK_DAYS[d] }}</button>
-            <button class="week-filter-btn" :class="{ active: store.currentWeek === 9 }" @click="store.setWeek(9)">偶尔关注</button>
+            <button v-for="d in store.WEEK_FILTER_CATEGORY_IDS" :key="d" class="week-filter-btn" :class="{ active: store.currentWeek === d }" @click="store.setWeek(d)">{{ store.WEEK_DAYS[d] }}</button>
           </div>
 
 
           <!-- 杈撳叆鍖?-->
           <div v-if="store.currentFilter === 'all'" class="input-section">
-            <input v-model="taskInput" type="text" placeholder="输入新任务..." autocomplete="off" @keydown.enter="handleAddTask" />
+            <input v-model="taskInput" type="text" aria-label="新任务内容" placeholder="添加一项待办，按 Enter 快速创建…" autocomplete="off" @keydown.enter="handleAddTask" />
             <span v-if="authStore.user" class="new-task-creator" :title="authStore.user.username">
               创建人：{{ authStore.user.real_name || authStore.user.username }}
             </span>
@@ -489,12 +560,12 @@ onUnmounted(() => {
             </select>
             <button type="button" @click="handleAddTask">
               <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
-              <span>添加</span>
+              <span>新建待办</span>
             </button>
           </div>
 
           <!-- 浠诲姟鍒楄〃 -->
-          <TaskList />
+          <TaskList ref="taskList" />
 
           <!-- 搴曢儴缁熻 -->
           <footer class="app-footer">
@@ -507,6 +578,11 @@ onUnmounted(() => {
         </template>
 
         <!-- 鍛ㄦ姤椤甸潰 -->
+        <MemoView v-if="activePage === 'memo'" />
+        <ExpenseMenusView v-if="activePage === 'expense-menus' && canViewExpenseMenus" ref="expenseMenusView" />
+        <ReceptionsView v-if="activePage === 'receptions' && canViewReceptions" ref="receptionsView" />
+        <PersonalPlanView v-if="activePage === 'personal-plan'" />
+        <ResearchPlansView v-if="activePage === 'research-plans' && canViewResearchPlans" ref="researchPlansView" />
         <WeeklyPanel v-if="activePage === 'weekly'" />
         <!-- 椤圭洰寤鸿鎯呭喌 -->
         <DigitalProjects v-if="activePage === 'digital-projects'" />
@@ -681,6 +757,7 @@ onUnmounted(() => {
   font-family: inherit;
   cursor: pointer;
   text-align: left;
+  text-decoration: none;
   transition: var(--transition-fast);
   border-radius: 8px;
 }
@@ -707,29 +784,8 @@ onUnmounted(() => {
 }
 
 /* ===== 椤堕儴鏍?===== */
-.top-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 24px;
-  height: 56px;
-  background: #fff;
-  border-bottom: 1px solid var(--gray-100);
-  flex-shrink: 0;
-}
 
-.top-bar-left h2 {
-  font-size: 18px;
-  color: var(--gray-800);
-  margin: 0;
-  font-weight: 700;
-  letter-spacing: 0;
-}
 
-.header-right {
-  display: flex;
-  align-items: center;
-}
 
 .user-dropdown-wrapper {
   position: relative;
@@ -823,6 +879,11 @@ onUnmounted(() => {
   flex: 1;
   padding: 18px 22px;
   overflow-y: auto;
+}
+
+@media (min-width: 1100px) {
+  .content-area.search-drawer-open { margin-right: 25vw; min-width: 0; }
+  .search-drawer-open .content-card { padding: 16px; min-width: 0; }
 }
 
 .content-card {
@@ -1056,13 +1117,4 @@ onUnmounted(() => {
 
 
 
-
-
-
-
-
-
-
-
-
-
+<style scoped src="../assets/ui-refresh.css"></style>

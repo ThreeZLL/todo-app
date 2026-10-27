@@ -49,3 +49,25 @@ backups/
 
 
 .env
+
+# Test caches
+.pytest_cache/
+tmp_pytest/
+
+# Private configuration, runtime data, and generated files
+.env.*
+!.env.example
+*.log
+/*.sql
+*.dump
+*.pem
+*.key
+/data/
+/outputs/
+/tmp/
+/tmp_*/
+/screenshot-*.png
+/todo-app-code-*.zip
+
+# Generated assistant documentation stays local
+/.qoder/

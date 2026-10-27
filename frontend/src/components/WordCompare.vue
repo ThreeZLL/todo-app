@@ -295,8 +295,8 @@ function resetAll() {
 </script>
 
 <template>
-  <section class="word-compare" :class="{ 'is-compared': compared, 'is-fullscreen': isFullscreen }">
-    <div class="compare-intro">
+  <section class="ui-page ui-rollout word-compare" :class="{ 'is-compared': compared, 'is-fullscreen': isFullscreen }">
+    <div class="compare-intro ui-page-header">
       <div>
         <h3>Word 文档比对</h3>
         <p>左侧为主版本（基准），对应内容将会在同一横行显示。</p>
@@ -330,7 +330,7 @@ function resetAll() {
         <input ref="leftInput" type="file" hidden accept=".docx,.doc,.txt" @change="onFileSelect($event, 'left')" />
         <div v-if="leftFileName" class="file-chip">{{ leftFileName }}</div>
         <div v-if="leftLoading" class="pane-loading">正在读取文档...</div>
-        <textarea v-else v-model="leftText" placeholder="拖入 .docx 文件，或在此粘贴主版本文字" spellcheck="false"></textarea>
+        <textarea class="ui-field" v-else v-model="leftText" placeholder="拖入 .docx 文件，或在此粘贴主版本文字" spellcheck="false"></textarea>
         <div v-if="leftDragging" class="drop-mask">松开以读取文档</div>
       </article>
 
@@ -352,7 +352,7 @@ function resetAll() {
         <input ref="rightInput" type="file" hidden accept=".docx,.doc,.txt" @change="onFileSelect($event, 'right')" />
         <div v-if="rightFileName" class="file-chip">{{ rightFileName }}</div>
         <div v-if="rightLoading" class="pane-loading">正在读取文档...</div>
-        <textarea v-else v-model="rightText" placeholder="拖入 .docx 文件，或在此粘贴需要对比的文字" spellcheck="false"></textarea>
+        <textarea class="ui-field" v-else v-model="rightText" placeholder="拖入 .docx 文件，或在此粘贴需要对比的文字" spellcheck="false"></textarea>
         <div v-if="rightDragging" class="drop-mask">松开以读取文档</div>
       </article>
     </div>
@@ -403,7 +403,7 @@ function resetAll() {
         <span v-else>支持 .docx、.txt 和直接粘贴文字</span>
       </div>
       <div class="footer-actions">
-        <button v-if="compared" class="fullscreen-btn" type="button" @click="toggleFullscreen">
+        <button v-if="compared" class="fullscreen-btn ui-button" type="button" @click="toggleFullscreen">
           <svg v-if="!isFullscreen" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M8 3H5a2 2 0 0 0-2 2v3" /><path d="M16 3h3a2 2 0 0 1 2 2v3" />
             <path d="M8 21H5a2 2 0 0 1-2-2v-3" /><path d="M16 21h3a2 2 0 0 0 2-2v-3" />
@@ -413,9 +413,9 @@ function resetAll() {
           </svg>
           {{ isFullscreen ? '退出全屏' : '全屏对比' }}
         </button>
-        <button v-if="compared" class="secondary-btn" type="button" @click="compared = false">继续编辑</button>
-        <button class="secondary-btn" type="button" @click="resetAll">全部清空</button>
-        <button class="compare-btn" type="button" :disabled="!canCompare" @click="compareDocuments">开始比对</button>
+        <button v-if="compared" class="secondary-btn ui-button" type="button" @click="compared = false">继续编辑</button>
+        <button class="secondary-btn ui-button" type="button" @click="resetAll">全部清空</button>
+        <button class="compare-btn ui-button ui-button-primary" type="button" :disabled="!canCompare" @click="compareDocuments">开始比对</button>
       </div>
     </div>
   </section>

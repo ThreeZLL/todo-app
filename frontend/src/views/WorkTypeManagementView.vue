@@ -81,17 +81,17 @@ onMounted(loadItems)
 </script>
 
 <template>
-  <section class="work-type-page">
-    <div class="work-type-toolbar">
-      <input v-model="form.name" class="work-type-input" type="text" placeholder="工作类型名称" @keydown.enter="submitForm" />
-      <input v-model.number="form.sort_order" class="work-type-order" type="number" min="0" title="排序" />
+  <section class="ui-page ui-rollout work-type-page">
+    <div class="work-type-toolbar ui-toolbar"><h2 class="ui-inline-title">工作类型</h2>
+      <input v-model="form.name" class="ui-field work-type-input" type="text" placeholder="工作类型名称" @keydown.enter="submitForm" />
+      <input v-model.number="form.sort_order" class="ui-field work-type-order" type="number" min="0" title="排序" />
       <label class="work-type-active"><input v-model="form.is_active" type="checkbox" /> 启用</label>
-      <button class="work-type-primary" type="button" @click="submitForm">{{ editingId === null ? '新增' : '保存' }}</button>
-      <button v-if="editingId !== null" class="work-type-secondary" type="button" @click="resetForm">取消</button>
+      <button class="work-type-primary ui-button ui-button-primary" type="button" @click="submitForm">{{ editingId === null ? '新增' : '保存' }}</button>
+      <button v-if="editingId !== null" class="work-type-secondary ui-button" type="button" @click="resetForm">取消</button>
     </div>
 
     <div v-if="loading" class="work-type-empty">加载中...</div>
-    <table v-else class="work-type-table">
+    <table v-else class="work-type-table ui-data-table">
       <thead>
         <tr><th>名称</th><th>排序</th><th>状态</th><th>操作</th></tr>
       </thead>

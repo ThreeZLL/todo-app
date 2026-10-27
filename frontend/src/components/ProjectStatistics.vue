@@ -124,22 +124,22 @@ onMounted(() => {
 </script>
 
 <template>
-  <section class="project-statistics">
-    <div class="statistics-toolbar">
+  <section class="ui-page ui-rollout project-statistics">
+    <div class="statistics-toolbar ui-toolbar"><h2 class="ui-inline-title">项目统计分析</h2>
       <div class="year-controls">
         <label>
           <span>开始年份</span>
-          <input v-model.number="startYear" type="number" min="1900" max="2100" />
+          <input class="ui-field" v-model.number="startYear" type="number" min="1900" max="2100" />
         </label>
         <label>
           <span>结束年份</span>
-          <input v-model.number="endYear" type="number" min="1900" max="2100" />
+          <input class="ui-field" v-model.number="endYear" type="number" min="1900" max="2100" />
         </label>
-        <button class="filter-btn" type="button" :disabled="loading" @click="loadStatistics">
+        <button class="filter-btn ui-button" type="button" :disabled="loading" @click="loadStatistics">
           {{ loading ? '统计中...' : '统计' }}
         </button>
       </div>
-      <button class="primary-btn" type="button" :disabled="generating || loading" @click="generateAiSummary">
+      <button class="primary-btn ui-button ui-button-primary" type="button" :disabled="generating || loading" @click="generateAiSummary">
         {{ generating ? '生成中...' : 'AI 生成文案' }}
       </button>
     </div>
@@ -180,8 +180,8 @@ onMounted(() => {
 
       <div v-if="!hasAnyData" class="statistics-state">当前年份区间暂无可统计项目数据</div>
 
-      <div class="statistics-table-wrap">
-        <table class="statistics-table">
+      <div class="statistics-table-wrap ui-table-scroll">
+        <table class="statistics-table ui-data-table">
           <thead>
             <tr>
               <th>年份</th>
@@ -225,7 +225,7 @@ onMounted(() => {
               {{ aiCopied ? '已复制' : '复制' }}
             </button>
           </div>
-          <textarea v-model="customPrompt" class="prompt-input" rows="4" maxlength="2000" placeholder="可选：输入自定义 AI 提示词，留空使用默认政企汇报风格" />
+          <textarea v-model="customPrompt" class="ui-field prompt-input" rows="4" maxlength="2000" placeholder="可选：输入自定义 AI 提示词，留空使用默认政企汇报风格" />
           <div v-if="generating" class="ai-state">AI 正在生成项目统计汇报文案...</div>
           <p v-else-if="aiSummary" class="summary-text ai-summary">{{ aiSummary }}</p>
           <p v-else class="summary-empty">点击“AI 生成文案”后，将基于上方统计结果生成汇报表述。</p>

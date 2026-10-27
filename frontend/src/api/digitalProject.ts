@@ -3,6 +3,7 @@ import type {
   ConstructionUnit,
   DictionaryItemPayload,
   DigitalProject,
+  DigitalProjectFilters,
   DigitalProjectAttachment,
   DigitalProjectPayload,
   DigitalProjectStatisticsResponse,
@@ -84,11 +85,7 @@ export async function generateDigitalProjectStatisticsSummary(
   const { data } = await http.post<DigitalProjectStatisticsSummaryResponse>('/digital-projects/statistics/summary', payload)
   return data
 }
-export async function fetchDigitalProjects(params?: {
-  construction_unit_id?: number | null
-  progress?: number | null
-  keyword?: string
-}): Promise<DigitalProject[]> {
+export async function fetchDigitalProjects(params?: DigitalProjectFilters): Promise<DigitalProject[]> {
   const { data } = await http.get<DigitalProject[]>('/digital-projects', { params })
   return data
 }

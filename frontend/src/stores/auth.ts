@@ -87,7 +87,10 @@ export const useAuthStore = defineStore('auth', () => {
         }
       }
 
-      await fetchCurrentUser()
+      // 刷新响应已包含用户和权限，仅在已有令牌但缺少用户信息时补查。
+      if (!user.value) {
+        await fetchCurrentUser()
+      }
       initialized.value = true
     })()
 

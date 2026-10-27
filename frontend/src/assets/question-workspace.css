@@ -1,0 +1,93 @@
+/* Keep learning surfaces consistent without changing other workspace modules. */
+.question-workspace {
+  --question-reading-width: 1000px;
+  min-width: 0;
+  line-height: 1.6;
+  letter-spacing: 0;
+}
+.question-workspace .database-status {
+  min-height: 32px;
+  padding: 4px 24px;
+  color: var(--gray-500);
+  font-size: 12px;
+}
+.question-workspace .bank-library { padding: 20px 24px 28px; }
+.question-workspace .library-toolbar {
+  gap: 8px;
+  padding-bottom: 20px;
+  margin-bottom: 24px;
+}
+.question-workspace .library-picker { flex: 1 1 280px; margin-right: 16px; }
+.question-workspace .library-picker select { max-width: 400px; }
+.question-workspace .ui-button {
+  border-radius: 6px;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  box-shadow: none;
+}
+.question-workspace .ui-control { border-radius: 6px; }
+.question-workspace :is(input[type='checkbox'], input[type='radio']) { accent-color: var(--primary-600); }
+.question-workspace :is(.bank-library h2, .bank-header h2) {
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.5;
+  color: var(--gray-800);
+}
+.question-workspace :is(.learning-overview > header, .question-search > header, .wrong-toolbar) {
+  padding-bottom: 20px;
+  margin-bottom: 20px;
+  border-bottom: 1px solid var(--gray-200);
+}
+.question-workspace :is(.learning-overview > header, .question-search > header, .wrong-toolbar) h2 { margin: 0; }
+.question-workspace .bank-list li { min-height: 88px; padding: 18px 0; box-sizing: border-box; }
+.question-workspace .bank-description h3 { margin-bottom: 6px; font-size: 16px; line-height: 1.5; }
+.question-workspace .bank-row-actions { align-items: center; }
+.question-workspace :is(.question-bank, .question-manager) {
+  width: 100%;
+  max-width: var(--question-reading-width);
+  box-sizing: border-box;
+  margin: 0 auto;
+  padding: 8px 24px 24px;
+}
+.question-workspace :is(.library-form, .create-toolbar) {
+  max-width: calc(var(--question-reading-width) - 48px);
+}
+.question-workspace .library-form { gap: 10px; }
+.question-workspace .library-form > label { margin-top: 8px; font-weight: 500; }
+.question-workspace .library-form > textarea { min-height: 300px; line-height: 1.8; }
+.question-workspace .create-actions { padding-top: 8px; }
+.question-workspace .search-controls { gap: 12px; margin-bottom: 20px; }
+.question-workspace .search-controls > input { flex: 1 1 240px; max-width: none; }
+.question-workspace .search-controls select { flex: 0 1 320px; }
+.question-workspace .search-controls > label { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+.question-workspace .question-search li { gap: 20px; padding: 18px 0; }
+.question-workspace .question-search li p { margin: 6px 0 0; line-height: 1.75; }
+.question-workspace .question-search nav { padding-top: 8px; font-variant-numeric: tabular-nums; }
+.question-workspace .statistics-table { border-top: 1px solid var(--gray-200); }
+.question-workspace .statistics-table thead { background: var(--gray-50); color: var(--gray-600); }
+.question-workspace .statistics-table :is(th, td) { padding: 16px; font-variant-numeric: tabular-nums; }
+.question-workspace .statistics-table tbody th { font-weight: 500; }
+.question-workspace .statistics-table tbody tr:hover { background: var(--gray-50); }
+.question-workspace .wrong-actions { justify-content: flex-end; gap: 8px; }
+.question-workspace .wrong-filters { margin: 0 0 12px; padding: 4px 0; }
+.question-workspace .paper-group { padding: 18px 0; }
+.question-workspace .paper-group summary { line-height: 1.8; }
+.question-workspace .record-add-form { margin-bottom: 16px; padding-top: 0; }
+@media (max-width: 760px) {
+  .question-workspace .library-picker { flex-basis: 100%; margin: 0 0 8px; }
+  .question-workspace .library-picker select { max-width: none; }
+  .question-workspace :is(.question-bank, .question-manager) { padding: 0 0 16px; }
+  .question-workspace .wrong-toolbar { align-items: flex-start; gap: 16px; }
+  .question-workspace .wrong-actions { justify-content: flex-start; }
+}
+@media (max-width: 600px) {
+  .question-workspace .database-status { padding-inline: 12px; }
+  .question-workspace .bank-library { padding: 16px 12px 20px; }
+  .question-workspace .library-toolbar { margin-bottom: 20px; padding-bottom: 16px; }
+  .question-workspace .bank-list li { gap: 14px; }
+  .question-workspace .bank-row-actions { width: 100%; justify-content: flex-end; }
+  .question-workspace .search-controls > :is(input, select) { flex-basis: 100%; max-width: none; }
+  .question-workspace .paper-group .wrong-list { margin-left: 12px; }
+  .question-workspace .statistics-table :is(th, td) { padding: 12px; }
+}

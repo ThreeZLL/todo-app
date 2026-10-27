@@ -197,17 +197,17 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="role-management">
-    <div class="role-header">
+  <div class="ui-page ui-rollout role-management">
+    <div class="role-header ui-page-header">
       <h2>角色管理</h2>
-      <button v-if="canManage" class="btn-primary" @click="openCreateModal">
+      <button type="button" v-if="canManage" class="btn-primary ui-button ui-button-primary" @click="openCreateModal">
         新增角色
       </button>
     </div>
 
     <!-- 角色列表 -->
-    <div class="table-container">
-      <table class="data-table">
+    <div class="table-container ui-table-scroll">
+      <table class="data-table ui-data-table">
         <thead>
           <tr>
             <th>角色名称</th>
@@ -238,19 +238,19 @@ onMounted(() => {
               {{ role.is_active ? '启用' : '禁用' }}
             </td>
             <td v-if="canManage || canAssignPerm" class="actions-cell">
-              <button
+              <button type="button"
                 v-if="canManage"
                 class="action-btn"
                 :disabled="role.code === 'admin'"
                 @click="openEditModal(role)"
               >编辑</button>
-              <button
+              <button type="button"
                 v-if="canAssignPerm"
                 class="action-btn"
                 :disabled="role.code === 'admin'"
                 @click="openPermModal(role)"
               >分配权限</button>
-              <button
+              <button type="button"
                 v-if="canManage"
                 class="action-btn"
                 :disabled="role.code === 'admin'"
@@ -258,7 +258,7 @@ onMounted(() => {
               >
                 {{ role.is_active ? '禁用' : '启用' }}
               </button>
-              <button
+              <button type="button"
                 v-if="canManage"
                 class="action-btn danger"
                 :disabled="role.code === 'admin'"
@@ -272,15 +272,15 @@ onMounted(() => {
 
     <!-- 编辑弹窗 -->
     <div v-if="showEditModal" class="modal-backdrop" @mousedown.self="showEditModal = false">
-      <div class="modal-content">
+      <div class="modal-content ui-dialog">
         <h3>{{ editMode === 'create' ? '新增角色' : '编辑角色' }}</h3>
         <div class="form-group">
           <label>角色名称</label>
-          <input v-model="editForm.name" type="text" placeholder="请输入角色名称" />
+          <input class="ui-field" v-model="editForm.name" type="text" placeholder="请输入角色名称" />
         </div>
         <div class="form-group">
           <label>角色编码</label>
-          <input
+          <input class="ui-field"
             v-model="editForm.code"
             type="text"
             placeholder="如 admin、manager"
@@ -290,22 +290,22 @@ onMounted(() => {
         </div>
         <div class="form-group">
           <label>描述</label>
-          <textarea v-model="editForm.description" rows="2" placeholder="角色描述（选填）"></textarea>
+          <textarea class="ui-field" v-model="editForm.description" rows="2" placeholder="角色描述（选填）"></textarea>
         </div>
         <div class="form-group">
           <label>排序</label>
-          <input v-model.number="editForm.sort_order" type="number" min="0" />
+          <input class="ui-field" v-model.number="editForm.sort_order" type="number" min="0" />
         </div>
         <div class="modal-actions">
-          <button class="btn-secondary" @click="showEditModal = false">取消</button>
-          <button class="btn-primary" @click="handleSaveRole">保存</button>
+          <button type="button" class="btn-secondary ui-button" @click="showEditModal = false">取消</button>
+          <button type="button" class="btn-primary ui-button ui-button-primary" @click="handleSaveRole">保存</button>
         </div>
       </div>
     </div>
 
     <!-- 权限分配弹窗 -->
     <div v-if="showPermModal" class="modal-backdrop" @mousedown.self="showPermModal = false">
-      <div class="modal-content perm-modal">
+      <div class="modal-content perm-modal ui-dialog">
         <h3>分配权限</h3>
         <div class="perm-tree">
           <div v-for="menu in permTree" :key="menu.id" class="perm-menu-group">
@@ -338,8 +338,8 @@ onMounted(() => {
           </div>
         </div>
         <div class="modal-actions">
-          <button class="btn-secondary" @click="showPermModal = false">取消</button>
-          <button class="btn-primary" @click="handleSavePermissions">保存</button>
+          <button type="button" class="btn-secondary ui-button" @click="showPermModal = false">取消</button>
+          <button type="button" class="btn-primary ui-button ui-button-primary" @click="handleSavePermissions">保存</button>
         </div>
       </div>
     </div>

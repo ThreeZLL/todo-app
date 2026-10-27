@@ -268,24 +268,24 @@ onMounted(() => {
 </script>
 
 <template>
-  <section class="digital-project-outcomes">
-    <div class="project-toolbar">
+  <section class="ui-page ui-rollout digital-project-outcomes">
+    <div class="project-toolbar ui-toolbar"><h2 class="ui-inline-title">项目建设成效</h2>
       <div class="project-filters">
-        <input v-model="filters.keyword" class="filter-input keyword" type="text" placeholder="搜索材料名称/主要内容" @keydown.enter="loadData" />
-        <select v-model="filters.constructionUnitId" class="filter-input" @change="loadData">
+        <input v-model="filters.keyword" class="ui-field filter-input keyword" type="text" placeholder="搜索材料名称/主要内容" @keydown.enter="loadData" />
+        <select v-model="filters.constructionUnitId" class="ui-field filter-input" @change="loadData">
           <option :value="null">全部编写单位</option>
           <option v-for="unit in units" :key="unit.id" :value="unit.id">{{ unit.name }}</option>
         </select>
-        <button class="filter-btn" type="button" @click="loadData">查询</button>
-        <button class="filter-btn ghost" type="button" @click="resetFilters">重置</button>
+        <button class="filter-btn ui-button" type="button" @click="loadData">查询</button>
+        <button class="filter-btn ghost ui-button" type="button" @click="resetFilters">重置</button>
       </div>
-      <button v-if="canCreate" class="primary-btn" type="button" @click="openCreateForm">新建</button>
+      <button v-if="canCreate" class="primary-btn ui-button ui-button-primary" type="button" @click="openCreateForm">新建</button>
     </div>
 
     <div v-if="loading" class="project-state">加载中...</div>
     <div v-else-if="outcomes.length === 0" class="project-state">暂无项目建设成效</div>
-    <div v-else class="project-table-wrap">
-      <table class="project-table">
+    <div v-else class="project-table-wrap ui-table-scroll">
+      <table class="project-table ui-data-table">
         <thead>
           <tr>
             <th class="col-index">序号</th>
@@ -329,7 +329,7 @@ onMounted(() => {
     </div>
 
     <div v-if="showForm" class="modal-overlay">
-      <div class="project-modal">
+      <div class="project-modal ui-dialog">
         <div class="modal-head">
           <h3>{{ editingId === null ? '新建项目建设成效' : '编辑项目建设成效' }}</h3>
           <button class="close-btn" type="button" @click="closeForm">×</button>
@@ -337,17 +337,17 @@ onMounted(() => {
         <div class="project-form">
           <label>
             <span>编写单位</span>
-            <select v-model="form.construction_unit_id">
+            <select class="ui-field" v-model="form.construction_unit_id">
               <option v-for="unit in units" :key="unit.id" :value="unit.id">{{ unit.name }}</option>
             </select>
           </label>
           <label>
             <span>材料名称</span>
-            <input v-model="form.project_name" type="text" maxlength="200" />
+            <input class="ui-field" v-model="form.project_name" type="text" maxlength="200" />
           </label>
           <label class="wide">
             <span>主要内容</span>
-            <textarea v-model="form.construction_outcome" rows="6" maxlength="10000"></textarea>
+            <textarea class="ui-field" v-model="form.construction_outcome" rows="6" maxlength="10000"></textarea>
           </label>
           <label v-if="canAttachment" class="wide attachment-drop-field">
             <span>新增附件</span>
@@ -385,8 +385,8 @@ onMounted(() => {
           </div>
         </div>
         <div class="modal-actions">
-          <button class="filter-btn ghost" type="button" :disabled="saving" @click="closeForm">取消</button>
-          <button class="primary-btn" type="button" :disabled="saving" @click="saveOutcome">{{ saving ? '保存中...' : '保存' }}</button>
+          <button class="filter-btn ghost ui-button" type="button" :disabled="saving" @click="closeForm">取消</button>
+          <button class="primary-btn ui-button ui-button-primary" type="button" :disabled="saving" @click="saveOutcome">{{ saving ? '保存中...' : '保存' }}</button>
         </div>
       </div>
     </div>

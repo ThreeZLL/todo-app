@@ -128,23 +128,23 @@ onMounted(() => {
 </script>
 
 <template>
-  <section class="quick-links">
-    <div class="quick-intro">
+  <section class="ui-page ui-rollout quick-links">
+    <div class="quick-intro ui-page-header">
       <div>
         <h3>快捷入口</h3>
         <p>点击卡片即可在新标签页打开对应平台。</p>
       </div>
-      <button v-if="permissionStore.isAdmin" class="quick-add-btn" type="button" @click="openCreateForm">新增入口</button>
+      <button v-if="permissionStore.isAdmin" class="quick-add-btn ui-button ui-button-primary" type="button" @click="openCreateForm">新增入口</button>
     </div>
 
     <div v-if="showForm && permissionStore.isAdmin" class="quick-form">
-      <input v-model="form.name" type="text" placeholder="名称" />
-      <input v-model="form.url" type="text" placeholder="网址，如 example.com" />
-      <input v-model="form.description" type="text" placeholder="说明（可选）" />
-      <input v-model="form.icon" type="text" maxlength="2" placeholder="图标" />
-      <input v-model.number="form.sort_order" type="number" min="0" title="排序" />
-      <button class="quick-save-btn" type="button" @click="saveLink">{{ editingId === null ? '添加' : '保存' }}</button>
-      <button class="quick-cancel-btn" type="button" @click="resetForm">取消</button>
+      <input class="ui-field" v-model="form.name" type="text" placeholder="名称" />
+      <input class="ui-field" v-model="form.url" type="text" placeholder="网址，如 example.com" />
+      <input class="ui-field" v-model="form.description" type="text" placeholder="说明（可选）" />
+      <input class="ui-field" v-model="form.icon" type="text" maxlength="2" placeholder="图标" />
+      <input class="ui-field" v-model.number="form.sort_order" type="number" min="0" title="排序" />
+      <button class="quick-save-btn ui-button ui-button-primary" type="button" @click="saveLink">{{ editingId === null ? '添加' : '保存' }}</button>
+      <button class="quick-cancel-btn ui-button" type="button" @click="resetForm">取消</button>
     </div>
 
     <div v-if="loading" class="quick-loading">加载中...</div>

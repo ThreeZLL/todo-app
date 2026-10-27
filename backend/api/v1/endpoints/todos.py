@@ -33,6 +33,7 @@ from backend.schemas.todo import (
     AttachmentReorderItem,
     AttachmentResponse,
     ProgressLogCreate,
+    ProgressLogReminderUpdate,
     ProgressLogResponse,
     ProgressLogUpdate,
     ReorderItem,
@@ -385,6 +386,7 @@ async def add_progress(
     db: DbDep,
     current_user: User = Depends(get_current_user),
     content: str = Form(..., description="进度内容"),
+    parent_id: int | None = Form(None, description="父进度日志 ID；空表示主日志"),
     files: list[UploadFile] = [],
 ) -> ProgressLogResponse:
     """为指定 Todo 添加进度日志，可附上传多个文件。"""
@@ -404,7 +406,7 @@ async def add_progress(
     file_list = await read_validated_uploads(files)
     try:
         log = await crud.add_progress_log(
-            db, todo_id, ProgressLogCreate(content=content),
+            db, todo_id, ProgressLogCreate(content=content, parent_id=parent_id),
             files=file_list if file_list else None,
         )
     except ValueError as e:
@@ -414,6 +416,80 @@ async def add_progress(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"待办事项 {todo_id} 不存在",
         )
+    return log
+
+
+@router.post(
+    "/{todo_id}/progress/{log_id}/complete",
+    response_model=ProgressLogResponse,
+    summary="完成任务进度日志",
+    description="将指定进度日志标记为完成；主日志需先完成全部子日志。",
+)
+async def complete_progress(
+    todo_id: int,
+    log_id: int,
+    db: DbDep,
+    current_user: User = Depends(get_current_user),
+) -> ProgressLogResponse:
+    todo = await crud.get_todo_with_assignees(db, todo_id)
+    if todo is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"待办事项 {todo_id} 不存在")
+    if not await check_todo_access(db, todo, current_user, "edit_progress"):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="您没有权限完成此任务的进度日志")
+    try:
+        log = await crud.complete_progress_log(db, todo_id, log_id)
+    except ValueError as exc:
+        raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
+    if log is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"进度日志 {log_id} 不存在")
+    return log
+
+
+@router.post(
+    "/{todo_id}/progress/{log_id}/reopen",
+    response_model=ProgressLogResponse,
+    summary="恢复任务进度日志",
+    description="将已完成进度日志恢复为未完成；恢复子日志时同步恢复主日志。",
+)
+async def reopen_progress(
+    todo_id: int,
+    log_id: int,
+    db: DbDep,
+    current_user: User = Depends(get_current_user),
+) -> ProgressLogResponse:
+    todo = await crud.get_todo_with_assignees(db, todo_id)
+    if todo is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"待办事项 {todo_id} 不存在")
+    if not await check_todo_access(db, todo, current_user, "edit_progress"):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="您没有权限恢复此任务的进度日志")
+    log = await crud.reopen_progress_log(db, todo_id, log_id)
+    if log is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"进度日志 {log_id} 不存在")
+    return log
+
+
+@router.patch(
+    "/{todo_id}/progress/{log_id}/reminder",
+    response_model=ProgressLogResponse,
+    summary="设置进度日志提醒",
+    description="标记或取消标记一条主进度日志或子进度日志的视觉提醒。",
+)
+async def set_progress_reminder(
+    todo_id: int,
+    log_id: int,
+    payload: ProgressLogReminderUpdate,
+    db: DbDep,
+    current_user: User = Depends(get_current_user),
+) -> ProgressLogResponse:
+    """设置日志提醒状态，沿用任务进度编辑权限。"""
+    todo = await crud.get_todo_with_assignees(db, todo_id)
+    if todo is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"待办事项 {todo_id} 不存在")
+    if not await check_todo_access(db, todo, current_user, "edit_progress"):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="您没有权限设置此进度日志提醒")
+    log = await crud.set_progress_log_reminder(db, todo_id, log_id, payload.is_reminded)
+    if log is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"进度日志 {log_id} 不存在")
     return log
 
 
@@ -445,6 +521,7 @@ async def update_progress(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="您没有权限编辑此任务的进度日志",
         )
+    await _ensure_log(db, todo_id, log_id)
 
     file_list = await read_validated_uploads(files)
     try:
@@ -460,6 +537,33 @@ async def update_progress(
             detail=f"进度日志 {log_id} 不存在",
         )
     return log
+
+
+@router.delete(
+    "/{todo_id}/progress/{log_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="删除子进度日志",
+    description="删除指定子进度日志及其附件记录；主进度日志不可通过此接口删除。",
+    responses={404: {"model": APIResponse}, 400: {"model": APIResponse}},
+)
+async def delete_child_progress(
+    todo_id: int,
+    log_id: int,
+    db: DbDep,
+    current_user: User = Depends(get_current_user),
+) -> None:
+    """删除子进度日志，权限规则与编辑进度日志一致。"""
+    todo = await crud.get_todo_with_assignees(db, todo_id)
+    if todo is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=f"待办事项 {todo_id} 不存在")
+    if not await check_todo_access(db, todo, current_user, "edit_progress"):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="您没有权限删除此任务的子进度日志")
+    deleted = await crud.delete_child_progress_log(db, todo_id, log_id)
+    if not deleted:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"子进度日志 {log_id} 不存在或不是可删除的子进度日志",
+        )
 
 
 @router.delete(

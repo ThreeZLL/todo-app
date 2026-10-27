@@ -100,14 +100,40 @@ export async function addProgressLog(
   todoId: number,
   content: string,
   files?: File[],
+  parentId?: number,
 ): Promise<ProgressLog> {
   const form = new FormData()
   form.append('content', content)
+  if (parentId !== undefined) form.append('parent_id', String(parentId))
   if (files) files.forEach((f) => form.append('files', f))
   // 不要手动设置 Content-Type，让浏览器自动加 boundary，否则后端无法解析 multipart 表单
   const { data } = await http.post<ProgressLog>(`/todos/${todoId}/progress`, form)
   return data
 }
+
+/** 完成一条进度日志 */
+export async function completeProgressLog(todoId: number, logId: number): Promise<ProgressLog> {
+  const { data } = await http.post<ProgressLog>(`/todos/${todoId}/progress/${logId}/complete`)
+  return data
+}
+
+/** 将已完成进度日志恢复为未完成 */
+export async function reopenProgressLog(todoId: number, logId: number): Promise<ProgressLog> {
+  const { data } = await http.post<ProgressLog>(`/todos/${todoId}/progress/${logId}/reopen`)
+  return data
+}
+
+/** 标记或取消标记一条进度日志的视觉提醒。 */
+export async function setProgressLogReminder(todoId: number, logId: number, isReminded: boolean): Promise<ProgressLog> {
+  const { data } = await http.patch<ProgressLog>(`/todos/${todoId}/progress/${logId}/reminder`, { is_reminded: isReminded })
+  return data
+}
+
+/** 删除一条子进度日志 */
+export async function deleteChildProgressLog(todoId: number, logId: number): Promise<void> {
+  await http.delete(`/todos/${todoId}/progress/${logId}`)
+}
+
 
 /** 编辑进度日志（支持追加多个新附件） */
 export async function updateProgressLog(

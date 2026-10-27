@@ -176,13 +176,13 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="org-management">
-    <div class="org-header">
+  <div class="ui-page ui-rollout org-management">
+    <div class="org-header ui-page-header">
       <h2>机构管理</h2>
       <div class="header-actions" v-if="canManage">
-        <button class="btn-primary" @click="openCreateCompanyModal">新增公司</button>
-        <button
-          class="btn-secondary"
+        <button type="button" class="btn-primary ui-button ui-button-primary" @click="openCreateCompanyModal">新增公司</button>
+        <button type="button"
+          class="btn-secondary ui-button"
           :disabled="!selectedCompany"
           @click="openCreateDeptModal"
         >
@@ -283,11 +283,11 @@ onMounted(() => {
             </div>
           </div>
           <div v-if="canManage" class="detail-actions">
-            <button class="btn-primary" @click="openEditModal">编辑</button>
-            <button class="btn-secondary" @click="handleToggleStatus">
+            <button type="button" class="btn-primary ui-button ui-button-primary" @click="openEditModal">编辑</button>
+            <button type="button" class="btn-secondary ui-button" @click="handleToggleStatus">
               {{ selectedOrg.is_active ? '禁用' : '启用' }}
             </button>
-            <button class="btn-danger" @click="handleDelete">删除</button>
+            <button type="button" class="btn-danger ui-button ui-button-danger" @click="handleDelete">删除</button>
           </div>
         </div>
       </div>
@@ -295,15 +295,15 @@ onMounted(() => {
 
     <!-- 弹窗 -->
     <div v-if="showModal" class="modal-backdrop" @mousedown.self="showModal = false">
-      <div class="modal-content">
+      <div class="modal-content ui-dialog">
         <h3>{{ modalMode === 'edit' ? '编辑机构' : '新增机构' }}</h3>
         <div class="form-group">
           <label>机构名称</label>
-          <input v-model="formData.name" type="text" placeholder="请输入机构名称" />
+          <input class="ui-field" v-model="formData.name" type="text" placeholder="请输入机构名称" />
         </div>
         <div class="form-group">
           <label>排序</label>
-          <input v-model.number="formData.sort_order" type="number" min="0" />
+          <input class="ui-field" v-model.number="formData.sort_order" type="number" min="0" />
         </div>
         <div v-if="modalMode === 'edit'" class="form-group">
           <label>状态</label>
@@ -313,8 +313,8 @@ onMounted(() => {
           </label>
         </div>
         <div class="modal-actions">
-          <button class="btn-secondary" @click="showModal = false">取消</button>
-          <button class="btn-primary" @click="handleSubmit">保存</button>
+          <button type="button" class="btn-secondary ui-button" @click="showModal = false">取消</button>
+          <button type="button" class="btn-primary ui-button ui-button-primary" @click="handleSubmit">保存</button>
         </div>
       </div>
     </div>

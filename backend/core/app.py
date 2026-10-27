@@ -12,6 +12,7 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from backend.api.v1.endpoints.ai_weekly_summary import router as ai_summary_router
 from backend.api.v1.endpoints.auth import router as auth_router
+from backend.api.v1.endpoints.native_open import router as native_open_router
 from backend.api.v1.endpoints.digital_project_outcomes import router as digital_project_outcomes_router
 from backend.api.v1.endpoints.digital_projects import progress_router as project_progress_types_router
 from backend.api.v1.endpoints.digital_projects import router as digital_projects_router
@@ -20,7 +21,10 @@ from backend.api.v1.endpoints.digital_projects import unit_router as constructio
 from backend.api.v1.endpoints.organizations import router as organizations_router
 from backend.api.v1.endpoints.pdf_tools import router as pdf_router
 from backend.api.v1.endpoints.permissions import router as permissions_router
+from backend.api.v1.endpoints.personal_plan import router as personal_plan_router
+from backend.api.v1.endpoints.memos import router as memos_router
 from backend.api.v1.endpoints.python_learning import router as python_learning_router
+from backend.api.v1.endpoints.python_focus import router as python_focus_router
 from backend.api.v1.endpoints.quick_links import router as quick_links_router
 from backend.api.v1.endpoints.roles import router as roles_router
 from backend.api.v1.endpoints.todos import router as todos_router
@@ -28,7 +32,18 @@ from backend.api.v1.endpoints.todos import weekly_router
 from backend.api.v1.endpoints.users import router as users_router
 from backend.api.v1.endpoints.work_types import router as work_types_router
 from backend.core.config import settings
+from backend.api.v1.endpoints.expense_menus import router as expense_menus_router
+from backend.core.menu_migrations import ensure_menu_schema
+from backend.core.reception_migrations import ensure_reception_schema
+from backend.api.v1.endpoints.receptions import router as receptions_router
+from backend.api.v1.endpoints.reception_wines import router as reception_wines_router
+from backend.api.v1.endpoints.wildlife import router as wildlife_router
+from backend.core.logging import configure_logging
 from backend.core.migrations import ensure_task_management_schema
+from backend.core.question_migrations import ensure_question_schema
+from backend.core.research_plan_migrations import ensure_research_plan_schema
+from backend.api.v1.endpoints.research_plans import router as research_plans_router
+from backend.api.v1.endpoints.question_banks import router as question_banks_router
 
 logger = logging.getLogger(__name__)
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -47,6 +62,7 @@ def _frontend_index_path() -> Path:
 
 def create_app() -> FastAPI:
     """Create and configure the FastAPI application."""
+    configure_logging()
     settings.validate_security_configuration()
 
     app = FastAPI(
@@ -66,10 +82,26 @@ def create_app() -> FastAPI:
             raise RuntimeError("Production CORS and trusted hosts must use explicit allowlists")
         if not settings.debug and not settings.auth_cookie_secure:
             raise RuntimeError("AUTH_COOKIE_SECURE must be enabled in production")
+        await ensure_menu_schema()
+        await ensure_reception_schema()
+        await ensure_question_schema()
+        await ensure_research_plan_schema()
         try:
             await asyncio.wait_for(ensure_task_management_schema(), timeout=8)
         except Exception as exc:  # pragma: no cover - startup environment issues are logged only
             logger.warning("Startup migration did not complete; application will continue: %s", exc)
+
+    @app.on_event("startup")
+    async def start_reception_ai_worker() -> None:
+        from backend.services.reception_ai_worker import run_worker
+        app.state.reception_ai_worker = asyncio.create_task(run_worker())
+
+    @app.on_event("shutdown")
+    async def stop_reception_ai_worker() -> None:
+        task = getattr(app.state, 'reception_ai_worker', None)
+        if task:
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
 
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=settings.trusted_hosts)
     app.add_middleware(
@@ -82,6 +114,15 @@ def create_app() -> FastAPI:
 
     @app.middleware("http")
     async def add_security_headers(request: Request, call_next):
+        if request.url.path.startswith('/api/v1/question-banks/') and request.method in {'POST', 'PUT'}:
+            chunks = []
+            size = 0
+            async for chunk in request.stream():
+                size += len(chunk)
+                if size > 75_000_000:
+                    return JSONResponse(status_code=413, content={'detail': 'Question data exceeds upload limit'})
+                chunks.append(chunk)
+            request._body = b''.join(chunks)
         response = await call_next(request)
         response.headers.setdefault("X-Content-Type-Options", "nosniff")
         response.headers.setdefault("X-Frame-Options", "DENY")
@@ -108,10 +149,16 @@ def create_app() -> FastAPI:
         return response
 
     app.include_router(auth_router)
+    app.include_router(expense_menus_router)
+    app.include_router(receptions_router)
+    app.include_router(reception_wines_router)
+    app.include_router(wildlife_router)
+    app.include_router(native_open_router)
     app.include_router(todos_router)
     app.include_router(weekly_router)
     app.include_router(pdf_router)
     app.include_router(python_learning_router)
+    app.include_router(python_focus_router)
     app.include_router(quick_links_router)
     app.include_router(digital_projects_router)
     app.include_router(digital_project_outcomes_router)
@@ -121,9 +168,13 @@ def create_app() -> FastAPI:
     app.include_router(organizations_router)
     app.include_router(roles_router)
     app.include_router(permissions_router)
+    app.include_router(personal_plan_router)
+    app.include_router(memos_router)
     app.include_router(users_router)
     app.include_router(ai_summary_router)
     app.include_router(work_types_router)
+    app.include_router(question_banks_router)
+    app.include_router(research_plans_router)
 
     @app.exception_handler(Exception)
     async def global_exception_handler(request: Request, exc: Exception) -> JSONResponse:

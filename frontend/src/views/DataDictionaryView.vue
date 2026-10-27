@@ -141,7 +141,7 @@ onMounted(loadItems)
 </script>
 
 <template>
-  <section class="dictionary-page">
+  <section class="ui-page ui-rollout dictionary-page">
     <div class="dictionary-layout">
       <aside class="dictionary-tabs" aria-label="数据字典分类">
         <button
@@ -155,16 +155,16 @@ onMounted(loadItems)
       </aside>
 
       <div class="dictionary-main">
-        <div class="dictionary-toolbar">
-          <input v-model="form.name" class="dictionary-input name" type="text" :placeholder="activeTitle + '名称'" @keydown.enter="submitForm" />
-          <input v-model.number="form.sort_order" class="dictionary-input order" type="number" min="0" title="排序" />
+        <div class="dictionary-toolbar ui-toolbar"><h2 class="ui-inline-title">{{ activeTitle }}</h2>
+          <input v-model="form.name" class="ui-field dictionary-input name" type="text" :placeholder="activeTitle + '名称'" @keydown.enter="submitForm" />
+          <input v-model.number="form.sort_order" class="ui-field dictionary-input order" type="number" min="0" title="排序" />
           <label class="dictionary-active"><input v-model="form.is_active" type="checkbox" /> 启用</label>
-          <button class="dictionary-primary" type="button" :disabled="saving" @click="submitForm">{{ editingId === null ? '新增' : '保存' }}</button>
-          <button v-if="editingId !== null" class="dictionary-secondary" type="button" :disabled="saving" @click="resetForm">取消</button>
+          <button class="dictionary-primary ui-button ui-button-primary" type="button" :disabled="saving" @click="submitForm">{{ editingId === null ? '新增' : '保存' }}</button>
+          <button v-if="editingId !== null" class="dictionary-secondary ui-button" type="button" :disabled="saving" @click="resetForm">取消</button>
         </div>
 
         <div v-if="loading" class="dictionary-empty">加载中...</div>
-        <table v-else class="dictionary-table">
+        <table v-else class="dictionary-table ui-data-table">
           <thead>
             <tr><th>名称</th><th>排序</th><th>状态</th><th>操作</th></tr>
           </thead>

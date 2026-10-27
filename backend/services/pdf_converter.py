@@ -1,7 +1,7 @@
 """PDF 转换服务：Word/Excel/PDF 转 PDF，支持加密和禁止复制。
 
 依赖：
-- pywin32（Word/Excel COM 自动化，仅 Windows + Office 可用）
+- pywin32（Word/Excel COM 自动化，需要 Windows + Microsoft Office 或 WPS）
 - pypdf（PDF 加密与权限控制）
 """
 
@@ -21,6 +21,21 @@ SUPPORTED_EXTENSIONS = {".doc", ".docx", ".xls", ".xlsx", ".pdf"}
 PDF_TO_WORD_EXTENSIONS = {".pdf"}
 
 
+def _office_prog_id(office: str, wps: str) -> str:
+    """Use WPS's native COM registration when installed.
+
+    WPS can register Microsoft's ProgIDs without a working activation endpoint;
+    activating the native ProgID avoids that compatibility alias hanging.
+    """
+    import winreg
+
+    try:
+        with winreg.OpenKey(winreg.HKEY_CLASSES_ROOT, wps + r"\CLSID"):
+            return wps
+    except FileNotFoundError:
+        return office
+
+
 def _word_to_pdf(file_path: str, pdf_path: str) -> None:
     """通过 Word COM 将 Word 文档导出为 PDF。
 
@@ -38,7 +53,7 @@ def _word_to_pdf(file_path: str, pdf_path: str) -> None:
     word = None
     doc = None
     try:
-        word = win32com.client.Dispatch("Word.Application")
+        word = win32com.client.DispatchEx(_office_prog_id("Word.Application", "KWPS.Application"))
         word.Visible = False
         doc = word.Documents.Open(os.path.abspath(file_path))
         doc.ExportAsFixedFormat(
@@ -73,7 +88,7 @@ def _excel_to_pdf(file_path: str, pdf_path: str) -> None:
     excel = None
     wb = None
     try:
-        excel = win32com.client.Dispatch("Excel.Application")
+        excel = win32com.client.DispatchEx(_office_prog_id("Excel.Application", "KET.Application"))
         excel.Visible = False
         excel.DisplayAlerts = False
         wb = excel.Workbooks.Open(os.path.abspath(file_path))

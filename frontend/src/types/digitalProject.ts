@@ -77,6 +77,15 @@ export interface DigitalProjectReorderItem {
   id: number
   sort_order: number
 }
+
+export interface DigitalProjectFilters {
+  construction_unit_id?: number | null
+  project_type_id?: number | null
+  progress?: number | null
+  keyword?: string
+  start_year?: number | null
+  end_year?: number | null
+}
 export interface DigitalProjectStatisticsYear {
   year: number
   started_count: number

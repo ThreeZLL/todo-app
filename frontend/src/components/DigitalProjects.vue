@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { getAccessToken } from '@/api/session'
-import { computed, onMounted, ref } from 'vue'
+import { computed, nextTick, onMounted, ref } from 'vue'
 import AttachmentPreview from '@/components/AttachmentPreview.vue'
+import ConfirmDialog from '@/components/ConfirmDialog.vue'
+import YearDropdown from '@/components/YearDropdown.vue'
 import { showToast } from '@/composables/useToast'
 import { usePermissionStore } from '@/stores/permission'
 import * as digitalProjectApi from '@/api/digitalProject'
@@ -17,7 +19,23 @@ const saving = ref(false)
 const showForm = ref(false)
 const editingId = ref<number | null>(null)
 const pendingFiles = ref<File[]>([])
-const filters = ref({ keyword: '', constructionUnitId: null as number | null, progressId: null as number | null })
+const filters = ref({ keyword: '', constructionUnitId: null as number | null, progressId: null as number | null, projectTypeId: null as number | null, startYear: null as number | null, endYear: null as number | null })
+const selectedProjectId = ref<number | null>(null)
+const deleteTarget = ref<DigitalProject | null>(null)
+const deleting = ref(false)
+const selectedProject = computed(() => projects.value.find(project => project.id === selectedProjectId.value))
+const currentYear = new Date().getFullYear()
+const yearOptions = [
+  ...Array.from({ length: currentYear - 1900 + 1 }, (_, index) => currentYear - index),
+  ...Array.from({ length: 10 }, (_, index) => currentYear + index + 1),
+]
+const totals = computed(() => {
+  // Sum hundredths of a ten-thousand yuan to avoid fractional display drift.
+  const budget = projects.value.reduce((sum, project) => sum + Math.round(Number(project.budget_amount ?? 0) * 100), 0)
+  const contract = projects.value.reduce((sum, project) => sum + Math.round(Number(project.contract_amount ?? 0) * 100), 0)
+  return { budget: budget / 100, contract: contract / 100 }
+})
+let loadVersion = 0
 const form = ref({
   construction_unit_id: null as number | null,
   project_name: '',
@@ -34,6 +52,10 @@ const previewVisible = ref(false)
 const previewUrl = ref('')
 const previewName = ref('')
 const previewType = ref('')
+const attachmentProjectId = ref<number | null>(null)
+const attachmentCloseButton = ref<HTMLButtonElement | null>(null)
+let attachmentTrigger: HTMLButtonElement | null = null
+const attachmentProject = computed(() => projects.value.find((project) => project.id === attachmentProjectId.value) ?? null)
 const draggingProjectId = ref<number | null>(null)
 const dragOverProjectId = ref<number | null>(null)
 
@@ -138,7 +160,9 @@ function buildPayload(): DigitalProjectPayload | null {
 }
 
 async function loadData(): Promise<void> {
+  const version = ++loadVersion
   loading.value = true
+  selectedProjectId.value = null
   try {
     const [unitList, progressList, typeList, projectList] = await Promise.all([
       digitalProjectApi.fetchConstructionUnits(false),
@@ -147,9 +171,13 @@ async function loadData(): Promise<void> {
       digitalProjectApi.fetchDigitalProjects({
         construction_unit_id: filters.value.constructionUnitId,
         progress: filters.value.progressId,
+        project_type_id: filters.value.projectTypeId,
         keyword: filters.value.keyword.trim() || undefined,
+        start_year: filters.value.startYear,
+        end_year: filters.value.endYear,
       }),
     ])
+    if (version !== loadVersion) return
     units.value = unitList
     progressTypes.value = progressList
     projectTypes.value = typeList
@@ -157,9 +185,11 @@ async function loadData(): Promise<void> {
     if (!form.value.construction_unit_id) form.value.construction_unit_id = unitList[0]?.id ?? null
     if (!form.value.project_progress_id) form.value.project_progress_id = progressList[0]?.id ?? null
   } catch (e) {
+    if (version !== loadVersion) return
+    projects.value = []
     showToast('加载项目建设情况失败：' + errMsg(e))
   } finally {
-    loading.value = false
+    if (version === loadVersion) loading.value = false
   }
 }
 
@@ -184,13 +214,25 @@ async function saveProject(): Promise<void> {
   }
 }
 
-async function removeProject(project: DigitalProject): Promise<void> {
-  if (!confirm(`确认删除项目“${project.project_name}”？`)) return
+function requestDelete(): void {
+  if (canDelete.value && selectedProject.value && !loading.value && !deleting.value) {
+    deleteTarget.value = selectedProject.value
+  }
+}
+
+async function removeProject(): Promise<void> {
+  const project = deleteTarget.value
+  if (!canDelete.value || !project || deleting.value) return
+  deleting.value = true
   try {
     await digitalProjectApi.deleteDigitalProject(project.id)
+    deleteTarget.value = null
+    selectedProjectId.value = null
     await loadData()
   } catch (e) {
     showToast('删除失败：' + errMsg(e))
+  } finally {
+    deleting.value = false
   }
 }
 
@@ -289,6 +331,20 @@ function canInlinePreview(fileType: string): boolean {
   return ['pdf', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'doc', 'docx', 'xlsx', 'xls', 'csv'].includes(fileType.toLowerCase())
 }
 
+async function openAttachments(project: DigitalProject, event: MouseEvent): Promise<void> {
+  attachmentTrigger = event.currentTarget as HTMLButtonElement
+  attachmentProjectId.value = project.id
+  await nextTick()
+  attachmentCloseButton.value?.focus()
+}
+
+function closeAttachments(): void {
+  if (previewVisible.value) return
+  attachmentProjectId.value = null
+  attachmentTrigger?.focus()
+  attachmentTrigger = null
+}
+
 function openPreview(project: DigitalProject, attachment: DigitalProjectAttachment): void {
   previewUrl.value = digitalProjectApi.getDigitalProjectAttachmentUrl(project.id, attachment.id, true)
   previewName.value = attachment.file_name
@@ -339,7 +395,7 @@ function formatAmount(value: string | number | null): string {
 
 
 function resetFilters(): void {
-  filters.value = { keyword: '', constructionUnitId: null, progressId: null }
+  filters.value = { keyword: '', constructionUnitId: null, progressId: null, projectTypeId: null, startYear: null, endYear: null }
   loadData()
 }
 
@@ -350,29 +406,39 @@ onMounted(() => {
 </script>
 
 <template>
-  <section class="digital-projects">
-    <div class="project-toolbar">
+  <section class="ui-page ui-rollout digital-projects">
+    <div class="project-toolbar ui-toolbar"><h2 class="ui-inline-title">项目建设情况</h2>
       <div class="project-filters">
-        <input v-model="filters.keyword" class="filter-input keyword" type="text" placeholder="搜索项目/系统/厂家" @keydown.enter="loadData" />
-        <select v-model="filters.constructionUnitId" class="filter-input" @change="loadData">
+        <input v-model="filters.keyword" class="ui-field filter-input keyword" type="text" placeholder="模糊搜索项目名称或厂家" aria-label="模糊搜索项目名称或厂家" @keydown.enter="loadData" />
+        <select v-model="filters.constructionUnitId" class="ui-field filter-input" @change="loadData">
           <option :value="null">全部建设单位</option>
           <option v-for="unit in units" :key="unit.id" :value="unit.id">{{ unit.name }}</option>
         </select>
-        <select v-model="filters.progressId" class="filter-input" @change="loadData">
+        <select v-model="filters.projectTypeId" class="ui-field filter-input" aria-label="项目类型" @change="loadData">
+          <option :value="null">全部项目类型</option>
+          <option v-for="type in projectTypes" :key="type.id" :value="type.id">{{ type.name }}</option>
+        </select>
+        <select v-model="filters.progressId" class="ui-field filter-input" @change="loadData">
           <option :value="null">全部项目进度</option>
           <option v-for="progress in progressTypes" :key="progress.id" :value="progress.id">{{ progress.name }}</option>
         </select>
-        <button class="filter-btn" type="button" @click="loadData">查询</button>
-        <button class="filter-btn ghost" type="button" @click="resetFilters">重置</button>
+        <YearDropdown v-model="filters.startYear" label="全部开始年份" :years="yearOptions" @change="loadData" />
+        <YearDropdown v-model="filters.endYear" label="全部结束年份" :years="yearOptions" @change="loadData" />
+        <button class="filter-btn ui-button" type="button" @click="loadData">查询</button>
+        <button class="filter-btn ghost ui-button" type="button" @click="resetFilters">重置</button>
       </div>
-      <button v-if="canCreate" class="primary-btn" type="button" @click="openCreateForm">新建</button>
+      <div class="project-toolbar-actions">
+        <button v-if="canCreate" class="primary-btn ui-button ui-button-primary" type="button" @click="openCreateForm">新建</button>
+        <button v-if="canDelete" class="filter-btn danger ui-button" type="button" :disabled="!selectedProject || loading || deleting" @click="requestDelete">删除</button>
+      </div>
     </div>
 
     <div v-if="loading" class="project-state">加载中...</div>
     <div v-else-if="projects.length === 0" class="project-state">暂无项目建设情况</div>
-    <div v-else class="project-table-wrap">
-      <table class="project-table">
+    <div v-else class="project-table-wrap ui-table-scroll">
+      <table class="project-table ui-data-table">
         <colgroup>
+          <col v-if="canDelete" class="col-select-width" />
           <col class="col-index-width" />
           <col class="col-unit-width" />
           <col class="col-name-width" />
@@ -385,10 +451,10 @@ onMounted(() => {
           <col class="col-date-width" />
           <col class="col-money-width" />
           <col class="col-money-width" />
-          <col class="col-action-width" />
         </colgroup>
         <thead>
           <tr>
+            <th v-if="canDelete" scope="col">选择</th>
             <th class="col-index">序号</th>
             <th>建设单位</th>
             <th>项目名称</th>
@@ -401,38 +467,38 @@ onMounted(() => {
             <th>项目结束时间</th>
             <th>预算（万元）</th>
             <th>合同（万元）</th>
-            <th class="col-actions">操作</th>
           </tr>
         </thead>
         <tbody>
           <tr
             v-for="(project, index) in projects"
             :key="project.id"
-            :draggable="canSort"
-            :class="{ dragging: draggingProjectId === project.id, 'drag-over': dragOverProjectId === project.id }"
-            @dragstart="onProjectDragStart(project, $event)"
+            :class="{ dragging: draggingProjectId === project.id, 'drag-over': dragOverProjectId === project.id, 'is-selected': selectedProjectId === project.id }"
             @dragover="onProjectDragOver(project, $event)"
             @drop.prevent="onProjectDrop(project)"
             @dragend="onProjectDragEnd"
             @dragleave="dragOverProjectId = null"
           >
-            <td class="col-index" :title="canSort ? '拖拽调整排序' : ''">{{ index + 1 }}</td>
+            <td v-if="canDelete" class="select-cell">
+              <input v-model="selectedProjectId" type="radio" name="selected-digital-project" :value="project.id" :aria-label="`选择项目：${project.project_name}`" :disabled="deleting" />
+            </td>
+            <td class="col-index" :class="{ 'sort-handle': canSort }" :draggable="canSort" :title="canSort ? '拖拽序号调整排序' : ''" @dragstart.stop="onProjectDragStart(project, $event)">{{ index + 1 }}</td>
             <td class="unit-cell" :title="project.construction_unit?.name || ''">{{ project.construction_unit?.name || '-' }}</td>
-            <td class="project-name">{{ project.project_name }}</td>
+            <td class="project-name">
+              <button v-if="canUpdate" class="project-name-link" type="button" :aria-label="`编辑项目：${project.project_name}`" @click="startEdit(project)">{{ project.project_name }}</button>
+              <span v-else>{{ project.project_name }}</span>
+            </td>
             <td class="intro-cell" :title="project.system_intro || ''"><div class="intro-scroll" tabindex="0">{{ project.system_intro || '-' }}</div></td>
             <td class="attachment-cell">
-              <div v-if="project.attachments.length > 0" class="attachment-list">
-                <div v-for="attachment in project.attachments" :key="attachment.id" class="attachment-chip">
-                  <span class="attachment-name" :title="attachment.file_name">{{ attachment.file_name }}</span>
-                  <button
-                    v-if="canInlinePreview(attachment.file_type)"
-                    type="button"
-                    @click="openPreview(project, attachment)"
-                  >预览</button>
-                  <button type="button" @click="downloadAttachment(project, attachment)">下载</button>
-                </div>
-              </div>
-              <span v-else class="muted">-</span>
+              <button
+                v-if="project.attachments.length > 0"
+                class="attachment-count"
+                type="button"
+                aria-haspopup="dialog"
+                :aria-label="`${project.project_name}：查看 ${project.attachments.length} 个附件`"
+                @click="openAttachments(project, $event)"
+              >附件（{{ project.attachments.length }}）</button>
+              <span v-else class="muted">—</span>
             </td>
             <td>{{ project.project_type?.name || '-' }}</td>
             <td class="vendor-cell" :title="project.vendor || ''">{{ project.vendor || '-' }}</td>
@@ -441,17 +507,51 @@ onMounted(() => {
             <td>{{ formatMonth(project.end_date) }}</td>
             <td class="amount-cell">{{ formatAmount(project.budget_amount) }}</td>
             <td class="amount-cell">{{ formatAmount(project.contract_amount) }}</td>
-            <td class="col-actions">
-              <button v-if="canUpdate" class="text-btn" type="button" @click="startEdit(project)">编辑</button>
-              <button v-if="canDelete" class="text-btn danger" type="button" @click="removeProject(project)">删除</button>
-            </td>
           </tr>
         </tbody>
       </table>
     </div>
 
+    <div v-if="!loading" class="project-totals" role="status">
+      <span>当前查询结果：共 <strong>{{ projects.length }}</strong> 个项目</span>
+      <span>预算合计（万元）：<strong>{{ formatAmount(totals.budget) }}</strong></span>
+      <span>合同合计（万元）：<strong>{{ formatAmount(totals.contract) }}</strong></span>
+    </div>
+
+    <ConfirmDialog
+      :visible="deleteTarget !== null"
+      :message="`确定要删除项目“${deleteTarget?.project_name ?? ''}”吗？`"
+      hint="删除后将从项目列表中移除，请谨慎操作"
+      :confirm-text="deleting ? '删除中…' : '确认删除'"
+      :busy="deleting"
+      @cancel="deleteTarget = null"
+      @confirm="removeProject"
+    />
+
+    <div v-if="attachmentProject" class="modal-overlay" @click.self="closeAttachments" @keydown.esc.stop.prevent="closeAttachments">
+      <div class="project-modal attachment-modal ui-dialog" role="dialog" aria-modal="true" aria-labelledby="project-attachments-title">
+        <div class="modal-head">
+          <h3 id="project-attachments-title">项目附件（{{ attachmentProject.attachments.length }}）</h3>
+          <button ref="attachmentCloseButton" class="close-btn" type="button" aria-label="关闭附件列表" @click="closeAttachments">×</button>
+        </div>
+        <div class="attachment-modal-body">
+          <p class="attachment-project-name">{{ attachmentProject.project_name }}</p>
+          <div v-if="attachmentProject.attachments.length === 0" class="empty-attachments">暂无附件</div>
+          <div v-else class="edit-attachment-list">
+            <div v-for="attachment in attachmentProject.attachments" :key="attachment.id" class="edit-attachment-item">
+              <span class="attachment-file-name">{{ attachment.file_name }}</span>
+              <div class="attachment-actions">
+                <button v-if="canInlinePreview(attachment.file_type)" type="button" @click="openPreview(attachmentProject, attachment)">预览</button>
+                <button type="button" @click="downloadAttachment(attachmentProject, attachment)">下载</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <div v-if="showForm" class="modal-overlay">
-      <div class="project-modal">
+      <div class="project-modal ui-dialog">
         <div class="modal-head">
           <h3>{{ editingId === null ? '新建项目建设情况' : '编辑项目建设情况' }}</h3>
           <button class="close-btn" type="button" @click="closeForm">×</button>
@@ -459,51 +559,51 @@ onMounted(() => {
         <div class="project-form">
           <label>
             <span>建设单位</span>
-            <select v-model="form.construction_unit_id">
+            <select class="ui-field" v-model="form.construction_unit_id">
               <option v-for="unit in units" :key="unit.id" :value="unit.id">{{ unit.name }}</option>
             </select>
           </label>
           <label>
             <span>项目名称</span>
-            <input v-model="form.project_name" type="text" maxlength="200" />
+            <input class="ui-field" v-model="form.project_name" type="text" maxlength="200" />
           </label>
           <label>
             <span>项目类型</span>
-            <select v-model="form.project_type_id">
+            <select class="ui-field" v-model="form.project_type_id">
               <option :value="null">请选择项目类型</option>
               <option v-for="type in projectTypes" :key="type.id" :value="type.id">{{ type.name }}</option>
             </select>
           </label>
           <label>
             <span>厂家</span>
-            <input v-model="form.vendor" type="text" maxlength="200" />
+            <input class="ui-field" v-model="form.vendor" type="text" maxlength="200" />
           </label>
           <label>
             <span>项目进度</span>
-            <select v-model="form.project_progress_id">
+            <select class="ui-field" v-model="form.project_progress_id">
               <option :value="null">请选择项目进度</option>
               <option v-for="progress in progressTypes" :key="progress.id" :value="progress.id">{{ progress.name }}</option>
             </select>
           </label>
           <label>
             <span>项目开始时间</span>
-            <input v-model="form.start_date" type="month" />
+            <input class="ui-field" v-model="form.start_date" type="month" />
           </label>
           <label>
             <span>项目结束时间</span>
-            <input v-model="form.end_date" type="month" />
+            <input class="ui-field" v-model="form.end_date" type="month" />
           </label>
           <label>
             <span>预算（万元）</span>
-            <input v-model.number="form.budget_amount" type="number" min="0" step="0.01" />
+            <input class="ui-field" v-model.number="form.budget_amount" type="number" min="0" step="0.01" />
           </label>
           <label>
             <span>合同（万元）</span>
-            <input v-model.number="form.contract_amount" type="number" min="0" step="0.01" />
+            <input class="ui-field" v-model.number="form.contract_amount" type="number" min="0" step="0.01" />
           </label>
           <label class="wide">
             <span>系统介绍</span>
-            <textarea v-model="form.system_intro" rows="5" maxlength="5000"></textarea>
+            <textarea class="ui-field" v-model="form.system_intro" rows="5" maxlength="5000"></textarea>
           </label>
           <label v-if="canAttachment" class="wide attachment-drop-field">
             <span>新增附件</span>
@@ -541,8 +641,8 @@ onMounted(() => {
           </div>
         </div>
         <div class="modal-actions">
-          <button class="filter-btn ghost" type="button" :disabled="saving" @click="closeForm">取消</button>
-          <button class="primary-btn" type="button" :disabled="saving" @click="saveProject">{{ saving ? '保存中...' : '保存' }}</button>
+          <button class="filter-btn ghost ui-button" type="button" :disabled="saving" @click="closeForm">取消</button>
+          <button class="primary-btn ui-button ui-button-primary" type="button" :disabled="saving" @click="saveProject">{{ saving ? '保存中...' : '保存' }}</button>
         </div>
       </div>
     </div>
@@ -559,6 +659,18 @@ onMounted(() => {
 
 <style scoped>
 .digital-projects, .digital-project-outcomes { display: flex; flex-direction: column; gap: 12px; }
+.project-toolbar-actions { display: flex; gap: 8px; flex-shrink: 0; }
+.filter-btn.danger { color: var(--danger-600); }
+.filter-btn:disabled { opacity: .45; cursor: not-allowed; }
+.col-select-width { width: 52px; }
+.select-cell { text-align: center; }
+.select-cell input { cursor: pointer; accent-color: var(--primary-600); }
+.project-table tr.is-selected td { background: var(--primary-50); }
+.project-name-link { border: 0; padding: 0; background: none; font: inherit; color: var(--primary-600); text-align: left; cursor: pointer; overflow-wrap: anywhere; }
+.project-name-link:hover { text-decoration: underline; }
+.project-name-link:focus-visible { outline: 2px solid var(--primary-400); outline-offset: 3px; }
+.project-totals { display: flex; flex-wrap: wrap; gap: 12px 28px; padding: 14px 16px; border: 1px solid var(--gray-200); border-radius: var(--radius-md); background: var(--gray-50); color: var(--gray-700); font-size: 13px; }
+.project-totals strong { font-variant-numeric: tabular-nums; }
 .project-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px; border: 1px solid var(--gray-100); border-radius: var(--radius-md); background: #f8fafc; }
 .project-filters { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; min-width: 0; }
 .filter-input { height: 32px; border: 1px solid var(--gray-200); border-radius: var(--radius-md); padding: 0 10px; color: var(--gray-700); background: #fff; font-size: 13px; outline: none; transition: var(--transition-fast); }
@@ -572,11 +684,13 @@ onMounted(() => {
 .project-state { padding: 30px; text-align: center; color: var(--gray-500); background: var(--gray-50); border: 1px dashed var(--gray-200); border-radius: 10px; }
 .project-table-wrap { max-height: calc(100vh - 250px); overflow: auto; border: 1px solid var(--gray-200); border-radius: var(--radius-md); background: #fff; }
 .project-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px; table-layout: fixed; }
-.digital-projects .project-table { min-width: 2240px; }
+.digital-projects .project-table { min-width: 1940px; }
 .digital-project-outcomes .project-table { min-width: 980px; }
 .project-table th, .project-table td { padding: 8px 12px; border-bottom: 1px solid var(--gray-100); vertical-align: top; text-align: left; color: var(--gray-700); line-height: 1.45; }
+.digital-projects.ui-page.ui-rollout .project-table td { padding-top: 15px; padding-bottom: 15px; }
 .project-table tbody tr:hover { background: var(--gray-50); }
-.digital-projects .project-table tbody tr[draggable="true"] { cursor: grab; }
+.digital-projects .project-table tbody td { user-select: text; }
+.digital-projects .project-table tbody .sort-handle { cursor: grab; user-select: none; }
 .digital-projects .project-table tbody tr.dragging { opacity: .55; }
 .digital-projects .project-table tbody tr.drag-over { outline: 2px solid var(--primary-300); outline-offset: -2px; background: var(--primary-50); }
 .project-table th { position: sticky; top: 0; z-index: 1; background: #f3f6fb; color: var(--gray-600); font-weight: 650; white-space: nowrap; }
@@ -586,7 +700,7 @@ onMounted(() => {
 .digital-projects .col-name-width { width: 100px; }
 .digital-projects .col-type-width { width: 110px; }
 .digital-projects .col-intro-width { width: 640px; }
-.digital-projects .col-attachment-width { width: 400px; }
+.digital-projects .col-attachment-width { width: 100px; }
 .digital-projects .col-vendor-width { width: 150px; }
 .digital-projects .col-progress-width { width: 120px; }
 .digital-projects .col-date-width { width: 120px; }
@@ -598,13 +712,22 @@ onMounted(() => {
 .unit-cell { word-break: break-word; color: var(--gray-700); }
 .intro-cell { color: var(--gray-700); }
 .outcome-cell { color: var(--gray-700); }
-.intro-scroll { max-height: 96px; overflow-y: auto; padding-right: 6px; line-height: 1.45; outline: none; white-space: normal; word-break: break-word; }
+.intro-scroll { max-height: 115.2px; overflow-y: auto; padding-right: 6px; line-height: 1.74; outline: none; white-space: normal; word-break: break-word; }
 .intro-scroll::-webkit-scrollbar { width: 6px; }
 .intro-scroll::-webkit-scrollbar-thumb { background: var(--gray-300); border-radius: 999px; }
 .outcome-cell { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
 .vendor-cell { width: 126px; word-break: break-word; }
 .amount-cell { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.attachment-cell { width: 400px; }
+.attachment-cell { width: 100px; white-space: nowrap; }
+.attachment-count { border: none; background: none; color: var(--primary-600); cursor: pointer; font: inherit; padding: 0; white-space: nowrap; }
+.attachment-count:hover { color: var(--primary-700); text-decoration: underline; }
+.attachment-count:focus-visible { outline: 2px solid var(--primary-400); outline-offset: 3px; }
+.attachment-modal { width: min(640px, calc(100vw - 32px)); }
+.attachment-modal .modal-head { flex-shrink: 0; }
+.attachment-modal .close-btn { flex-shrink: 0; }
+.attachment-modal-body { min-height: 0; overflow-y: auto; padding: 16px 20px; }
+.attachment-project-name { margin: 0 0 12px; color: var(--gray-600); overflow-wrap: anywhere; }
+.attachment-file-name { min-width: 0; overflow-wrap: anywhere; color: var(--gray-700); }
 .attachment-list { display: flex; flex-direction: column; gap: 7px; }
 .attachment-chip { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 8px; min-width: 0; padding: 4px 0; }
 .attachment-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--gray-700); }

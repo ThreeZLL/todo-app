@@ -432,7 +432,10 @@ async def list_digital_projects(
     _current_user: User = Depends(require_permission("digital_project:view")),
     construction_unit_id: int | None = Query(None, description="建设单位ID"),
     progress: int | None = Query(None, description="项目进度ID"),
-    keyword: str | None = Query(None, description="项目名称/介绍/厂家关键字"),
+    keyword: str | None = Query(None, description="项目名称或厂家模糊搜索关键字"),
+    project_type_id: int | None = Query(None, ge=1, description="项目类型ID"),
+    start_year: int | None = Query(None, ge=1, le=9999, description="项目开始年份（精确匹配）"),
+    end_year: int | None = Query(None, ge=1, le=9999, description="项目结束年份（精确匹配）"),
 ) -> list[DigitalProjectResponse]:
     """按排序返回项目建设情况列表。"""
     return await project_crud.list_digital_projects(
@@ -440,6 +443,9 @@ async def list_digital_projects(
         construction_unit_id=construction_unit_id,
         progress=progress,
         keyword=keyword,
+        project_type_id=project_type_id,
+        start_year=start_year,
+        end_year=end_year,
     )
 
 

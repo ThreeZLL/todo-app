@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime, timedelta
 from pathlib import Path
 
-from sqlalchemy import case, func, select, update
+from sqlalchemy import case, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -24,7 +24,7 @@ from backend.schemas.todo import (
     TodoUpdate,
 )
 
-WEEK_DAYS = ["", "周一", "周二", "周三", "周四", "周五", "周六", "周日", "持续跟进", "偶尔关注"]
+WEEK_DAYS = ["", "港口发展", "西坝港", "靖江港", "沈丘港", "吕四港", "富湾港", "供应链", "持续跟进", "偶尔关注", "网络安全", "创新", "自主开发"]
 
 # 允许上传的文件扩展名
 ALLOWED_EXTENSIONS = ALLOWED_ATTACHMENT_EXTENSIONS
@@ -131,6 +131,7 @@ async def get_all_todos(
         select(Todo)
         .options(
             selectinload(Todo.progress_logs).selectinload(ProgressLog.attachments),
+            selectinload(Todo.progress_logs).selectinload(ProgressLog.children).selectinload(ProgressLog.attachments),
             selectinload(Todo.assignees),
             selectinload(Todo.creator),
             selectinload(Todo.work_type),
@@ -165,6 +166,7 @@ async def get_todos_by_assignee(
         .where(TodoAssignee.user_id == user_id)
         .options(
             selectinload(Todo.progress_logs).selectinload(ProgressLog.attachments),
+            selectinload(Todo.progress_logs).selectinload(ProgressLog.children).selectinload(ProgressLog.attachments),
             selectinload(Todo.assignees),
             selectinload(Todo.creator),
             selectinload(Todo.work_type),
@@ -195,6 +197,8 @@ async def get_todo_with_assignees(
             selectinload(Todo.creator),
             selectinload(Todo.work_type),
             selectinload(Todo.progress_logs).selectinload(ProgressLog.attachments),
+            selectinload(Todo.progress_logs).selectinload(ProgressLog.children).selectinload(ProgressLog.attachments),
+            selectinload(Todo.progress_logs).selectinload(ProgressLog.children).selectinload(ProgressLog.attachments),
         )
     )
     return result.scalar_one_or_none()
@@ -343,6 +347,7 @@ async def restore_todo(db: AsyncSession, todo_id: int, current_user: User | None
             selectinload(Todo.org),
             selectinload(Todo.operation_logs).selectinload(TodoOperationLog.operator),
             selectinload(Todo.progress_logs).selectinload(ProgressLog.attachments),
+            selectinload(Todo.progress_logs).selectinload(ProgressLog.children).selectinload(ProgressLog.attachments),
         )
     )
     todo = result.scalar_one_or_none()
@@ -407,6 +412,7 @@ async def set_assignees(
             selectinload(Todo.creator),
             selectinload(Todo.work_type),
             selectinload(Todo.progress_logs).selectinload(ProgressLog.attachments),
+            selectinload(Todo.progress_logs).selectinload(ProgressLog.children).selectinload(ProgressLog.attachments),
         )
     )
     todo = result.scalar_one_or_none()
@@ -491,7 +497,17 @@ async def add_progress_log(
     if todo_exists.scalar_one_or_none() is None:
         return None
 
-    log = ProgressLog(todo_id=todo_id, content=data.content.strip())
+    if data.parent_id is not None:
+        parent_result = await db.execute(select(ProgressLog).where(ProgressLog.id == data.parent_id))
+        parent = parent_result.scalar_one_or_none()
+        if parent is None or parent.todo_id != todo_id:
+            raise ValueError("父进度日志不存在或不属于当前任务")
+        if parent.parent_id is not None:
+            raise ValueError("子进度日志不能继续添加子日志")
+        if parent.is_completed:
+            raise ValueError("已完成的进度日志不能添加子日志")
+
+    log = ProgressLog(todo_id=todo_id, parent_id=data.parent_id, content=data.content.strip())
     db.add(log)
     await db.flush()  # 获取 log.id
 
@@ -518,7 +534,7 @@ async def add_progress_log(
     result = await db.execute(
         select(ProgressLog)
         .where(ProgressLog.id == log.id)
-        .options(selectinload(ProgressLog.attachments))
+        .options(selectinload(ProgressLog.attachments), selectinload(ProgressLog.children).selectinload(ProgressLog.attachments))
     )
     refreshed = result.scalar_one()
     return refreshed
@@ -575,10 +591,121 @@ async def update_progress_log(
         result = await fresh_db.execute(
             select(ProgressLog)
             .where(ProgressLog.id == log_id)
-            .options(selectinload(ProgressLog.attachments))
+            .options(selectinload(ProgressLog.attachments), selectinload(ProgressLog.children).selectinload(ProgressLog.attachments))
         )
         refreshed = result.scalar_one()
         return refreshed
+
+
+async def complete_progress_log(db: AsyncSession, todo_id: int, log_id: int) -> ProgressLog | None:
+    """完成一条进度日志并重置提醒；主日志须先完成全部子日志。"""
+    result = await db.execute(
+        select(ProgressLog)
+        .where(ProgressLog.id == log_id, ProgressLog.todo_id == todo_id)
+        .options(selectinload(ProgressLog.attachments), selectinload(ProgressLog.children).selectinload(ProgressLog.attachments))
+    )
+    log = result.scalar_one_or_none()
+    if log is None:
+        return None
+    if log.is_completed:
+        return log
+    if log.parent_id is None:
+        unfinished_children = await db.scalar(
+            select(func.count(ProgressLog.id)).where(
+                ProgressLog.parent_id == log.id,
+                ProgressLog.is_completed.is_(False),
+            )
+        )
+        if unfinished_children:
+            raise ValueError("请先完成全部子进度日志")
+    log.is_completed = True
+    log.is_reminded = False
+    log.completed_at = datetime.now()
+    await db.commit()
+    result = await db.execute(
+        select(ProgressLog).where(ProgressLog.id == log_id)
+        .options(selectinload(ProgressLog.attachments), selectinload(ProgressLog.children).selectinload(ProgressLog.attachments))
+    )
+    return result.scalar_one()
+
+
+async def reopen_progress_log(db: AsyncSession, todo_id: int, log_id: int) -> ProgressLog | None:
+    """将日志恢复为未完成；恢复子日志时同步恢复其已完成的主日志。"""
+    result = await db.execute(
+        select(ProgressLog)
+        .where(ProgressLog.id == log_id, ProgressLog.todo_id == todo_id)
+        .options(selectinload(ProgressLog.attachments))
+    )
+    log = result.scalar_one_or_none()
+    if log is None:
+        return None
+    log.is_completed = False
+    log.completed_at = None
+    if log.parent_id is not None:
+        # 不依赖 ORM identity map 中父对象的状态。无论父日志当前显示为何状态，
+        # 子日志恢复时都直接在同一事务内将同一待办下的父日志恢复为未完成。
+        # 这样刷新页面后也能从数据库读取到一致的父子状态。
+        await db.execute(
+            update(ProgressLog)
+            .where(
+                ProgressLog.id == log.parent_id,
+                ProgressLog.todo_id == todo_id,
+                ProgressLog.parent_id.is_(None),
+            )
+            .values(is_completed=False, completed_at=None)
+        )
+    await db.commit()
+    result = await db.execute(
+        select(ProgressLog).where(ProgressLog.id == log_id)
+        .options(selectinload(ProgressLog.attachments), selectinload(ProgressLog.children).selectinload(ProgressLog.attachments))
+    )
+    return result.scalar_one()
+
+
+async def set_progress_log_reminder(
+    db: AsyncSession, todo_id: int, log_id: int, is_reminded: bool
+) -> ProgressLog | None:
+    """Persist the visual reminder state for either a main or child progress log."""
+    result = await db.execute(
+        select(ProgressLog)
+        .where(ProgressLog.id == log_id, ProgressLog.todo_id == todo_id)
+        .options(
+            selectinload(ProgressLog.attachments),
+            selectinload(ProgressLog.children).selectinload(ProgressLog.attachments),
+        )
+    )
+    log = result.scalar_one_or_none()
+    if log is None:
+        return None
+    log.is_reminded = is_reminded
+    await db.commit()
+    result = await db.execute(
+        select(ProgressLog).where(ProgressLog.id == log_id)
+        .options(
+            selectinload(ProgressLog.attachments),
+            selectinload(ProgressLog.children).selectinload(ProgressLog.attachments),
+        )
+    )
+    return result.scalar_one()
+
+
+async def delete_child_progress_log(db: AsyncSession, todo_id: int, log_id: int) -> bool:
+    """删除一条子进度日志。
+
+    仅允许删除具有父日志的记录，避免通过该接口误删主进度日志。附件记录
+    由 ORM/数据库外键级联删除；上传文件沿用现有附件删除策略继续保留。
+    """
+    result = await db.execute(
+        select(ProgressLog)
+        .where(ProgressLog.id == log_id, ProgressLog.todo_id == todo_id)
+        .options(selectinload(ProgressLog.attachments))
+    )
+    log = result.scalar_one_or_none()
+    if log is None or log.parent_id is None:
+        return False
+    await db.delete(log)
+    await db.commit()
+    return True
 
 
 async def delete_progress_log_attachment(
@@ -661,7 +788,10 @@ async def get_weekly_report_data(
     db: AsyncSession,
     visible_todo_ids: list[int] | None = None,
 ) -> dict:
-    """查询本周报告所需数据（进行中 + 本周已完成任务及其进度日志）。
+    """查询本周报告所需数据。
+
+    进行中任务始终保留；已完成任务除任务本身在本周完成外，任一主/子
+    进度日志在本周创建或完成时也应纳入周报，确保周内进度不会遗漏。
 
     Args:
         db: 异步数据库会话。
@@ -672,6 +802,9 @@ async def get_weekly_report_data(
     today = datetime.now().date()
     week_start = today - timedelta(days=today.weekday())
     week_end = week_start + timedelta(days=6)
+
+    week_start_at = datetime.combine(week_start, datetime.min.time())
+    week_end_at = datetime.combine(week_end, datetime.max.time())
 
     visibility_filter = (
         Todo.id.in_(visible_todo_ids)
@@ -689,26 +822,72 @@ async def get_weekly_report_data(
         )
         .options(
             selectinload(Todo.progress_logs).selectinload(ProgressLog.attachments),
+            selectinload(Todo.progress_logs).selectinload(ProgressLog.children).selectinload(ProgressLog.attachments),
             selectinload(Todo.work_type),
         )
     )
     active_todos = list(active_result.scalars().all())
 
-    # 本周已完成任务
+    # 本周已完成任务。除任务完成时间外，进度日志的创建/完成时间也是
+    # 周报归属依据；子日志与主日志共用 todo_id，因此可一次覆盖两层日志。
+    progress_log_in_week = (
+        select(ProgressLog.id)
+        .where(
+            ProgressLog.todo_id == Todo.id,
+            or_(
+                ProgressLog.created_at.between(week_start_at, week_end_at),
+                ProgressLog.completed_at.between(week_start_at, week_end_at),
+            ),
+        )
+        .exists()
+    )
     completed_result = await db.execute(
         select(Todo)
         .where(
             Todo.completed == True,  # noqa: E712
-            Todo.completed_at >= datetime.combine(week_start, datetime.min.time()),
-            Todo.completed_at <= datetime.combine(week_end, datetime.max.time()),
+            or_(
+                Todo.completed_at.between(week_start_at, week_end_at),
+                progress_log_in_week,
+            ),
             *([visibility_filter] if visibility_filter is not None else []),
         )
         .options(
             selectinload(Todo.progress_logs).selectinload(ProgressLog.attachments),
+            selectinload(Todo.progress_logs).selectinload(ProgressLog.children).selectinload(ProgressLog.attachments),
             selectinload(Todo.work_type),
         )
     )
     completed_todos = list(completed_result.scalars().all())
+
+    def _serialize_progress_log(log: ProgressLog) -> dict:
+        """序列化主日志及其一层子日志，保持周报接口与任务接口一致。"""
+        return {
+            "id": log.id,
+            "todo_id": log.todo_id,
+            "parent_id": log.parent_id,
+            "content": log.content,
+            "is_completed": log.is_completed,
+            "completed_at": log.completed_at,
+            "is_reminded": log.is_reminded,
+            "created_at": log.created_at,
+            "updated_at": log.updated_at,
+            "attachments": [],
+            "children": [
+                {
+                    "id": child.id,
+                    "todo_id": child.todo_id,
+                    "parent_id": child.parent_id,
+                    "content": child.content,
+                    "is_completed": child.is_completed,
+                    "completed_at": child.completed_at,
+                    "is_reminded": child.is_reminded,
+                    "created_at": child.created_at,
+                    "updated_at": child.updated_at,
+                    "attachments": [],
+                }
+                for child in log.children
+            ],
+        }
 
     def _to_item(t: Todo, include_completed_at: bool = False) -> dict:
         """将 Todo ORM 对象转换为周报条目字典。"""
@@ -719,10 +898,7 @@ async def get_weekly_report_data(
             "week_day_label": WEEK_DAYS[t.week_day] if t.week_day else "持续跟进",
             "work_type_name": t.work_type.name if t.work_type else None,
             "started_at": t.started_at,
-            "progress_logs": [
-                {"id": l.id, "todo_id": l.todo_id, "content": l.content, "created_at": l.created_at}
-                for l in t.progress_logs
-            ],
+            "progress_logs": [_serialize_progress_log(log) for log in t.progress_logs],
         }
         if include_completed_at:
             item["completed_at"] = t.completed_at

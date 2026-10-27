@@ -28,11 +28,17 @@ export interface Attachment {
 export interface ProgressLog {
   id: number
   todo_id: number
+  parent_id: number | null
   content: string
+  is_completed: boolean
+  completed_at: string | null
+  is_reminded: boolean
   created_at: string
   updated_at: string | null
   attachments: Attachment[]
+  children: ProgressLog[]
 }
+
 
 export interface UserBrief {
   id: number

@@ -237,8 +237,8 @@ function resetAll() {
 </script>
 
 <template>
-  <section class="excel-compare" :class="{ 'is-compared': compared, 'is-fullscreen': isFullscreen }">
-    <div class="excel-intro">
+  <section class="ui-page ui-rollout excel-compare" :class="{ 'is-compared': compared, 'is-fullscreen': isFullscreen }">
+    <div class="excel-intro ui-page-header">
       <div>
         <h3>Excel 表格比对</h3>
         <p>左侧为主版本（基准），可按行号或关键列对齐单元格。</p>
@@ -264,7 +264,7 @@ function resetAll() {
         <div v-else-if="leftWorkbook" class="loaded-workbook">
           <div class="file-card"><strong>{{ leftWorkbook.fileName }}</strong><span>{{ leftWorkbook.sheetNames.length }} 个工作表</span></div>
           <label class="sheet-select">选择工作表
-            <select v-model="leftSheet">
+            <select class="ui-field" v-model="leftSheet">
               <option v-for="name in leftWorkbook.sheetNames" :key="name" :value="name">{{ name }}</option>
             </select>
           </label>
@@ -290,7 +290,7 @@ function resetAll() {
         <div v-else-if="rightWorkbook" class="loaded-workbook">
           <div class="file-card"><strong>{{ rightWorkbook.fileName }}</strong><span>{{ rightWorkbook.sheetNames.length }} 个工作表</span></div>
           <label class="sheet-select">选择工作表
-            <select v-model="rightSheet">
+            <select class="ui-field" v-model="rightSheet">
               <option v-for="name in rightWorkbook.sheetNames" :key="name" :value="name">{{ name }}</option>
             </select>
           </label>
@@ -307,13 +307,13 @@ function resetAll() {
     <div v-if="!compared && canCompare" class="key-column-bar">
       <span>可选：按关键列匹配行</span>
       <label>主版本
-        <select v-model="leftKeyColumn">
+        <select class="ui-field" v-model="leftKeyColumn">
           <option :value="null">按行号</option>
           <option v-for="column in leftColumnOptions" :key="'lk' + column" :value="column">{{ columnName(column) }}列</option>
         </select>
       </label>
       <label>对比版本
-        <select v-model="rightKeyColumn">
+        <select class="ui-field" v-model="rightKeyColumn">
           <option :value="null">按行号</option>
           <option v-for="column in rightColumnOptions" :key="'rk' + column" :value="column">{{ columnName(column) }}列</option>
         </select>
@@ -358,10 +358,10 @@ function resetAll() {
         <span v-else>公式按公式内容比对，普通单元格按显示值比对</span>
       </div>
       <div class="footer-actions">
-        <button v-if="compared" class="fullscreen-btn" type="button" @click="toggleFullscreen">{{ isFullscreen ? '退出全屏' : '全屏对比' }}</button>
-        <button v-if="compared" class="secondary-btn" type="button" @click="compared = false">重新选择</button>
-        <button class="secondary-btn" type="button" @click="resetAll">全部清空</button>
-        <button class="compare-btn" type="button" :disabled="!canCompare" @click="compareWorkbooks">开始比对</button>
+        <button v-if="compared" class="fullscreen-btn ui-button" type="button" @click="toggleFullscreen">{{ isFullscreen ? '退出全屏' : '全屏对比' }}</button>
+        <button v-if="compared" class="secondary-btn ui-button" type="button" @click="compared = false">重新选择</button>
+        <button class="secondary-btn ui-button" type="button" @click="resetAll">全部清空</button>
+        <button class="compare-btn ui-button ui-button-primary" type="button" :disabled="!canCompare" @click="compareWorkbooks">开始比对</button>
       </div>
     </div>
   </section>

@@ -190,7 +190,8 @@ function downloadResult() {
 </script>
 
 <template>
-  <div class="pdf-converter">
+  <div class="ui-page ui-rollout pdf-converter">
+    <header class="ui-page-header"><h2>{{ mode === 'to-word' ? 'PDF 转 Word' : '转换成 PDF' }}</h2></header>
     <!-- 上传区 -->
     <div
       class="upload-zone"
@@ -255,7 +256,7 @@ function downloadResult() {
         <input
           v-model="password"
           type="password"
-          class="password-input"
+          class="ui-field password-input"
           placeholder="请设置打开密码"
           autocomplete="new-password"
         />
@@ -270,7 +271,7 @@ function downloadResult() {
 
     <!-- 转换按钮 -->
     <button
-      class="convert-btn"
+      class="convert-btn ui-button ui-button-primary"
       type="button"
       :disabled="!canConvert"
       @click="handleConvert"

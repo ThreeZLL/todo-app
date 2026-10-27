@@ -1,6 +1,7 @@
 ﻿from __future__ import annotations
 
 import uuid
+from datetime import date
 from pathlib import Path
 
 from sqlalchemy import case, func, select, update
@@ -225,6 +226,9 @@ async def list_digital_projects(
     progress: int | None = None,
     keyword: str | None = None,
     include_deleted: bool = False,
+    project_type_id: int | None = None,
+    start_year: int | None = None,
+    end_year: int | None = None,
 ) -> list[DigitalProject]:
     """按筛选条件查询项目建设情况。"""
     query = select(DigitalProject).options(
@@ -237,15 +241,19 @@ async def list_digital_projects(
         query = query.where(DigitalProject.is_deleted == False)  # noqa: E712
     if construction_unit_id is not None:
         query = query.where(DigitalProject.construction_unit_id == construction_unit_id)
+    if project_type_id is not None:
+        query = query.where(DigitalProject.project_type_id == project_type_id)
     if progress:
         query = query.where(DigitalProject.project_progress_id == progress)
-    if keyword:
-        like = f"%{keyword.strip()}%"
+    for column, year in ((DigitalProject.start_date, start_year), (DigitalProject.end_date, end_year)):
+        if year is not None:
+            query = query.where(column >= date(year, 1, 1), column <= date(year, 12, 31))
+    normalized_keyword = (keyword or "").strip()
+    if normalized_keyword:
+        like = f"%{normalized_keyword}%"
         query = query.where(
             DigitalProject.project_name.like(like)
-            | DigitalProject.system_intro.like(like)
             | DigitalProject.vendor.like(like)
-            | DigitalProject.project_progress.like(like)
         )
     query = query.order_by(DigitalProject.sort_order.asc(), DigitalProject.id.asc())
     result = await db.execute(query)

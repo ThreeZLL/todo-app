@@ -30,12 +30,18 @@ class ProgressLogBase(BaseModel):
 
 class ProgressLogCreate(ProgressLogBase):
     """创建进度日志的请求体。"""
-    pass
+    parent_id: int | None = Field(None, ge=1, description="父进度日志 ID；空表示主日志")
 
 
 class ProgressLogUpdate(BaseModel):
     """更新进度日志的请求体。"""
     content: str = Field(..., min_length=1, max_length=10000, description="进度内容")
+
+
+class ProgressLogReminderUpdate(BaseModel):
+    """切换进度日志的提醒标记。"""
+    is_reminded: bool = Field(..., description="是否标记为提醒")
+
 
 
 class OperationLogResponse(BaseModel):
@@ -52,15 +58,28 @@ class OperationLogResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 
-class ProgressLogResponse(ProgressLogBase):
-    """进度日志响应体。"""
+class ProgressLogChildResponse(ProgressLogBase):
+    """子进度日志响应体。
+
+    进度日志只支持两层。子日志不声明 ``children``，以免响应序列化时
+    触发 ORM 对不存在的孙级日志进行异步懒加载。
+    """
     id: int
     todo_id: int
+    parent_id: int | None = None
+    is_completed: bool = False
+    completed_at: datetime | None = None
+    is_reminded: bool = False
     created_at: datetime
     updated_at: datetime | None = None
-    attachments: list[AttachmentResponse] = []
+    attachments: list[AttachmentResponse] = Field(default_factory=list)
 
     model_config = {"from_attributes": True}
+
+
+class ProgressLogResponse(ProgressLogChildResponse):
+    """主进度日志响应体，包含一层子进度日志。"""
+    children: list[ProgressLogChildResponse] = Field(default_factory=list)
 
 
 # ===== Todo Schemas =====
@@ -89,7 +108,7 @@ class TodoUpdate(BaseModel):
     """更新待办事项的请求体（所有字段均可选）。"""
     text: str | None = Field(None, min_length=1, max_length=500, description="任务内容")
     completed: bool | None = Field(None, description="是否完成")
-    week_day: int | None = Field(None, ge=1, le=9, description="分配星期（1=周一，7=周日，8=持续跟进，9=偶尔关注）")
+    week_day: int | None = Field(None, ge=1, le=12, description="排期分类（1=港口发展，7=供应链，8=持续跟进，9=偶尔关注，10=网络安全，11=创新，12=自主开发）")
     hidden: bool | None = Field(None, description="是否隐藏")
     status: str | None = Field(None, pattern="^(pending|active)$", description="任务状态")
     priority: int | None = Field(None, ge=1, description="优先级")

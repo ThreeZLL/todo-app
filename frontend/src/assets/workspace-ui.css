@@ -1,0 +1,32 @@
+/* Shared compact workspace primitives. Opt in with ui-page / ui-* classes. */
+:root {
+  --ui-space-1: 4px;
+  --ui-space-2: 8px;
+  --ui-space-3: 12px;
+  --ui-space-4: 16px;
+  --ui-space-5: 20px;
+  --ui-control-height: 38px;
+  --ui-title-size: 16px;
+  --ui-body-size: 14px;
+  --ui-caption-size: 12px;
+  --ui-panel-radius: var(--radius-lg);
+}
+.ui-page { min-width: 0; color: var(--gray-700); font-size: var(--ui-body-size); }
+.ui-page button.ui-button {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--ui-space-2);
+  min-height: var(--ui-control-height); padding: 7px 12px; border: 1px solid var(--gray-200);
+  border-radius: var(--radius-md); background: #fff; color: var(--gray-600);
+  font: inherit; font-size: 13px; line-height: 1.4; cursor: pointer;
+  transition: background-color 150ms, border-color 150ms, color 150ms;
+}
+.ui-page button.ui-button:hover:not(:disabled) { border-color: var(--primary-300); background: var(--primary-50); color: var(--primary-700); }
+.ui-page button.ui-button-primary { background: var(--primary-600); border-color: var(--primary-600); color: #fff; }
+.ui-page button.ui-button-primary:hover:not(:disabled) { background: var(--primary-700); color: #fff; }
+.ui-page button:disabled { cursor: not-allowed; opacity: .55; }
+.ui-page .ui-control { width: 100%; min-width: 0; min-height: var(--ui-control-height); padding: 8px 12px; border: 1px solid var(--gray-200); border-radius: var(--radius-md); background: #fff; color: var(--gray-700); font: inherit; line-height: 1.6; box-sizing: border-box; }
+.ui-page :is(button, input, textarea, select, [tabindex]):focus-visible { outline: 2px solid var(--primary-500); outline-offset: 2px; }
+.ui-page .ui-badge { display: inline-flex; align-items: center; border-radius: 4px; padding: 2px 6px; font-size: var(--ui-caption-size); color: var(--primary-700); background: var(--primary-100); white-space: nowrap; }
+.ui-page .ui-badge-success { color: var(--success-600); background: var(--success-50); }
+.ui-page .ui-meta { color: var(--gray-500); font-size: var(--ui-caption-size); font-variant-numeric: tabular-nums; }
+.ui-page .ui-modal { max-height: calc(100dvh - 32px); overflow-y: auto; overscroll-behavior: contain; padding: var(--ui-space-5); border: 1px solid var(--gray-200); border-radius: var(--ui-panel-radius); box-shadow: var(--shadow-lg); }
+@media (prefers-reduced-motion: reduce) { .ui-page button.ui-button { transition: none; } }

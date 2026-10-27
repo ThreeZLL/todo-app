@@ -2,6 +2,7 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { usePermissionStore } from '@/stores/permission'
+import { pageRoutes } from './pageRoutes'
 
 const router = createRouter({
   history: createWebHistory(),
@@ -13,17 +14,18 @@ const router = createRouter({
       meta: { requiresAuth: false },
     },
     {
-      path: '/',
-      name: 'home',
-      component: () => import('@/components/TodoApp.vue'),
+      path: '/forbidden',
+      name: 'forbidden',
+      component: () => import('@/views/ForbiddenView.vue'),
       meta: { requiresAuth: true },
     },
-    {
-      path: '/python-learning',
-      name: 'python-learning',
+    ...pageRoutes.map(page => ({
+      path: page.path,
+      name: page.name,
       component: () => import('@/components/TodoApp.vue'),
-      meta: { requiresAuth: true },
-    },
+      meta: { requiresAuth: true, permission: page.permission,
+        permissionsAny: 'permissionsAny' in page ? page.permissionsAny : undefined },
+    })),
   ],
 })
 
@@ -36,9 +38,15 @@ router.beforeEach(async (to) => {
     return { name: 'login' }
   }
 
+  const permissionStore = usePermissionStore()
   const permission = to.meta.permission
-  if (typeof permission === 'string' && !usePermissionStore().hasPermission(permission)) {
-    return { name: 'home' }
+  const permissionsAny = to.meta.permissionsAny
+  if ((typeof permission === 'string' && !permissionStore.hasPermission(permission)) ||
+      (Array.isArray(permissionsAny) && !permissionStore.hasAnyPermission(permissionsAny))) {
+    const firstAllowed = pageRoutes.find(page =>
+      (!page.permission || permissionStore.hasPermission(page.permission)) &&
+      (!('permissionsAny' in page) || permissionStore.hasAnyPermission([...page.permissionsAny])))
+    return { name: firstAllowed?.name ?? 'forbidden' }
   }
 
   if (to.name === 'login' && authStore.isAuthenticated) {

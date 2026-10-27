@@ -1,0 +1,78 @@
+/* UI trial: kept separate so the previous presentation can be restored. */
+.app-layout { background: var(--gray-50); }
+.sidebar { width: 232px; background: #f8fafc; border-right-color: var(--gray-200); }
+.sidebar-logo { min-height: 80px; padding: 20px; border-bottom: none; gap: 12px; }
+.sidebar-logo h1 { font-size: 18px; letter-spacing: .03em; }
+.logo-icon { width: 38px; height: var(--ui-control-height); border-radius: 12px; box-shadow: none; }
+.sidebar-menu { padding: 8px 14px 24px; }
+.menu-group { margin-bottom: 18px; }
+.menu-parent { color: var(--gray-600); font-size: 13px; font-weight: 600; padding: 10px; }
+.menu-children { padding-left: 12px; gap: 4px; }
+.menu-child { min-height: var(--ui-control-height); padding: 9px 14px; color: var(--gray-600); }
+.menu-child.active { color: var(--primary-700); background: var(--primary-100); box-shadow: inset 3px 0 var(--primary-600); }
+.main-area { background: #f5f7fb; }
+.content-area { padding: 16px 24px 32px; }
+.content-card { border-color: var(--gray-200); border-radius: 12px; }
+.todo-workspace { padding: var(--ui-space-5); max-width: 1440px; margin: 0 auto; }
+.sub-tabs { gap: 24px; border-bottom: 1px solid var(--gray-200); margin-bottom: 20px; }
+.sub-tab { padding: 12px 2px; border-radius: 0; background: transparent; border-bottom: 2px solid transparent; font-size: 14px; }
+.sub-tab.active { background: transparent; color: var(--primary-600); border-bottom-color: var(--primary-600); box-shadow: none; font-weight: 600; }
+.sub-tab:hover { background: transparent; color: var(--primary-700); }
+.advanced-filter-bar { padding: 0; background: transparent; border: none; gap: 10px; margin: 0 0 20px; }
+.filter-field { height: var(--ui-control-height); font-family: inherit; }
+.filter-field.keyword { min-width: 180px; background: var(--gray-50); }
+.filter-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--ui-control-height); padding: 0 14px; background: #fff; border: 1px solid var(--gray-200); border-radius: var(--radius-md); color: var(--gray-600); font: inherit; font-size: 13px; cursor: pointer; }
+.filter-toggle:hover, .filter-toggle[aria-expanded="true"] { color: var(--primary-700); border-color: var(--primary-300); background: var(--primary-50); }
+.filter-count { background: var(--primary-100); color: var(--primary-700); padding: 0 6px; border-radius: 4px; font-variant-numeric: tabular-nums; }
+.filter-reset-btn { height: var(--ui-control-height); background: transparent; }
+.advanced-filter-fields { display: flex; flex-wrap: wrap; gap: 10px; width: 100%; padding: 14px; background: var(--gray-50); border-radius: var(--radius-md); }
+.advanced-filter-fields .filter-field { flex: 1 1 140px; min-width: 0; }
+.todo-workspace .input-section { padding: 14px; margin-bottom: 24px; border: 1px solid var(--primary-100); border-radius: 10px; background: var(--primary-50); flex-wrap: wrap; }
+.todo-workspace .input-section input[type='text'] { min-width: 180px; background: #fff; border-width: 1px; padding: 10px 12px; font-size: 14px; }
+.new-task-creator { border: none; background: transparent; color: var(--gray-500); padding: 0 4px; }
+.new-task-work-type { border-width: 1px; font-family: inherit; }
+.todo-workspace .input-section > button { box-shadow: none; font-size: 13px; padding: 10px 16px; white-space: nowrap; }
+.todo-workspace :deep(.task-item) { background: #fff; border-color: var(--gray-200); padding: 18px; border-radius: 10px; transition: border-color 150ms, background-color 150ms, box-shadow 150ms; }
+.todo-workspace :deep(.task-item:hover) { transform: none; border-color: var(--primary-200); background: #fcfdff; box-shadow: var(--shadow-sm); }
+.todo-workspace :deep(.task-item.completed) { background: var(--gray-50); }
+.todo-workspace :deep(.task-text) { font-weight: 500; line-height: 1.7; }
+.todo-workspace :deep(.task-body) { gap: 8px; }
+.app-footer { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--gray-100); }
+.app-layout :deep(button:focus-visible), .app-layout :deep(input:focus-visible), .app-layout :deep(select:focus-visible) { outline: 2px solid var(--primary-500); outline-offset: 3px; }
+@media (max-width: 1100px) {
+  .sidebar { width: 200px; }
+  .content-area { padding: 20px; }
+  .todo-workspace { padding: 20px; }
+  .new-task-creator { display: none; }
+}
+@media (max-width: 700px) {
+  .app-layout { flex-direction: column; }
+  .sidebar { width: 100%; height: auto; max-height: 220px; position: static; border-right: none; border-bottom: 1px solid var(--gray-200); }
+  .sidebar-logo { min-height: 56px; padding: 12px 16px; }
+  .sidebar-menu { display: flex; overflow-x: auto; padding: 0 12px 12px; gap: 12px; }
+  .menu-group { min-width: 150px; margin-bottom: 0; }
+  .content-area { padding: 12px; overflow: visible; }
+  .todo-workspace { padding: 16px; }
+  .sub-tabs { gap: 22px; }
+  .filter-field.keyword { flex-basis: 100%; }
+  .todo-workspace .input-section input[type='text'] { flex-basis: 100%; min-width: 0; }
+  .todo-workspace .input-section > button { margin-left: auto; }
+  .todo-workspace :deep(.task-item) { padding: 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-layout :deep(*), .app-layout :deep(*::before), .app-layout :deep(*::after) { animation: none !important; transition: none !important; }
+}
+
+/* Account actions share the navigation column; the content starts at the top. */
+.sidebar { overflow: hidden; }
+.sidebar-menu { min-height: 0; overflow-y: auto; }
+.sidebar-account { flex-shrink: 0; padding: 12px 14px; border-top: 1px solid var(--gray-200); background: var(--gray-50); }
+.sidebar-account .user-info { width: 100%; border: none; background: transparent; font-family: inherit; text-align: left; border-radius: var(--radius-md); }
+.sidebar-account .user-info:hover { background: var(--gray-100); }
+.user-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sidebar-account .dropdown-menu { position: static; min-width: 0; margin-top: 8px; box-shadow: none; }
+@media (max-width: 700px) {
+  .sidebar { max-height: none; }
+  .sidebar-menu { max-height: 160px; flex: none; }
+  .sidebar-account { padding: 6px 12px; }
+}

@@ -1,0 +1,26 @@
+const assert = require('node:assert/strict')
+const fs = require('node:fs')
+const path = require('node:path')
+const { createRequire } = require('node:module')
+const vm = require('node:vm')
+const root = path.resolve(__dirname, '..')
+const ts = createRequire(path.join(root, 'frontend/package.json'))('typescript')
+const source = fs.readFileSync(path.join(root, 'frontend/src/utils/applicationMerge.ts'), 'utf8')
+const context = { exports: {} }
+vm.runInNewContext(ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText, context)
+const { mergeApplication, updateApplication } = context.exports
+const row = { name: '白酒', quantity: '1' }
+const pages = [1, 2].map(id => ({ id, reviewed: true, data: { alcohol_items: [{ ...row }], approvals: [{ person: '甲' }] } }))
+const before = mergeApplication(pages).data
+assert.equal(before.alcohol_items.length, 2)
+assert.equal(before.approvals.length, 1)
+const edited = updateApplication(pages, before, { ...before, alcohol_items: [{ ...row, quantity: '2' }, row] })
+assert.equal(edited.flatMap(p => p.data.alcohol_items).length, 2)
+assert.equal(edited.flatMap(p => p.data.alcohol_items).filter(r => r.quantity === '2').length, 1)
+assert.equal(edited.filter(p => !p.reviewed).length, 1)
+const removed = updateApplication(pages, before, { ...before, alcohol_items: [row] })
+assert.equal(removed.flatMap(p => p.data.alcohol_items).length, 1)
+const added = updateApplication(pages, before, { ...before, alcohol_items: [row, row, row] })
+assert.equal(added.flatMap(p => p.data.alcohol_items).length, 3)
+assert.equal(mergeApplication(pages).data.alcohol_items.length, 2)
+console.log('Application alcohol rows: preserve, edit, delete and add passed')
